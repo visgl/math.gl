@@ -51,17 +51,17 @@ test('affine transformations copy inputs and preserve fractional coordinates fro
   expect(values(output)).toEqual([2, 3, 4, 4, 3, 4, 2, 6, 4]);
   expect(values(input)).toEqual(before);
   expect(output.indices).toEqual(new Uint32Array([0, 1, 2]));
-  input.POSITION.value = new Int16Array(before);
+  input.attributes.POSITION.value = new Int16Array(before);
   expect(values(transformGeometry(input, new Matrix4().translate([0.5, 0, 0])))[0]).toBe(0.5);
 });
 
 test('nonuniform normal transforms, tangent orthogonalization and reflections are consistent', () => {
   const input = triangle();
-  input.NORMAL = {
+  input.attributes.NORMAL = {
     size: 3,
     value: new Float32Array([1, 1, 0, 1, 1, 0, 1, 1, 0])
   };
-  input.TANGENT = {
+  input.attributes.TANGENT = {
     size: 4,
     value: new Float32Array([1, -1, 0, 1, 1, -1, 0, 1, 1, -1, 0, 1])
   };
@@ -80,10 +80,10 @@ test('nonuniform normal transforms, tangent orthogonalization and reflections ar
 test('merging offsets indices, retains attribute types, and supports legacy values', () => {
   const a = triangle(),
     b = triangle();
-  b.POSITION = {size: 3, values: b.POSITION.value};
+  b.attributes.POSITION = {size: 3, values: b.attributes.POSITION.value};
   const output = mergeGeometries([a, b]);
   expect(output.indices).toEqual(new Uint32Array([0, 1, 2, 3, 4, 5]));
-  expect(output.POSITION.value).toBeInstanceOf(Float32Array);
+  expect(output.attributes.POSITION.value).toBeInstanceOf(Float32Array);
   expect(values(output)).toEqual([...values(a), ...values(a)]);
   expect(() => mergeGeometries([])).toThrow();
   b.attributes.COLOR = {size: 3, value: new Float32Array(9)};
@@ -108,9 +108,9 @@ test('welding preserves UV seams and normal discontinuities while returning prov
   expect(result.removedVertices).toBe(3);
   expect(result.vertexMap).toEqual(new Uint32Array([0, 1, 2, 0, 1, 2]));
   expect(result.geometry.indices).toEqual(new Uint32Array([0, 1, 2, 0, 1, 2]));
-  input.TEXCOORD_0.value[6] = 0.5;
+  input.attributes.TEXCOORD_0.value[6] = 0.5;
   expect(weldGeometry(input).removedVertices).toBe(2);
-  input.NORMAL = {
+  input.attributes.NORMAL = {
     size: 3,
     value: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0, 0, -1])
   };
@@ -152,7 +152,7 @@ test('invalid topology, attribute layouts, indices and transforms are rejected',
   input.indices = new Uint32Array([0, 1, 3]);
   expect(() => getDegenerateTriangles(input)).toThrow();
   delete input.indices;
-  input.NORMAL = {size: 3, value: new Float32Array(6)};
+  input.attributes.NORMAL = {size: 3, value: new Float32Array(6)};
   expect(() => mergeGeometries([input])).toThrow();
   expect(() => transformGeometry(triangle(), new Matrix4().perspective({fovy: 1}))).toThrow(
     /affine/
@@ -163,11 +163,11 @@ test('invalid topology, attribute layouts, indices and transforms are rejected',
 
 test('extreme invertible scales preserve normals, tangents and reflection winding', () => {
   const input = triangle();
-  input.NORMAL = {
+  input.attributes.NORMAL = {
     size: 3,
     value: new Float64Array([1, 1, 1, 1, 1, 1, 1, 1, 1])
   };
-  input.TANGENT = {
+  input.attributes.TANGENT = {
     size: 4,
     value: new Float64Array([1, -1, 0, 1, 1, -1, 0, 1, 1, -1, 0, 1])
   };
