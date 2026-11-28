@@ -219,7 +219,7 @@ Rules for the input:
 - The same point, also with longitudes 360° apart, throws `RangeError`.
 
 Gate: relative 1e-12 against independent Decimal controls. The script
-`modules/earth/scripts/ocean/generate-geostrophic-reference.py` computes them with 50 digits.
+`modules/earth/scripts/ocean/generate-geostrophic-reference.py` computes them with 40 digits.
 
 ## Qualification
 
