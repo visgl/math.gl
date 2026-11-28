@@ -206,6 +206,10 @@ The velocity is (ψB − ψA) / (f · d). The Coriolis parameter is f = 2 Ω sin
 Ω = 7.292115e-5 rad/s. The distance d is the haversine distance on a sphere of radius
 6 371 000 m. The function applies no pressure correction to the distance.
 
+The velocity is relative to the velocity at the reference pressure of the dynamic height
+anomalies. It is an absolute velocity only if the geostrophic flow at the reference pressure is
+zero.
+
 Sign convention: the velocity is positive to the left of the direction from A to B in the
 Northern Hemisphere. The sign of f reverses it in the Southern Hemisphere.
 
