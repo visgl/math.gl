@@ -40,7 +40,7 @@ function maxError(actual: ArrayLike<number>, expected: number[]): number {
 }
 
 test('ocean#getDynamicHeightAnomaly matches gsw_geo_strf_dyn_height on every stored control', () => {
-  expect(rows).toHaveLength(11);
+  expect(rows).toHaveLength(12);
   for (const row of rows) {
     const result = getDynamicHeightAnomaly(row.sa, row.ct, row.p, row.referencePressure);
     expect(result).toBeInstanceOf(Float64Array);

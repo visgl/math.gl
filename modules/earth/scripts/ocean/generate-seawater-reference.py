@@ -202,7 +202,7 @@ def compile_driver(gsw_c, tmp):
 # One coarse cast: p (dbar), SA (g/kg), CT (deg C).
 COARSE_CAST = {'p': [0, 500, 1000, 2000], 'sa': [35, 34.9, 34.8, 34.75], 'ct': [20, 8, 4, 2.5]}
 CHECK_REFERENCE_PRESSURES = [500, 1000, 1234.5]
-COARSE_REFERENCE_PRESSURES = [0, 1000]
+COARSE_REFERENCE_PRESSURES = [0, 750, 1000]
 
 
 def dynamic_height_rows(gsw_c, header, casts):
