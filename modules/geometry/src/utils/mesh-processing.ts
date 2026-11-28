@@ -391,3 +391,83 @@ function subtractDyadic(a: Dyadic, b: Dyadic): Dyadic {
 function multiplyDyadic(a: Dyadic, b: Dyadic): Dyadic {
   return {n: a.n * b.n, exponent: a.exponent + b.exponent};
 }
+
+/** Computes packed glTF tangents while preserving vertex order and topology. */
+export function computeVertexTangents(geometry: GeometryInput): Float32Array {
+  const mesh = readMesh(geometry);
+  const positions = mesh.attributes[mesh.position].value;
+  const normalAttribute = mesh.attributes['NORMAL'] ?? mesh.attributes['normals'];
+  const textureAttribute = mesh.attributes['TEXCOORD_0'] ?? mesh.attributes['texCoords'];
+  if (normalAttribute?.size !== 3 || textureAttribute?.size !== 2) {
+    throw new RangeError('Tangents require size-3 NORMAL and size-2 TEXCOORD_0 attributes');
+  }
+
+  const normals = normalAttribute.value;
+  const textureCoordinates = textureAttribute.value;
+  const tangentSums = new Float64Array(mesh.count * 3);
+  const handedness = new Int8Array(mesh.count);
+  for (let offset = 0; offset < mesh.indices.length; offset += 3) {
+    const [first, second, third] = mesh.indices.subarray(offset, offset + 3);
+    const firstEdge = [0, 1, 2].map(
+      axis => positions[second * 3 + axis] - positions[first * 3 + axis]
+    );
+    const secondEdge = [0, 1, 2].map(
+      axis => positions[third * 3 + axis] - positions[first * 3 + axis]
+    );
+    const faceNormal = cross(firstEdge, secondEdge);
+    const firstU = textureCoordinates[second * 2] - textureCoordinates[first * 2];
+    const firstV = textureCoordinates[second * 2 + 1] - textureCoordinates[first * 2 + 1];
+    const secondU = textureCoordinates[third * 2] - textureCoordinates[first * 2];
+    const secondV = textureCoordinates[third * 2 + 1] - textureCoordinates[first * 2 + 1];
+    const determinant = firstU * secondV - secondU * firstV;
+    if (!determinant) continue;
+
+    // Only the sign of the determinant affects the normalized derivative.
+    const tangent = firstEdge.map((value, axis) => value * secondV - secondEdge[axis] * firstV);
+    const length = Math.hypot(...tangent);
+    if (!length || !Number.isFinite(length)) continue;
+    const uvOrientation = Math.sign(determinant);
+    for (const vertex of [first, second, third]) {
+      const vertexOffset = vertex * 3;
+      const orientation = faceNormal.reduce(
+        (sum, value, axis) => sum + value * normals[vertexOffset + axis],
+        0
+      );
+      if (!orientation) continue;
+      const sign = Math.sign(orientation) * uvOrientation;
+      if (handedness[vertex] && handedness[vertex] !== sign) {
+        throw new RangeError('Split vertices shared by triangles with opposite tangent handedness');
+      }
+      handedness[vertex] = sign;
+      for (let axis = 0; axis < 3; axis++) {
+        tangentSums[vertexOffset + axis] += (tangent[axis] / length) * uvOrientation;
+      }
+    }
+  }
+
+  const tangents = new Float32Array(mesh.count * 4);
+  for (let vertex = 0; vertex < mesh.count; vertex++) {
+    const offset = vertex * 3;
+    const normal = [normals[offset], normals[offset + 1], normals[offset + 2]];
+    const normalScale = Math.max(...normal.map(Math.abs));
+    if (!normalScale) throw new RangeError('Tangents require nonzero vertex normals');
+    const scaledNormal = normal.map(value => value / normalScale);
+    const normalLength = Math.hypot(...scaledNormal);
+    const unitNormal = scaledNormal.map(value => value / normalLength);
+    const tangentSum = tangentSums.subarray(offset, offset + 3);
+    const projection = unitNormal.reduce((sum, value, axis) => sum + value * tangentSum[axis], 0);
+    let tangent = unitNormal.map((value, axis) => tangentSum[axis] - projection * value);
+    let length = Math.hypot(...tangent);
+    if (length <= 1e-12 * Math.hypot(...tangentSum)) {
+      // Pick a stable perpendicular for unused vertices and degenerate parameterizations.
+      tangent = cross(unitNormal, Math.abs(unitNormal[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]);
+      length = Math.hypot(...tangent);
+    }
+    tangents.set(
+      tangent.map(value => (value === 0 ? 0 : value / length)),
+      vertex * 4
+    );
+    tangents[vertex * 4 + 3] = handedness[vertex] || 1;
+  }
+  return tangents;
+}

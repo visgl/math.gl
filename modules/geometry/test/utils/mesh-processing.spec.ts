@@ -6,6 +6,7 @@ import {Matrix4} from '@math.gl/core/matrix';
 import {LatheGeometry} from '@math.gl/geometry/primitives';
 import {
   computeVertexNormals,
+  computeVertexTangents,
   transformGeometry,
   mergeGeometries,
   weldGeometry,
@@ -50,17 +51,17 @@ test('affine transformations copy inputs and preserve fractional coordinates fro
   expect(values(output)).toEqual([2, 3, 4, 4, 3, 4, 2, 6, 4]);
   expect(values(input)).toEqual(before);
   expect(output.indices).toEqual(new Uint32Array([0, 1, 2]));
-  input.attributes.POSITION.value = new Int16Array(before);
+  input.POSITION.value = new Int16Array(before);
   expect(values(transformGeometry(input, new Matrix4().translate([0.5, 0, 0])))[0]).toBe(0.5);
 });
 
 test('nonuniform normal transforms, tangent orthogonalization and reflections are consistent', () => {
   const input = triangle();
-  input.attributes.NORMAL = {
+  input.NORMAL = {
     size: 3,
     value: new Float32Array([1, 1, 0, 1, 1, 0, 1, 1, 0])
   };
-  input.attributes.TANGENT = {
+  input.TANGENT = {
     size: 4,
     value: new Float32Array([1, -1, 0, 1, 1, -1, 0, 1, 1, -1, 0, 1])
   };
@@ -79,10 +80,10 @@ test('nonuniform normal transforms, tangent orthogonalization and reflections ar
 test('merging offsets indices, retains attribute types, and supports legacy values', () => {
   const a = triangle(),
     b = triangle();
-  b.attributes.POSITION = {size: 3, values: b.attributes.POSITION.value};
+  b.POSITION = {size: 3, values: b.POSITION.value};
   const output = mergeGeometries([a, b]);
   expect(output.indices).toEqual(new Uint32Array([0, 1, 2, 3, 4, 5]));
-  expect(output.attributes.POSITION.value).toBeInstanceOf(Float32Array);
+  expect(output.POSITION.value).toBeInstanceOf(Float32Array);
   expect(values(output)).toEqual([...values(a), ...values(a)]);
   expect(() => mergeGeometries([])).toThrow();
   b.attributes.COLOR = {size: 3, value: new Float32Array(9)};
@@ -107,9 +108,9 @@ test('welding preserves UV seams and normal discontinuities while returning prov
   expect(result.removedVertices).toBe(3);
   expect(result.vertexMap).toEqual(new Uint32Array([0, 1, 2, 0, 1, 2]));
   expect(result.geometry.indices).toEqual(new Uint32Array([0, 1, 2, 0, 1, 2]));
-  input.attributes.TEXCOORD_0.value[6] = 0.5;
+  input.TEXCOORD_0.value[6] = 0.5;
   expect(weldGeometry(input).removedVertices).toBe(2);
-  input.attributes.NORMAL = {
+  input.NORMAL = {
     size: 3,
     value: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0, 0, -1])
   };
@@ -151,7 +152,7 @@ test('invalid topology, attribute layouts, indices and transforms are rejected',
   input.indices = new Uint32Array([0, 1, 3]);
   expect(() => getDegenerateTriangles(input)).toThrow();
   delete input.indices;
-  input.attributes.NORMAL = {size: 3, value: new Float32Array(6)};
+  input.NORMAL = {size: 3, value: new Float32Array(6)};
   expect(() => mergeGeometries([input])).toThrow();
   expect(() => transformGeometry(triangle(), new Matrix4().perspective({fovy: 1}))).toThrow(
     /affine/
@@ -162,11 +163,11 @@ test('invalid topology, attribute layouts, indices and transforms are rejected',
 
 test('extreme invertible scales preserve normals, tangents and reflection winding', () => {
   const input = triangle();
-  input.attributes.NORMAL = {
+  input.NORMAL = {
     size: 3,
     value: new Float64Array([1, 1, 1, 1, 1, 1, 1, 1, 1])
   };
-  input.attributes.TANGENT = {
+  input.TANGENT = {
     size: 4,
     value: new Float64Array([1, -1, 0, 1, 1, -1, 0, 1, 1, -1, 0, 1])
   };
@@ -233,4 +234,35 @@ test('area fallback retains tiny components of extremely anisotropic triangles',
   };
   expect(getDegenerateTriangles(tiny)).toEqual(new Uint32Array());
   expect(getDegenerateTriangles(tiny, Number.MIN_VALUE)).toEqual(new Uint32Array([0]));
+});
+
+test('vertex tangents support indexed and unindexed triangles and mirrored UVs', () => {
+  const input = triangle();
+  input.attributes['NORMAL'] = {size: 3, value: new Float32Array([0, 0, 2, 0, 0, 2, 0, 0, 2])};
+  input.attributes['TEXCOORD_0'] = {size: 2, value: new Float32Array([0, 0, 1, 0, 0, 1])};
+  expect(computeVertexTangents(input)).toEqual(
+    new Float32Array([1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1])
+  );
+  input.indices = new Uint16Array([0, 1, 2]);
+  input.attributes['TEXCOORD_0'].value[2] = -1;
+  expect(computeVertexTangents(input)).toEqual(
+    new Float32Array([-1, 0, 0, -1, -1, 0, 0, -1, -1, 0, 0, -1])
+  );
+  expect(input.attributes['TANGENT']).toBeUndefined();
+  input.attributes['TEXCOORD_0'].value.fill(0);
+  expect(computeVertexTangents(input)).toEqual(
+    new Float32Array([0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1])
+  );
+});
+
+test('vertex tangents reject opposite handedness at a shared vertex', () => {
+  const input = triangle();
+  input.attributes['POSITION'].value = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1, 0]);
+  input.attributes['NORMAL'] = {
+    size: 3,
+    value: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1])
+  };
+  input.attributes['TEXCOORD_0'] = {size: 2, value: new Float32Array([0, 0, 1, 0, 0, 1, 0, 1])};
+  input.indices = new Uint16Array([0, 1, 2, 1, 0, 3]);
+  expect(() => computeVertexTangents(input)).toThrow(/opposite tangent handedness/);
 });
