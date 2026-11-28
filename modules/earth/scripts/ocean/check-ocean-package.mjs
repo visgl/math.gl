@@ -55,8 +55,11 @@ try {
 
   const budgets = [
     // The full subpath: Gibbs function, 75-term polynomial, the classic equations, tide
-    // prediction and the CTD functions (19 730 bytes measured with the CTD functions).
-    {source: "export * from '@math.gl/earth/ocean';", bytes: 21800},
+    // prediction, the CTD functions, dynamic height and geostrophic velocity (22 600 bytes
+    // measured with them).
+    {source: "export * from '@math.gl/earth/ocean';", bytes: 24900},
+    // Geostrophic velocity is plane geometry on two arrays: it must not pull in TEOS-10.
+    {source: "export {getGeostrophicVelocity} from '@math.gl/earth/ocean';", bytes: 1400, forbidden: /gibbs-function|specific-volume/},
     // A classic equation alone must not pull in the TEOS-10 tables.
     {source: "export {getSoundSpeedMackenzie} from '@math.gl/earth/ocean';", bytes: 600, forbidden: /gibbs-function|specific-volume/},
     {source: "export {getSoundAbsorptionFrancoisGarrison} from '@math.gl/earth/ocean';", bytes: 1000, forbidden: /gibbs-function|specific-volume/},
