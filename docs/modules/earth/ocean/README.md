@@ -7,8 +7,8 @@
 `@math.gl/earth/ocean` supplies seawater and underwater-acoustics equations for browser
 applications: Absolute Salinity, Conservative Temperature, density, freezing temperature,
 sound speed, pressure-to-height conversion, CTD cast processing (conductivity to salinity,
-potential temperature and density, buoyancy frequency), sound absorption and harmonic tide
-prediction.
+potential temperature and density, buoyancy frequency, dynamic height and geostrophic
+velocity), sound absorption and harmonic tide prediction.
 
 The entry point has no datasets, no runtime dependencies and no downloads. It does not
 initialize the geoid, timezone or astronomy modules. Import it explicitly:
@@ -41,7 +41,7 @@ const absorption = getSoundAbsorptionFrancoisGarrison({
 | Feature | Support | Notes |
 | --- | --- | --- |
 | [Seawater state (TEOS-10 subset)](./api-reference/seawater.md) | ✅ | Salinity, Conservative Temperature, density, sound speed, freezing temperature, pressure ↔ height. |
-| [CTD casts](./api-reference/ctd.md) | ✅ | Conductivity ↔ Practical Salinity (PSS-78), potential temperature, potential density, buoyancy frequency squared N². |
+| [CTD casts](./api-reference/ctd.md) | ✅ | Conductivity ↔ Practical Salinity (PSS-78), potential temperature, potential density, buoyancy frequency squared N², dynamic height anomaly, geostrophic velocity between two casts. |
 | [Classic sound-speed equations](./api-reference/sound.md#sound-speed) | ✅ | Chen–Millero (UNESCO), Del Grosso, Mackenzie. |
 | [Sound absorption](./api-reference/sound.md#sound-absorption) | ✅ | Francois–Garrison, Ainslie–McColm. |
 | Absolute Salinity Anomaly atlas | ❌ | The caller supplies δSA. See [`getAbsoluteSalinity`](./api-reference/seawater.md#getabsolutesalinity). |

@@ -30,3 +30,6 @@ export {
 export type {SoundAbsorptionOptions, FrancoisGarrisonAbsorptionOptions} from './sound-absorption';
 export {getTideHeight, getTidalNodeFactor, getTidalEquilibriumArgument} from './tide';
 export type {TidalConstituent, TidalConstituentName, TideHeightOptions} from './tide';
+export {getDynamicHeightAnomaly} from './dynamic-height';
+export {getGeostrophicVelocity} from './geostrophy';
+export type {GeostrophicVelocity} from './geostrophy';
