@@ -38,7 +38,8 @@ export {
   transformGeometry,
   mergeGeometries,
   weldGeometry,
-  getDegenerateTriangles
+  getDegenerateTriangles,
+  computeVertexTangents
 } from './mesh-processing';
 export type {
   WeldGeometryOptions,
