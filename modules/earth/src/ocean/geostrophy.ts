@@ -10,6 +10,8 @@ const EARTH_ROTATION_RATE = 7.292115e-5;
 const SPHERE_RADIUS = 6371000;
 /** Smallest accepted absolute mid latitude, degrees. The Coriolis parameter tends to 0 below it. */
 const MIN_MID_LATITUDE = 1;
+/** Distance below which two positions are the same point, m. */
+const MIN_DISTANCE = 1e-3;
 /** Degrees to radians. */
 const RADIANS = Math.PI / 180;
 
@@ -29,7 +31,7 @@ export type GeostrophicVelocity = {
  * @param position - The position, degrees.
  * @throws {RangeError} When a value is not finite, or the latitude is outside ±90.
  */
-function checkPosition(name: string, position: [number, number]): void {
+function checkPosition(name: string, position: Readonly<[number, number]>): void {
   checkFiniteAt(name, position[0], 0);
   checkFiniteAt(name, position[1], 1);
   if (Math.abs(position[1]) > 90) {
@@ -81,7 +83,7 @@ function getDistance(
  * from position A to position B in the Northern Hemisphere (high ψ on the right of the flow
  * there), and the sign of f reverses it in the Southern Hemisphere.
  *
- * Both arrays must be on the same pressure grid, for example the output of
+ * Both arrays must have at least 2 levels and be on the same pressure grid, for example the output of
  * `getDynamicHeightAnomaly` for two casts on one grid.
  *
  * @param dynamicHeightAnomalyA - Dynamic height anomaly of cast A at each level, m²/s².
@@ -90,18 +92,23 @@ function getDistance(
  * @param positionB - `[longitude, latitude]` of cast B, degrees.
  * @returns The velocity at each level, m/s, and the mid point of the two positions. The mid
  *   latitude is the mean latitude. The mid longitude is the mean after B is unwrapped to
- *   within 180° of A, normalized to (−180, 180].
+ *   within 180° of A, normalized to (−180, 180]. A longitude difference of exactly 180°
+ *   unwraps B westward.
  * @throws {RangeError} When the arrays differ in length or have a non-finite value (the
- *   message names the index), a position is not finite or has a latitude beyond ±90, the
- *   positions are the same point, or the absolute mid latitude is below 1°.
+ *   message names the index), the arrays have fewer than 2 levels, a position is not finite or has a latitude beyond ±90, the
+ *   positions are closer than 1 mm (the same point, including the same pole or
+ *   longitudes 360° apart), or the absolute mid latitude is below 1°.
  */
 export function getGeostrophicVelocity(
   dynamicHeightAnomalyA: ArrayLike<number>,
   dynamicHeightAnomalyB: ArrayLike<number>,
-  positionA: [number, number],
-  positionB: [number, number]
+  positionA: Readonly<[number, number]>,
+  positionB: Readonly<[number, number]>
 ): GeostrophicVelocity {
   const levels = dynamicHeightAnomalyA.length;
+  if (levels < 2) {
+    throw new RangeError(`dynamicHeightAnomalyA must have at least 2 levels, got ${levels}`);
+  }
   checkLength('dynamicHeightAnomalyB', dynamicHeightAnomalyB, levels);
   for (let index = 0; index < levels; index++) {
     checkFiniteAt('dynamicHeightAnomalyA', dynamicHeightAnomalyA[index], index);
@@ -120,8 +127,8 @@ export function getGeostrophicVelocity(
     );
   }
   const distance = getDistance(longitudeA, latitudeA, longitudeB, positionB[1]);
-  if (!(distance > 0)) {
-    throw new RangeError('positionA and positionB must be different points');
+  if (!(distance >= MIN_DISTANCE)) {
+    throw new RangeError('positionA and positionB must be different points (closer than 1 mm)');
   }
   let midLongitude = (longitudeA + longitudeB) / 2;
   midLongitude -= 360 * Math.ceil((midLongitude - 180) / 360);

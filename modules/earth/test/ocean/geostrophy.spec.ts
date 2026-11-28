@@ -49,21 +49,59 @@ test('getGeostrophicVelocity gives the closed form for a unit difference', () =>
 });
 
 test('getGeostrophicVelocity is positive to the left of A to B in the north', () => {
-  expect(getGeostrophicVelocity([0], [1], [0, 30], [1, 30]).velocity[0]).toBeGreaterThan(0);
-  expect(getGeostrophicVelocity([0], [1], [0, -30], [1, -30]).velocity[0]).toBeLessThan(0);
+  expect(getGeostrophicVelocity([0, 0], [1, 1], [0, 30], [1, 30]).velocity[0]).toBeGreaterThan(0);
+  expect(getGeostrophicVelocity([0, 0], [1, 1], [0, -30], [1, -30]).velocity[0]).toBeLessThan(0);
 });
 
 test('getGeostrophicVelocity wraps the mid longitude across the antimeridian', () => {
-  expect(getGeostrophicVelocity([0], [1], [179.5, 10], [-179.5, 10]).midLongitude).toBe(180);
+  expect(getGeostrophicVelocity([0, 0], [1, 1], [179.5, 10], [-179.5, 10]).midLongitude).toBe(180);
 });
 
 test('getGeostrophicVelocity rejects invalid input', () => {
-  expect(() => getGeostrophicVelocity([0], [1], [0, 0.4], [1, 0.6])).toThrow(RangeError);
+  expect(() => getGeostrophicVelocity([0, 0], [1, 1], [0, 0.4], [1, 0.6])).toThrow(RangeError);
   expect(() => getGeostrophicVelocity([0, 1, 2], [0, 1, 2, 3], [0, 30], [1, 30])).toThrow(
     RangeError
   );
   expect(() => getGeostrophicVelocity([0, 1, NaN], [0, 1, 2], [0, 30], [1, 30])).toThrow(/index 2/);
   expect(() => getGeostrophicVelocity([0, 1], [0, 1], [0, 30], [0, 30])).toThrow(RangeError);
-  expect(() => getGeostrophicVelocity([0], [1], [0, 95], [1, 30])).toThrow(RangeError);
-  expect(() => getGeostrophicVelocity([0], [1], [0, 30], [Infinity, 30])).toThrow(RangeError);
+  expect(() => getGeostrophicVelocity([0, 0], [1, 1], [0, 95], [1, 30])).toThrow(RangeError);
+  expect(() => getGeostrophicVelocity([0, 0], [1, 1], [0, 30], [Infinity, 30])).toThrow(RangeError);
+});
+
+test('getGeostrophicVelocity rejects fewer than 2 levels', () => {
+  expect(() => getGeostrophicVelocity([], [], [0, 30], [1, 30])).toThrow(/at least 2 levels/);
+  expect(() => getGeostrophicVelocity([0], [1], [0, 30], [1, 30])).toThrow(/at least 2 levels/);
+});
+
+test('getGeostrophicVelocity rejects positions closer than 1 mm', () => {
+  expect(() => getGeostrophicVelocity([0, 1], [1, 2], [0, 90], [90, 90])).toThrow(
+    /different points/
+  );
+  expect(() => getGeostrophicVelocity([0, 1], [1, 2], [0, 30], [360, 30])).toThrow(
+    /different points/
+  );
+});
+
+test('getGeostrophicVelocity normalizes the mid longitude across the antimeridian', () => {
+  // B unwraps to -180.5, the mean is -180, which normalizes to 180.
+  const result = getGeostrophicVelocity([0, 0], [1, 1], [-179.5, 10], [179.5, 10]);
+  expect(result.midLongitude).toBe(180);
+});
+
+test('getGeostrophicVelocity accepts a mean latitude of exactly 1 degree', () => {
+  const result = getGeostrophicVelocity([0, 0], [1, 1], [0, 1], [1, 1]);
+  expect(result.midLatitude).toBe(1);
+  expect(Number.isFinite(result.velocity[0])).toBe(true);
+});
+
+test('getGeostrophicVelocity unwraps a difference of exactly 180 degrees westward', () => {
+  expect(getGeostrophicVelocity([0, 0], [1, 1], [0, 30], [180, 30]).midLongitude).toBe(-90);
+  // A difference of -180 stays; B is already at the western edge of the window.
+  expect(getGeostrophicVelocity([0, 0], [1, 1], [180, 30], [0, 30]).midLongitude).toBe(90);
+});
+
+test('getGeostrophicVelocity accepts readonly positions', () => {
+  const a = [0, 30] as const;
+  const b = [1, 30] as const;
+  expect(getGeostrophicVelocity([0, 0], [1, 1], a, b).midLatitude).toBe(30);
 });

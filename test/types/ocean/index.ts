@@ -76,6 +76,7 @@ const midLatitude: number = section.midLatitude;
 velocity.fill(0);
 midLongitude.toFixed(2);
 midLatitude.toFixed(2);
+getGeostrophicVelocity(anomalyA, anomalyB, [-30, 40] as const, [-29, 40] as const);
 // @ts-expect-error A position is a [longitude, latitude] pair.
 getGeostrophicVelocity(anomalyA, anomalyB, [-30], [-29, 40]);
 // @ts-expect-error The reference pressure is required.

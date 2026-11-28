@@ -78,7 +78,8 @@ def velocity_pair(psi_a, psi_b, pos_a, pos_b):
     """Return the velocity list, mid longitude and mid latitude for two positions."""
     lon_a, lat_a = Decimal(pos_a[0]), Decimal(pos_a[1])
     lon_b, lat_b = Decimal(pos_b[0]), Decimal(pos_b[1])
-    while lon_b - lon_a > 180:
+    # A difference of exactly 180 unwraps B westward, as the TypeScript Math.round rule does.
+    while lon_b - lon_a >= 180:
         lon_b -= 360
     while lon_b - lon_a < -180:
         lon_b += 360
