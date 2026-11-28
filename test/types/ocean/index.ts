@@ -6,6 +6,8 @@ import {
   getBuoyancyFrequencySquared,
   getConductivityFromPracticalSalinity,
   getConservativeTemperature,
+  getDynamicHeightAnomaly,
+  getGeostrophicVelocity,
   getPotentialDensity,
   getPotentialTemperature,
   getPracticalSalinityFromConductivity,
@@ -14,6 +16,7 @@ import {
   getSoundAbsorptionFrancoisGarrison,
   type BuoyancyFrequencySquared,
   type FrancoisGarrisonAbsorptionOptions,
+  type GeostrophicVelocity,
   type SeaPressureHeightOptions
 } from '@math.gl/earth/ocean';
 
@@ -53,3 +56,27 @@ potentialTemperature.toFixed(2);
 potentialDensity.toFixed(2);
 frequencySquared.fill(0);
 midPressure.fill(0);
+
+const anomalyA: Float64Array = getDynamicHeightAnomaly([35, 35.1], [10, 9], [0, 100], 100);
+const anomalyB: Float64Array = getDynamicHeightAnomaly(
+  new Float64Array([35, 35.1]),
+  new Float64Array([10, 9]),
+  new Float64Array([0, 100]),
+  100
+);
+const section: GeostrophicVelocity = getGeostrophicVelocity(
+  anomalyA,
+  anomalyB,
+  [-30, 40],
+  [-29, 40]
+);
+const velocity: Float64Array = section.velocity;
+const midLongitude: number = section.midLongitude;
+const midLatitude: number = section.midLatitude;
+velocity.fill(0);
+midLongitude.toFixed(2);
+midLatitude.toFixed(2);
+// @ts-expect-error A position is a [longitude, latitude] pair.
+getGeostrophicVelocity(anomalyA, anomalyB, [-30], [-29, 40]);
+// @ts-expect-error The reference pressure is required.
+getDynamicHeightAnomaly([35, 35.1], [10, 9], [0, 100]);

@@ -6,7 +6,8 @@
 
 Functions for a conductivity, temperature and depth (CTD) cast. They convert conductivity to
 Practical Salinity, compute potential temperature and potential density, and compute the
-buoyancy frequency squared N² of a cast. Each function names its Gibbs SeaWater (GSW)
+buoyancy frequency squared N² of a cast. They also compute the dynamic height anomaly of a
+cast and the geostrophic velocity between two casts. Each function names its Gibbs SeaWater (GSW)
 counterpart, so that you can find the reference function.
 
 ```typescript
@@ -64,6 +65,32 @@ const [c, t, p] = [keep(conductivity), keep(temperature), keep(seaPressure)];
 
 N² between two levels that surround a gap is a mean over the gap. It is not a value for the
 gap.
+
+## From two casts to a velocity
+
+Follow these steps to find the geostrophic velocity between two casts:
+
+1. Process each cast to SA and Θ (see above). Both casts must use the same pressure levels.
+2. Choose one reference pressure that is inside the pressure range of both casts. It is the
+   level of no motion.
+3. Call `getDynamicHeightAnomaly` for each cast with that reference pressure.
+4. Call `getGeostrophicVelocity` with the two results and the two positions.
+
+```typescript
+import {getDynamicHeightAnomaly, getGeostrophicVelocity} from '@math.gl/earth/ocean';
+
+// `saA`, `ctA`, `saB`, `ctB` (g/kg and °C) and `seaPressure` (dbar) are arrays of two casts.
+const referencePressure = 1000; // dbar, the level of no motion
+const psiA = getDynamicHeightAnomaly(saA, ctA, seaPressure, referencePressure);
+const psiB = getDynamicHeightAnomaly(saB, ctB, seaPressure, referencePressure);
+const {velocity, midLongitude, midLatitude} = getGeostrophicVelocity(
+  psiA,
+  psiB,
+  [-30, 40], // [longitude, latitude] of cast A, degrees
+  [-29, 40] // [longitude, latitude] of cast B, degrees
+);
+// velocity[i] (m/s) is the velocity normal to the section at seaPressure[i].
+```
 
 ## Domain
 
@@ -141,9 +168,64 @@ N² is negative where the water column is unstable.
 
 Gates: 1.6e-14 1/s² for N² and 2.3e-8 dbar for the mid-point pressure.
 
+#### `getDynamicHeightAnomaly(absoluteSalinity, conservativeTemperature, seaPressure, referencePressure)`
+
+Returns the dynamic height anomaly ψ (the geostrophic streamfunction) of a cast, in m²/s², as a
+`Float64Array` with one value for each level. GSW: `gsw_geo_strf_dyn_height`.
+
+At each level, ψ is the integral of the specific volume anomaly over pressure, from that level
+to the reference pressure. The anomaly is relative to SA = 35.16504 g/kg and Θ = 0 °C. The
+function interpolates SA and Θ in pressure with a PCHIP (a shape-preserving piecewise cubic)
+through the levels. The grid has every level and the reference pressure, with at most 1 dbar
+between points. The trapezoid rule integrates on that grid.
+
+Rules for the input:
+
+- The cast has at least 2 levels. The pressures strictly increase.
+- Each level must be in the funnel. See [Seawater state](./seawater.md#domain).
+- The reference pressure is a number inside the pressure range of the cast. It does not need to
+  be a level. A reference pressure outside the range throws `RangeError`.
+- A non-finite value, or a level that is not valid, throws `RangeError` that names the index.
+
+The value is 0 at a level equal to the reference pressure. The value is positive above the
+reference pressure where the water is lighter than the reference water.
+
+Gate: 5.52e-7 m²/s² (the GSW-C check tolerance) for all 11 stored controls. The largest error
+that the controls show is 2.7e-10 m²/s².
+
+#### `getGeostrophicVelocity(dynamicHeightAnomalyA, dynamicHeightAnomalyB, positionA, positionB)`
+
+Returns the geostrophic velocity between two casts, from their dynamic height anomalies. GSW:
+`gsw_geostrophic_velocity`. The result is an object:
+
+- `velocity`: a `Float64Array` of the velocity normal to the section, in m/s, for each level.
+- `midLongitude` and `midLatitude`: the mid point of the two positions, in degrees. The mid
+  latitude is the mean latitude. The mid longitude is in (−180, 180].
+
+The velocity is (ψB − ψA) / (f · d). The Coriolis parameter is f = 2 Ω sin(mid latitude), with
+Ω = 7.292115e-5 rad/s. The distance d is the haversine distance on a sphere of radius
+6 371 000 m. The function applies no pressure correction to the distance.
+
+Sign convention: the velocity is positive to the left of the direction from A to B in the
+Northern Hemisphere. The sign of f reverses it in the Southern Hemisphere.
+
+Rules for the input:
+
+- The two arrays have the same length and the same pressure levels.
+- A position is `[longitude, latitude]` in degrees. A longitude of B that differs by more than
+  180° from A is unwrapped to the nearest equivalent value.
+- A non-finite value throws `RangeError`. A latitude beyond ±90 throws `RangeError`.
+- An absolute mid latitude below 1° throws `RangeError`, because f tends to 0 there.
+- The same point, also with longitudes 360° apart, throws `RangeError`.
+
+Gate: relative 1e-12 against independent Decimal controls. The script
+`modules/earth/scripts/ocean/generate-geostrophic-reference.py` computes them with 50 digits.
+
 ## Qualification
 
-The controls are the GSW check casts and edge controls from GSW-C 3.06.16, compiled offline.
+The controls of the TEOS-10 functions are the GSW check casts and edge controls from GSW-C
+3.06.16, compiled offline. The controls of `getGeostrophicVelocity` come from a standalone
+Decimal script.
 The gates above are bounds on the evaluation error. They are not model uncertainty.
 
 ## Provenance
@@ -158,6 +240,12 @@ The TEOS-10 manual (appendix E.2) says that the GSW form of the extension is exa
 for SP ≥ 2 and is continuous at SP = 2. The manual does not print the rescale at SP = 2.
 Only the stored GSW-C outputs confirm the rescale.
 
+The dynamic height anomaly follows the TEOS-10 manual, section 3.27. The PCHIP uses the
+interior slopes of Fritsch and Butland (1984) and the end rules that Moler (2004) prints.
+Fritsch and Carlson (1980) define the shape-preserving condition. The geostrophic velocity
+uses the standard geostrophic relation between the streamfunction and the velocity, as the
+TEOS-10 manual describes for the geostrophic streamfunctions. It has no section number here.
+
 The code is an original implementation. It contains no GSW source.
 
 ## References
@@ -170,5 +258,11 @@ The code is an original implementation. It contains no GSW source.
   salinities. *IEEE J. Oceanic Eng.* 11, 109–112.
 - IOC, SCOR and IAPSO (2010). *The international thermodynamic equation of seawater – 2010.*
   Manuals and Guides 56, UNESCO.
+- Fritsch and Carlson (1980). Monotone piecewise cubic interpolation. *SIAM J. Numer. Anal.* 17,
+  238–246.
+- Fritsch and Butland (1984). A method for constructing local monotone piecewise cubic
+  interpolants. *SIAM J. Sci. Stat. Comput.* 5, 300–304.
+- Moler (2004). *Numerical Computing with MATLAB*, chapter 3. SIAM.
 - Roquet, Madec, McDougall and Barker (2015). Accurate polynomial expressions for the density
   and specific volume of seawater using the TEOS-10 standard. *Ocean Modelling* 90, 29–43.
+- The dynamic height anomaly: IOC, SCOR and IAPSO (2010), section 3.27.
