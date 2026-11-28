@@ -19,7 +19,8 @@
 - **CTD casts.** [`@math.gl/earth/ocean`](./modules/earth/ocean/api-reference/ctd.md) converts
   conductivity to Practical Salinity (PSS-78 with the Hill low-salinity extension) and back. It
   computes potential temperature, potential density and the buoyancy frequency squared N² of a
-  cast. Each function matches GSW-C within the gates on the CTD page.
+  cast. It also computes the dynamic height anomaly of a cast and the geostrophic velocity
+  between two casts. Each function matches its reference within the gates on the CTD page.
 
 ## v5.0
 
