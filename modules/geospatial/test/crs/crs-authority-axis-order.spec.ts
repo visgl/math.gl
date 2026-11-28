@@ -121,6 +121,28 @@ function projected(axis: unknown[]): PROJJSONCRS {
   } as unknown as PROJJSONCRS;
 }
 
+/** Wraps a PROJJSON source CRS with a longitude-first target. */
+function boundCRS(source: PROJJSONCRS): PROJJSONCRS {
+  return {
+    type: 'BoundCRS',
+    source_crs: source,
+    target_crs: geographic([longitude, latitude]),
+    transformation: {name: 'test', method: {name: 'test'}, parameters: []}
+  } as unknown as PROJJSONCRS;
+}
+
+/** Wraps a PROJJSON horizontal component with a vertical CRS. */
+function compoundCRS(horizontal: PROJJSONCRS): PROJJSONCRS {
+  return {
+    type: 'CompoundCRS',
+    name: 'test',
+    components: [
+      horizontal,
+      {type: 'VerticalCRS', name: 'height', datum: {type: 'VerticalReferenceFrame', name: 'v'}}
+    ]
+  } as unknown as PROJJSONCRS;
+}
+
 describe('getCRSAuthorityAxisOrder: PROJJSON', () => {
   test('reads the direction of the first two axes', () => {
     expect(getCRSAuthorityAxisOrder(geographic([latitude, longitude]))).toBe('yx');
@@ -145,22 +167,27 @@ describe('getCRSAuthorityAxisOrder: PROJJSON', () => {
   });
 
   test('reads the source CRS of a BoundCRS and the first component of a CompoundCRS', () => {
-    const bound = {
-      type: 'BoundCRS',
-      source_crs: geographic([latitude, longitude]),
-      target_crs: geographic([longitude, latitude]),
-      transformation: {name: 'test', method: {name: 'test'}, parameters: []}
-    } as unknown as PROJJSONCRS;
-    expect(getCRSAuthorityAxisOrder(bound)).toBe('yx');
-    const compound = {
-      type: 'CompoundCRS',
-      name: 'test',
-      components: [
-        projected([northing, easting]),
-        {type: 'VerticalCRS', name: 'height', datum: {type: 'VerticalReferenceFrame', name: 'v'}}
-      ]
-    } as unknown as PROJJSONCRS;
-    expect(getCRSAuthorityAxisOrder(compound)).toBe('yx');
+    expect(getCRSAuthorityAxisOrder(boundCRS(geographic([latitude, longitude])))).toBe('yx');
+    expect(getCRSAuthorityAxisOrder(compoundCRS(projected([northing, easting])))).toBe('yx');
+  });
+
+  test.each([
+    ['latitude/longitude', geographic([latitude, longitude]), 'yx'],
+    ['easting/northing', projected([easting, northing]), 'xy']
+  ])('reads %s axes from a bound first component', (_label, source, order) => {
+    expect(getCRSAuthorityAxisOrder(compoundCRS(boundCRS(source)))).toBe(order);
+  });
+
+  test('reads the horizontal component of a bound compound CRS', () => {
+    expect(getCRSAuthorityAxisOrder(boundCRS(compoundCRS(geographic([latitude, longitude]))))).toBe(
+      'yx'
+    );
+  });
+
+  test('returns undefined for a circular CRS wrapper', () => {
+    const cyclic = {type: 'BoundCRS', source_crs: {}};
+    cyclic.source_crs = cyclic;
+    expect(getCRSAuthorityAxisOrder(cyclic as unknown as PROJJSONCRS)).toBeUndefined();
   });
 
   test('returns undefined when the axes do not give a horizontal order', () => {
@@ -257,6 +284,16 @@ describe('getCRSAuthorityAxisOrder: WKT', () => {
       ANGLEUNIT["degree",0.0174532925199433]]],
       ABRIDGEDTRANSFORMATION["t",METHOD["Geocentric translations"],PARAMETER["X",0]]]`;
     expect(getCRSAuthorityAxisOrder(bound)).toBe('yx');
+  });
+
+  test('unwraps a bound first component of a compound CRS', () => {
+    const bound = `BOUNDCRS[SOURCECRS[GEOGCRS["source",CS[ellipsoidal,2],
+      AXIS["latitude",north],AXIS["longitude",east]]],
+      TARGETCRS[GEOGCRS["target",CS[ellipsoidal,2],AXIS["longitude",east],AXIS["latitude",north]]],
+      ABRIDGEDTRANSFORMATION["t",METHOD["Geocentric translations"],PARAMETER["X",0]]]`;
+    const compound = `COMPOUNDCRS["test",${bound},
+      VERTCRS["height",VDATUM["v"],CS[vertical,1],AXIS["height",up],LENGTHUNIT["metre",1]]]`;
+    expect(getCRSAuthorityAxisOrder(compound)).toBe('yx');
   });
 
   test('returns undefined without AXIS or for malformed WKT', () => {

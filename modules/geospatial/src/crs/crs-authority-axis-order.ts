@@ -85,6 +85,9 @@ const LONGITUDE_FIRST_OGC_CRS: ReadonlySet<string> = new Set([
   'OGC:CRS84h'
 ]);
 
+/** Maximum number of bound and compound CRS wrappers to follow. */
+const MAX_CRS_WRAPPER_DEPTH = 4;
+
 /**
  * Returns the axis order that the CRS authority defines for the first two coordinates.
  *
@@ -103,6 +106,8 @@ const LONGITUDE_FIRST_OGC_CRS: ReadonlySet<string> = new Set([
  *   and EPSG:4258, and northing-first projected CRSs such as EPSG:3035, give `yx`. URN and URI
  *   forms are normalized with {@link normalizeCRSIdentifier}. A versioned EPSG URN or URI uses
  *   the entry of its code.
+ *
+ * PROJJSON and WKT definitions can nest up to four bound or compound CRS wrappers.
  *
  * The function does not look up a registry. It returns `undefined` when the order is unknown:
  * for an identifier that is not in the table, a PROJ string, malformed WKT, a definition without
@@ -167,10 +172,16 @@ function asObject(value: unknown): JSONObject | undefined {
 /** Reads `coordinate_system.axis[].direction` of a PROJJSON CRS. */
 function getPROJJSONAxisOrder(definition: object): CRSAuthorityAxisOrder | undefined {
   let crs = asObject(definition);
-  if (crs?.['type'] === 'BoundCRS') crs = asObject(crs['source_crs']);
-  if (crs?.['type'] === 'CompoundCRS') {
-    const components = crs['components'];
-    crs = Array.isArray(components) ? asObject(components[0]) : undefined;
+  for (let depth = 0; crs; depth++) {
+    const type = crs['type'];
+    if (type !== 'BoundCRS' && type !== 'CompoundCRS') break;
+    if (depth === MAX_CRS_WRAPPER_DEPTH) return undefined;
+    if (type === 'BoundCRS') {
+      crs = asObject(crs['source_crs']);
+    } else {
+      const components = crs['components'];
+      crs = Array.isArray(components) ? asObject(components[0]) : undefined;
+    }
   }
   const axes = asObject(crs?.['coordinate_system'])?.['axis'];
   if (!Array.isArray(axes)) return undefined;
@@ -194,8 +205,12 @@ function getWKTAxisOrder(text: string): CRSAuthorityAxisOrder | undefined {
   } catch {
     return undefined;
   }
-  if (crs.keyword.toUpperCase() === 'BOUNDCRS') crs = firstNode(findChild(crs, 'SOURCECRS'));
-  if (crs && WKT_COMPOUND_KEYWORDS.has(crs.keyword.toUpperCase())) crs = firstNode(crs);
+  for (let depth = 0; crs; depth++) {
+    const keyword = crs.keyword.toUpperCase();
+    if (keyword !== 'BOUNDCRS' && !WKT_COMPOUND_KEYWORDS.has(keyword)) break;
+    if (depth === MAX_CRS_WRAPPER_DEPTH) return undefined;
+    crs = keyword === 'BOUNDCRS' ? firstNode(findChild(crs, 'SOURCECRS')) : firstNode(crs);
+  }
   if (!crs) return undefined;
   const axes = crs.values.filter(
     (value): value is WKTCRSNode => value.type === 'node' && value.keyword.toUpperCase() === 'AXIS'
