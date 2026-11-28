@@ -70,7 +70,7 @@ function getDistance(
 
 /**
  * Geostrophic velocity between two casts from their dynamic height anomalies
- * (TEOS-10 manual, section 3.32; the MATLAB GSW function is `gsw_geostrophic_velocity`).
+ * (the standard geostrophic relation of the TEOS-10 manual; the MATLAB GSW function is `gsw_geostrophic_velocity`).
  *
  * velocity = (ψ_B − ψ_A) / (f · d), where ψ is the dynamic height anomaly (geostrophic
  * streamfunction, m²/s²), f = 2 Ω sin(mid latitude) with Ω = 7.292115e-5 rad/s, and d is the

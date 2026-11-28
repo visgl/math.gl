@@ -4,7 +4,7 @@
 """Write high-precision controls for the geostrophic velocity between two casts.
 
 This is an independent evaluation. It does not import or translate the TypeScript code.
-It uses the published formula (TEOS-10 manual, section 3.32): velocity = (psi_B - psi_A) / (f d),
+It uses the published formula (the standard geostrophic relation of the TEOS-10 manual): velocity = (psi_B - psi_A) / (f d),
 with f = 2 Omega sin(mid latitude) and d the great-circle (haversine) distance on a sphere.
 Everything is evaluated in 40-digit decimal arithmetic (Python `decimal`, no numpy, no GSW).
 The dynamic height anomalies are the stored `dynamicHeight` check values (casts 0 and 1)
