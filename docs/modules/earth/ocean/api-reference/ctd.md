@@ -190,7 +190,7 @@ Rules for the input:
 The value is 0 at a level equal to the reference pressure. The value is positive above the
 reference pressure where the water is lighter than the reference water.
 
-Gate: 5.52e-7 m²/s² (the GSW-C check tolerance) for all 11 stored controls. The largest error
+Gate: 5.525e-7 m²/s² (the GSW-C check tolerance) for all 12 stored controls. The largest error
 that the controls show is 2.7e-10 m²/s².
 
 #### `getGeostrophicVelocity(dynamicHeightAnomalyA, dynamicHeightAnomalyB, positionA, positionB)`
@@ -211,12 +211,14 @@ Northern Hemisphere. The sign of f reverses it in the Southern Hemisphere.
 
 Rules for the input:
 
-- The two arrays have the same length and the same pressure levels.
+- The two arrays have at least 2 levels, the same length and the same pressure levels.
 - A position is `[longitude, latitude]` in degrees. A longitude of B that differs by more than
-  180° from A is unwrapped to the nearest equivalent value.
+  180° from A is unwrapped to the nearest equivalent value. A difference of exactly 180°
+  unwraps B westward.
 - A non-finite value throws `RangeError`. A latitude beyond ±90 throws `RangeError`.
 - An absolute mid latitude below 1° throws `RangeError`, because f tends to 0 there.
-- The same point, also with longitudes 360° apart, throws `RangeError`.
+- Two positions closer than 1 mm throw `RangeError`. This includes the same pole and longitudes
+  360° apart.
 
 Gate: relative 1e-12 against independent Decimal controls. The script
 `modules/earth/scripts/ocean/generate-geostrophic-reference.py` computes them with 40 digits.
@@ -243,8 +245,7 @@ Only the stored GSW-C outputs confirm the rescale.
 The dynamic height anomaly follows the TEOS-10 manual, section 3.27. The PCHIP uses the
 interior slopes of Fritsch and Butland (1984) and the end rules that Moler (2004) prints.
 Fritsch and Carlson (1980) define the shape-preserving condition. The geostrophic velocity
-uses the standard geostrophic relation between the streamfunction and the velocity, as the
-TEOS-10 manual describes for the geostrophic streamfunctions. It has no section number here.
+uses the standard geostrophic relation, v = Δψ / (f·d).
 
 The code is an original implementation. It contains no GSW source.
 

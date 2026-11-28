@@ -32,7 +32,7 @@ export type BuoyancyFrequencySquared = {
  * @returns N², 1/s², and the mid-point pressures, dbar, each with n - 1 values.
  * @throws {RangeError} When the arrays have different lengths or fewer than 2 levels, when a
  * value is not finite, when the pressures do not increase, or when a level is outside the
- * oceanographic funnel. The message names the index of the first bad level.
+ * oceanographic funnel. The message names the index of the first bad level in the cast arrays, then in latitude.
  */
 export function getBuoyancyFrequencySquared(
   absoluteSalinity: ArrayLike<number>,
