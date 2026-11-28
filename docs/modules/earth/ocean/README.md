@@ -7,8 +7,8 @@
 `@math.gl/earth/ocean` supplies seawater and underwater-acoustics equations for browser
 applications: Absolute Salinity, Conservative Temperature, density, freezing temperature,
 sound speed, pressure-to-height conversion, CTD cast processing (conductivity to salinity,
-potential temperature and density, buoyancy frequency, dynamic height and geostrophic velocity), sound absorption and harmonic tide
-prediction.
+potential temperature and density, buoyancy frequency, dynamic height and geostrophic
+velocity), sound absorption and harmonic tide prediction.
 
 The entry point has no datasets, no runtime dependencies and no downloads. It does not
 initialize the geoid, timezone or astronomy modules. Import it explicitly:
