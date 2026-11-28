@@ -39,19 +39,37 @@ CAST_FIELDS = ['sp', 'sa', 't', 'p', 'ct', 'sr_from_sp', 'sa_from_sp', 'deltasa_
                'c_from_sp', 'sp_from_c', 'pt_from_t', 'sigma0', 'alpha', 'beta']
 TOLERANCES = ['sr_from_sp', 'sa_from_sp', 'ct_from_t', 'rho', 'sound_speed', 'z_from_p',
               'p_from_z', 't_freezing_poly', 'c_from_sp', 'sp_from_c', 'pt_from_t', 'sigma0', 'n2',
-              'p_mid_n2', 'alpha', 'beta']
+              'p_mid_n2', 'alpha', 'beta', 'geo_strf_dyn_height']
 # Edge functions that store fewer than four inputs. Other functions store four.
 INPUT_COUNTS = {'c_from_sp': 3, 'sp_from_c': 3, 'pt_from_t': 4, 'rho_ref': 3}
 
 DRIVER = r'''
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "gswteos-10.h"
 int main(void) {
   double a, b, c, d;
   char kind[32];
-  while (scanf("%31s %lf %lf %lf %lf", kind, &a, &b, &c, &d) == 5) {
+  while (scanf("%31s", kind) == 1) {
     double value = 0;
+    if (!strcmp(kind, "dyn")) {
+      /* Array mode: "dyn n p_ref", then n lines "sa ct p". Prints n values or "invalid". */
+      int n, i;
+      double p_ref;
+      if (scanf("%d %lf", &n, &p_ref) != 2) return 1;
+      double *sa = malloc(n * sizeof(double)), *ct = malloc(n * sizeof(double));
+      double *p = malloc(n * sizeof(double)), *out = malloc(n * sizeof(double));
+      for (i = 0; i < n; i++) if (scanf("%lf %lf %lf", &sa[i], &ct[i], &p[i]) != 3) return 1;
+      if (gsw_geo_strf_dyn_height(sa, ct, p, p_ref, n, out) == NULL) printf("invalid\n");
+      else {
+        for (i = 0; i < n; i++) printf(i ? " %.17g" : "%.17g", out[i]);
+        printf("\n");
+      }
+      free(sa); free(ct); free(p); free(out);
+      continue;
+    }
+    if (scanf("%lf %lf %lf %lf", &a, &b, &c, &d) != 4) return 1;
     if (!strcmp(kind, "rho") || !strcmp(kind, "rho_ref")) value = gsw_rho(a, b, c);
     else if (!strcmp(kind, "sound_speed")) value = gsw_sound_speed(a, b, c);
     else if (!strcmp(kind, "ct_from_t")) value = gsw_ct_from_t(a, b, c);
@@ -171,6 +189,67 @@ def evaluate_edges(gsw_c, rows):
     return controls
 
 
+def compile_driver(gsw_c, tmp):
+    """Compile the driver against the unmodified GSW-C and return the executable path."""
+    (tmp / 'driver.c').write_text(DRIVER)
+    executable = tmp / 'driver'
+    subprocess.run(['cc', '-O0', '-ffp-contract=off', '-I', str(gsw_c), str(tmp / 'driver.c'),
+                    str(gsw_c / 'gsw_oceanographic_toolbox.c'), str(gsw_c / 'gsw_saar.c'),
+                    '-lm', '-o', str(executable)], check=True)
+    return executable
+
+
+# One coarse cast: p (dbar), SA (g/kg), CT (deg C).
+COARSE_CAST = {'p': [0, 500, 1000, 2000], 'sa': [35, 34.9, 34.8, 34.75], 'ct': [20, 8, 4, 2.5]}
+CHECK_REFERENCE_PRESSURES = [500, 1000, 1234.5]
+COARSE_REFERENCE_PRESSURES = [0, 750, 1000]
+
+
+def dynamic_height_rows(gsw_c, header, casts):
+    """Dynamic height anomaly: stored check values and GSW-C controls at other references."""
+    cast_m = int(read_define(header, 'cast_m'))
+    check = read_array(header, 'geo_strf_dyn_height')
+    levels = {}
+    for row in casts:
+        levels.setdefault(row['cast'], []).append(row)
+    rows = []
+    requests = []
+    for cast in sorted(levels):
+        cast_levels = levels[cast]
+        p, sa, ct = ([row[name] for row in cast_levels] for name in ('p', 'sa', 'ct'))
+        # The check values are a prefix of each cast; stop at the first invalid value.
+        value = []
+        for item in check[cast * cast_m:(cast + 1) * cast_m]:
+            if abs(item) >= INVALID:
+                break
+            value.append(item)
+        assert len(value) == len(p), 'Check dynamic height does not match cast %d' % cast
+        rows.append({'cast': cast, 'referencePressure': 0, 'p': p, 'sa': sa, 'ct': ct,
+                     'value': value, 'source': 'check'})
+        for p_ref in CHECK_REFERENCE_PRESSURES:
+            if p_ref <= max(p):
+                requests.append((cast, p_ref, p, sa, ct))
+    for p_ref in COARSE_REFERENCE_PRESSURES:
+        requests.append(('coarse', p_ref, COARSE_CAST['p'], COARSE_CAST['sa'], COARSE_CAST['ct']))
+    lines = []
+    for _, p_ref, p, sa, ct in requests:
+        lines.append('dyn %d %r' % (len(p), p_ref))
+        lines += ['%r %r %r' % item for item in zip(sa, ct, p)]
+    with tempfile.TemporaryDirectory() as tmp:
+        executable = compile_driver(gsw_c, Path(tmp))
+        output = subprocess.run([str(executable)], input='\n'.join(lines) + '\n',
+                                capture_output=True, text=True, check=True).stdout.splitlines()
+    assert len(output) == len(requests)
+    for (cast, p_ref, p, sa, ct), line in zip(requests, output):
+        # GSW-C returns NULL for an input it rejects: the script fails, not guesses.
+        assert line != 'invalid', 'GSW-C rejects dynamic height input %r' % ((cast, p_ref),)
+        value = [float(item) for item in line.split()]
+        assert all(abs(item) < GSW_INVALID_VALUE for item in value), (cast, p_ref)
+        rows.append({'cast': cast, 'referencePressure': p_ref, 'p': p, 'sa': sa, 'ct': ct,
+                     'value': value, 'source': 'gsw-c'})
+    return rows
+
+
 def main():
     gsw_c = Path(sys.argv[1]).resolve()
     commit = subprocess.run(['git', '-C', str(gsw_c), 'rev-parse', 'HEAD'], capture_output=True,
@@ -213,6 +292,7 @@ def main():
         'tolerances': {name: read_define(header, name + '_ca') for name in TOLERANCES},
         'casts': casts,
         'nsquared': nsquared,
+        'dynamicHeight': dynamic_height_rows(gsw_c, header, casts),
         'edges': evaluate_edges(gsw_c, edge_inputs())
     }
     text = json.dumps(reference, indent=1) + '\n'
