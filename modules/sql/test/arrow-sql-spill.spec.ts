@@ -172,3 +172,16 @@ test('uses OPFS bytes for an Arrow IPC spill and removes all files', async () =>
     await root.removeEntry(name, {recursive: true});
   }
 });
+
+test('preserves resident ordering of schema-only and fully filtered Arrow tables', () => {
+  const input = arrow.tableFromArrays({id: Int32Array.of(1, 2)});
+  const empty = new arrow.Table(input.schema, []);
+  for (const source of [input, empty]) {
+    const result = queryArrowSQL(
+      'SELECT id FROM input WHERE id < 0 ORDER BY id',
+      new Map([['input', source]])
+    );
+    expect(result.numRows).toBe(0);
+    expect(result.schema.fields.map(field => field.name)).toEqual(['id']);
+  }
+});

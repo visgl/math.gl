@@ -41,7 +41,12 @@ export function validateArrowSQLSpillOptions(options: ArrowSQLSpillOptions): voi
 }
 
 /** Stored handle and independent row extent for read validation. */
-type StoredPage = {handle: ArrowPayloadPage; rows: number};
+type StoredPage = {
+  /** Owned storage handle for one sorted run page. */
+  handle: ArrowPayloadPage;
+  /** Number of stored rows, checked on every read. */
+  rows: number;
+};
 /** Pages in the stable order produced by a run. */
 type StoredRun = StoredPage[];
 /** One active page and logical position in a sorted run. */

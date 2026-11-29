@@ -215,7 +215,7 @@ export function bindArrowOrderKeys(table: Table, orderBy: readonly ArrowQueryOrd
     const {field, vector} = getScalarColumn(table, key.column, 'order');
     return {
       ...key,
-      reader: new ColumnReader(vector!),
+      reader: vector && new ColumnReader(vector),
       utf8: DataType.isUtf8(valueType(field.type))
     };
   });
@@ -232,9 +232,9 @@ export function compareArrowOrderRows(
     /** Matching key reader from the other source page. */
     const other = rightKeys[index]!.reader;
     /** Null ordering is independent of numeric or lexical direction. */
-    const leftValid = reader.isValid(left);
+    const leftValid = reader!.isValid(left);
     /** Validity of the right row for the current sort key. */
-    const rightValid = other.isValid(right);
+    const rightValid = other!.isValid(right);
     if (!leftValid || !rightValid) {
       if (leftValid === rightValid) continue;
       return (leftValid ? 1 : -1) * (nulls === 'first' ? 1 : -1);
@@ -243,13 +243,13 @@ export function compareArrowOrderRows(
     let order: number;
     if (utf8) {
       /** Byte range preserves the shared UTF-8 collation. */
-      const [bytes, start, end] = reader.utf8(left);
-      order = compareUTF8(bytes, start, end, ...other.utf8(right));
+      const [bytes, start, end] = reader!.utf8(left);
+      order = compareUTF8(bytes, start, end, ...other!.utf8(right));
     } else {
       /** Scalar values preserve their native numeric precision. */
-      const first = reader.get(left)!;
+      const first = reader!.get(left)!;
       /** Value from the matching sort field of the right page. */
-      const second = other.get(right)!;
+      const second = other!.get(right)!;
       order =
         first < second
           ? -1
