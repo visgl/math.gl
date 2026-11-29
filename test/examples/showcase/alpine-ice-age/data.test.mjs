@@ -272,10 +272,10 @@ test("successful Krapp loads assemble ordered batches and interpolate area", asy
     const group = options.rowGroups[0];
     reads.push(group);
     for (const length of [rows / 2, rows / 2]) {
-      yield { data: { numRows: length, getChild(name) {
+      yield { numRows: length, getChild(name) {
         assert.equal(name, "mask");
         return { get() { return group === 1 ? 2 : group === 0 ? 1 : 0; } };
-      } } };
+      } };
     }
   });
   t.mock.method(ParquetSource.prototype, "close", async () => { closed = true; });
