@@ -49,9 +49,9 @@ export async function releaseArrowPayloadPages(
   /** First cleanup failure, propagated after attempting all remaining pages. */
   let failure: {reason: unknown} | undefined;
   for (const page of pages) {
-    live.delete(page);
     try {
       await page.destroy();
+      live.delete(page);
     } catch (reason) {
       failure ??= {reason};
     }

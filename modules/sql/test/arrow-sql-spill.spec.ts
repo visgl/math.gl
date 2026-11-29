@@ -14,6 +14,7 @@ function makeFixtureStore() {
   let writes = 0;
   let reads = 0;
   let failRead = false;
+  let failDestroy = false;
   const store: BytePageStore = {
     async write(bytes) {
       writes++;
@@ -25,6 +26,10 @@ function makeFixtureStore() {
           return data.slice(0);
         },
         destroy() {
+          if (failDestroy) {
+            failDestroy = false;
+            throw new Error('Injected retirement failure');
+          }
           live.delete(data);
         }
       };
@@ -41,6 +46,10 @@ function makeFixtureStore() {
     failOnThirdRead() {
       reads = 0;
       failRead = true;
+    },
+    failOnNextDestroy() {
+      failRead = false;
+      failDestroy = true;
     }
   };
 }
@@ -87,6 +96,9 @@ test('external SQL sorts stably across multiple spill levels and applies global 
   expect(store.live).toBe(0);
   store.failOnThirdRead();
   await expect(collect(run(), 2)).rejects.toThrow('Injected page failure');
+  expect(store.live).toBe(0);
+  store.failOnNextDestroy();
+  await expect(collect(run(), 2)).rejects.toThrow('Injected retirement failure');
   expect(store.live).toBe(0);
 });
 
