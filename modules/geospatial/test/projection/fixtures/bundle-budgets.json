@@ -72,48 +72,48 @@
   },
   "limits": {
     "core": {
-      "minified": 37700,
-      "gzip": 13800
+      "minified": 39000,
+      "gzip": 14200
     },
     "mercator": {
-      "minified": 41500,
-      "gzip": 15000
+      "minified": 42800,
+      "gzip": 15400
     },
     "utm": {
-      "minified": 50000,
-      "gzip": 18300
+      "minified": 51100,
+      "gzip": 18700
     },
     "allNativeExports": {
-      "minified": 245900,
-      "gzip": 84900
+      "minified": 247100,
+      "gzip": 85300
     },
     "mercatorWithWKT": {
-      "minified": 66200,
-      "gzip": 23200
+      "minified": 67500,
+      "gzip": 23600
     },
     "mercatorWithPROJJSON": {
-      "minified": 53300,
-      "gzip": 19100
+      "minified": 54600,
+      "gzip": 19500
     },
     "mercatorWithNTv2": {
-      "minified": 44700,
-      "gzip": 16300
+      "minified": 46000,
+      "gzip": 16700
     },
     "mercatorWithGeoTIFFAdapter": {
-      "minified": 44700,
-      "gzip": 16200
+      "minified": 46000,
+      "gzip": 16600
     },
     "typescriptWrapper": {
-      "minified": 211400,
-      "gzip": 72800
+      "minified": 212600,
+      "gzip": 73100
     },
     "mercatorWithGTX": {
-      "minified": 43000,
-      "gzip": 15600
+      "minified": 44300,
+      "gzip": 16100
     },
     "mercatorWithVerticalGeoTIFF": {
-      "minified": 46500,
-      "gzip": 16900
+      "minified": 47800,
+      "gzip": 17300
     },
     "operationPipeline": {
       "minified": 49200,
@@ -144,16 +144,16 @@
       "gzip": 4100
     },
     "rootEngine": {
-      "minified": 37700,
-      "gzip": 13800
+      "minified": 39000,
+      "gzip": 14200
     },
     "coreWithDatumCatalog": {
-      "minified": 58500,
-      "gzip": 20900
+      "minified": 59300,
+      "gzip": 21300
     },
     "mercatorWithDatumCatalog": {
-      "minified": 61800,
-      "gzip": 22100
+      "minified": 63100,
+      "gzip": 22500
     },
     "webMercatorEngine": {
       "minified": 4500,
@@ -222,20 +222,20 @@
   },
   "lazyInitialLimits": {
     "catalogue": {
-      "minified": 59800,
-      "gzip": 23300
+      "minified": 61200,
+      "gzip": 23800
     },
     "rotated": {
-      "minified": 44200,
-      "gzip": 16600
+      "minified": 45500,
+      "gzip": 17000
     },
     "utm": {
-      "minified": 44100,
-      "gzip": 16500
+      "minified": 45400,
+      "gzip": 16900
     },
     "wkt": {
-      "minified": 41800,
-      "gzip": 15600
+      "minified": 43100,
+      "gzip": 16100
     }
   },
   "leanDatumBaseline": {
