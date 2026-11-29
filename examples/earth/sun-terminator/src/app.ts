@@ -3,7 +3,6 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {Deck, MapView, OrthographicView, _GlobeView as GlobeView} from '@deck.gl/core';
 import {PathLayer} from '@deck.gl/layers';
-import {SharedTileset2D} from '@deck.gl-community/geo-layers';
 import {CutTileLayer, createCutTileAdapter, getCutTileMesh} from './cut-tile-layer.ts';
 import {CutBitmapLayer} from './cut-bitmap-layer.ts';
 import {isCutMap, getMap} from './view-adapter.ts';
@@ -61,21 +60,10 @@ export function mountSunTerminator(root: HTMLDivElement) {
   let usaMask = null;
   let h3GridPaths = null;
   let h3GridLoading = false;
-  const imageryTiles = new SharedTileset2D({
-    adapter: createCutTileAdapter(
-      viewport => (viewport.id === `earth-${activeView}` ? activeView : null),
-      {pixelRatio: window.devicePixelRatio || 1}
-    ),
-    getTileData: loadImageryTile,
-    minZoom: 0,
-    maxZoom: 8,
-    tileSize: 256,
-    maxRequests: 6,
-    maxCacheSize: 256,
-    debounceTime: 100,
-    refinementStrategy: 'best-available',
-    onTileUnload: releaseImageryTile
-  });
+  const cutTileAdapter = createCutTileAdapter(
+    viewport => (viewport.id === `earth-${activeView}` ? activeView : null),
+    {pixelRatio: window.devicePixelRatio || 1}
+  );
   function ensureUsaMask() {
     if (usaMask) return;
     const {width, height, data} = createStateMask();
@@ -269,9 +257,10 @@ export function mountSunTerminator(root: HTMLDivElement) {
             }),
         (!mesh || isCutMap(activeView)) &&
           new CutTileLayer({
-            data: imageryTiles,
-            id: `earth-detail-${activeView}`,
+            id: 'earth-detail',
+            tileAdapter: cutTileAdapter,
             getTileData: loadImageryTile,
+            onTileUnload: releaseImageryTile,
             minZoom: 0,
             maxZoom: 8,
             tileSize: 256,
@@ -541,7 +530,6 @@ export function mountSunTerminator(root: HTMLDivElement) {
     play.removeEventListener('click', togglePlay);
     panelObserver.disconnect();
     deck.finalize();
-    imageryTiles.finalize();
     usaMask?.destroy();
     dayTexture?.destroy();
     nightTexture?.destroy();
