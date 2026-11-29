@@ -101,8 +101,8 @@ export async function loadKrappSimulation(signal, onProgress = () => {}, {worker
         batchSize: group.rows,
         signal
       })) {
-        const values = batch.data.getChild('mask');
-        for (let row = 0; row < batch.data.numRows; row++) mask[offset++] = values.get(row);
+        const values = batch.getChild('mask');
+        for (let row = 0; row < batch.numRows; row++) mask[offset++] = values.get(row);
       }
       if (offset !== group.rows) throw new Error('Incomplete Krapp mask snapshot');
       const frame = maskFrame(mask);
