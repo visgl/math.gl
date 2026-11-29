@@ -79,6 +79,10 @@ function getDistance(
  * great-circle (haversine) distance on a sphere of radius 6 371 000 m. There is no pressure
  * correction to the distance.
  *
+ * The velocity is relative to the velocity at the `referencePressure` of the two dynamic
+ * height anomalies. It is an absolute velocity only if the geostrophic flow at that pressure
+ * is zero (a level of no motion).
+ *
  * Sign: the velocity is normal to the section. It is positive to the left of the direction
  * from position A to position B in the Northern Hemisphere (high ψ on the right of the flow
  * there), and the sign of f reverses it in the Southern Hemisphere.

@@ -92,6 +92,22 @@ test('ocean#PSS-78 round trip stays within the forward gate', () => {
   }
 });
 
+test('ocean#PSS-78 round trips at SP = 42', () => {
+  const conductivity = getConductivityFromPracticalSalinity(42, -2, 0);
+  const practicalSalinity = getPracticalSalinityFromConductivity(conductivity, -2, 0);
+  expect(practicalSalinity).toBe(42);
+  expect(getConductivityFromPracticalSalinity(practicalSalinity, -2, 0)).toBe(conductivity);
+});
+
+test('ocean#PSS-78 caps salinity only within the upper rounding margin', () => {
+  const conductivity = getConductivityFromPracticalSalinity(42, -2, 0);
+  // These factors give SP about 5e-13 and 1.4e-12 above 42.
+  const withinMargin = conductivity * (1 + 1e-14);
+  const aboveMargin = conductivity * (1 + 3e-14);
+  expect(() => getPracticalSalinityFromConductivity(aboveMargin, -2, 0)).toThrow(RangeError);
+  expect(getPracticalSalinityFromConductivity(withinMargin, -2, 0)).toBe(42);
+});
+
 test('ocean#PSS-78 rejects inputs outside the domain', () => {
   expect(() => getPracticalSalinityFromConductivity(-1, 10, 0)).toThrow(RangeError);
   expect(() => getPracticalSalinityFromConductivity(42.914, 10, 10001)).toThrow(RangeError);
