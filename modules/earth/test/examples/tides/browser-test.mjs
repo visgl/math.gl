@@ -57,6 +57,49 @@ try {
     const laterColor = await page.evaluate(() => window.__tides.getStationColor('9414290'));
     assert.equal(laterColor?.length, 3);
     assert.notDeepEqual(laterColor, initialColor);
+
+    await slider.fill('0');
+    const overviewPosition = await page.waitForFunction(() =>
+      window.__tides?.getStationPosition('9414290')
+    );
+    const [overviewX, overviewY] = await overviewPosition.jsonValue();
+    // The San Francisco and Alameda markers overlap at the overview zoom.
+    await page.mouse.move(overviewX, overviewY);
+    for (let step = 0; step < 3; step++) await page.mouse.wheel(0, -600);
+    const position = await page.waitForFunction(() => {
+      const [sfX, sfY] = window.__tides.getStationPosition('9414290');
+      const [alamedaX, alamedaY] = window.__tides.getStationPosition('9414750');
+      return Math.hypot(sfX - alamedaX, sfY - alamedaY) > 20 && [sfX, sfY];
+    });
+    const [x, y] = await position.jsonValue();
+    const panel = page.locator('[data-role="station-panel"]');
+    const heading = panel.getByRole('heading', {name: /San Francisco.*9414290/});
+    await canvas.click({position: {x, y}});
+    await heading.waitFor();
+
+    const marker = panel.locator('[data-role="current-time-marker"]');
+    const initialMarkerX = await marker.getAttribute('cx');
+    await slider.fill('180');
+    assert.notEqual(await marker.getAttribute('cx'), initialMarkerX);
+    await slider.fill('0');
+
+    const curve = panel.locator('[data-role="station-curve"] polyline');
+    const nextHigh = panel.locator('[data-role="next-high"] time').first();
+    const nextLow = panel.locator('[data-role="next-low"] time').first();
+    const initialCurve = await curve.getAttribute('points');
+    const initialHigh = await nextHigh.textContent();
+    const initialLow = await nextLow.textContent();
+
+    await page.locator('[data-role="date"]').fill('2027-01-03');
+    assert.equal(await readout.textContent(), '2027-01-03 00:00 UTC');
+    assert.notEqual(await curve.getAttribute('points'), initialCurve);
+    assert.notEqual(await nextHigh.textContent(), initialHigh);
+    assert.notEqual(await nextLow.textContent(), initialLow);
+    assert.match(await nextHigh.getAttribute('datetime'), /^2027-01-03T/);
+
+    await canvas.click({position: {x: 420, y: 650}});
+    await heading.waitFor({state: 'detached'});
+    assert.equal(await panel.textContent(), '');
     assert.deepEqual(errors, []);
   } finally {
     await server.close();

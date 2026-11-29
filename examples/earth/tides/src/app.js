@@ -5,6 +5,7 @@ import {Deck, MapView} from '@deck.gl/core';
 import {mountInfoBox} from '../../../common/info-box.js';
 import {createReliefLayer} from './relief-layer.js';
 import {createStationLayers, getStationColor} from './station-layers.js';
+import {renderStationPanel} from './station-panel.js';
 import stationData from './stations.json';
 import {mountTimeControl} from './time-control.js';
 
@@ -28,7 +29,7 @@ export function mountTides(root, {stations = stationData.stations, now = new Dat
   root.innerHTML = `
     <canvas data-role="map" aria-label="Map of tide stations on the US West Coast"></canvas>
     <aside>
-      <p>Watch the tide travel north along the coast. Each station’s color shows where the water is
+      <p data-role="map-intro">Watch the tide travel north along the coast. Each station’s color shows where the water is
         in its local tidal range. Larger circles mark larger ranges.</p>
       <div data-role="time-control"></div>
       <div class="tides-legend">
@@ -45,7 +46,12 @@ export function mountTides(root, {stations = stationData.stations, now = new Dat
       <p class="tides-credits">Predictions from harmonic constants; not for navigation.</p>
     </aside>`;
 
-  const start = new Date(Math.floor(now.getTime() / HOUR_MS) * HOUR_MS);
+  const stationPanel = root.querySelector('[data-role="station-panel"]');
+  const mapIntro = root.querySelector('[data-role="map-intro"]');
+  let windowStart = new Date(Math.floor(now.getTime() / HOUR_MS) * HOUR_MS);
+  let currentTime = windowStart;
+  /** @type {Station | null} */
+  let selectedStation = null;
   const relief = createReliefLayer({id: 'relief', waterLevel: null});
   const deck = new Deck({
     canvas: root.querySelector('[data-role="map"]'),
@@ -53,18 +59,40 @@ export function mountTides(root, {stations = stationData.stations, now = new Dat
     views: new MapView({repeat: true, controller: {dragRotate: false, touchRotate: false}}),
     initialViewState: {longitude: -130, latitude: 46, zoom: 3.9},
     deviceProps: {type: 'webgl'},
+    onClick: selectStation,
     // Names overlap along the coast at the overview zoom, so show them closer in.
     layerFilter: ({layer, viewport}) =>
       layer.id !== 'station-labels' || viewport.zoom >= LABEL_MIN_ZOOM
   });
 
-  /** Refresh station colors while retaining the same relief layer and tile cache. */
-  function updateTime(time) {
-    deck.setProps({layers: [relief, ...createStationLayers(stations, time, null)]});
+  /** Refresh the marker colors, outline and selected station details. */
+  function updateStations() {
+    deck.setProps({
+      layers: [relief, ...createStationLayers(stations, currentTime, selectedStation?.id ?? null)]
+    });
+    mapIntro.hidden = Boolean(selectedStation);
+    if (selectedStation) {
+      renderStationPanel(stationPanel, selectedStation, windowStart, currentTime);
+    } else {
+      stationPanel.replaceChildren();
+    }
+  }
+
+  /** Select the picked station or clear the selection on empty map. */
+  function selectStation({layer, object}) {
+    selectedStation = layer?.id === 'stations' ? object : null;
+    updateStations();
+  }
+
+  /** Apply the timeline's current time and window start together. */
+  function updateTime(time, start) {
+    currentTime = time;
+    windowStart = start;
+    updateStations();
   }
 
   const timeControl = mountTimeControl(root.querySelector('[data-role="time-control"]'), {
-    start,
+    start: windowStart,
     onChange: updateTime
   });
   const disposePanel = mountInfoBox(root.querySelector('aside'), {
@@ -79,8 +107,15 @@ export function mountTides(root, {stations = stationData.stations, now = new Dat
     return station ? layer.props.getFillColor(station) : null;
   }
 
+  /** Project a station into canvas coordinates for a browser test click. */
+  function readStationPosition(id) {
+    const station = stations.find(candidate => candidate.id === id);
+    if (!station || !deck.isInitialized) return null;
+    return deck.getViewports()[0].project([station.longitude, station.latitude]);
+  }
+
   const testHook = new URLSearchParams(window.location.search).has('test')
-    ? {getStationColor: readStationColor}
+    ? {getStationColor: readStationColor, getStationPosition: readStationPosition}
     : null;
   if (testHook) window.__tides = testHook;
 

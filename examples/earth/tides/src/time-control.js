@@ -11,7 +11,7 @@ const PLAY_MINUTES_PER_SECOND = 60;
 
 /** Mount a UTC date picker and a 48-hour timeline for the tide map.
  * @param {HTMLElement} element - Host for the date, slider and playback button.
- * @param {{start: Date, onChange: (time: Date) => void}} options
+ * @param {{start: Date, onChange: (time: Date, start: Date) => void}} options
  * @returns {{setStart: (date: Date) => void, dispose: () => void}}
  */
 export function mountTimeControl(element, {start, onChange}) {
@@ -39,7 +39,7 @@ export function mountTimeControl(element, {start, onChange}) {
     slider.valueAsNumber = minutes;
     slider.setAttribute('aria-valuetext', text);
     readout.value = text;
-    onChange(time);
+    onChange(time, new Date(startTime));
   }
 
   /** Pause playback at its current position. */

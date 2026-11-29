@@ -67,6 +67,49 @@
   text-align: right;
 }
 
+.tides [data-role='station-panel'] h2 {
+  margin: 0;
+}
+
+.tides [data-role='station-panel'] p {
+  margin: 0 0 6px;
+}
+
+.tides [data-role='station-curve'] {
+  display: block;
+  margin: 4px 0;
+  font-size: 10px;
+}
+
+.tides [data-role='station-curve'] text {
+  fill: #b8c9d9;
+}
+
+.tides [data-role='station-curve'] .axis {
+  stroke: #6f8aa3;
+}
+
+.tides [data-role='station-curve'] .curve {
+  fill: none;
+  stroke: #85dac7;
+  stroke-width: 2;
+}
+
+.tides [data-role='station-curve'] .current-time {
+  fill: #ffd875;
+  stroke: #ffd875;
+}
+
+.tides [data-role='station-curve'] line.current-time {
+  stroke-dasharray: 2 3;
+}
+
+.tides-datums {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
 .tides-credits {
   margin: 6px 0;
   color: #b8c9d9;
