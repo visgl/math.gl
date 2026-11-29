@@ -170,7 +170,8 @@ function checkPss78Domain(temperature: number, seaPressure: number): void {
  * @param conductivity - Conductivity C, mS/cm, finite and not negative.
  * @param temperature - In-situ temperature t, °C (ITS-90), from -2 to 35.
  * @param seaPressure - Sea pressure p, dbar, from 0 to 10000.
- * @returns Practical Salinity SP (PSS-78), unitless, from 0 to 42.
+ * @returns Practical Salinity SP (PSS-78), unitless, from 0 to 42. A result less than
+ * 1e-12 above 42 is rounding error, and the function returns 42.
  * @throws {RangeError} When an input is not finite or is outside the domain, or when the
  * result is more than 42 or less than 0. For C more than 0 and less than a limit from
  * 0.0007 mS/cm (t = -2 °C, p = 0) to 0.0024 mS/cm (t = 35 °C, p = 10000 dbar), the
@@ -210,7 +211,8 @@ export function getPracticalSalinityFromConductivity(
       `conductivity ${conductivity} gives a Practical Salinity less than 0 on the extended scale`
     );
   }
-  return practicalSalinity;
+  // The inverse of SP = 42 can give SP = 42 + 1 ulp. Return 42, so the inverse accepts it.
+  return Math.min(practicalSalinity, MAX_PRACTICAL_SALINITY);
 }
 
 /**
