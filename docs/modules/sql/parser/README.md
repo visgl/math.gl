@@ -49,7 +49,7 @@ An injected WHERE parser can define a different predicate language.
 | Aggregation and distinct rows         | ❌      | No aggregate functions, `GROUP BY`, `HAVING`, or `DISTINCT`.                                                                                      |
 | Joins and nested queries              | ❌      | No joins, subqueries, CTEs (`WITH`), or set operations such as `UNION`.                                                                           |
 | Table aliases and qualified wildcards | ❌      | No `FROM cities AS c` or `SELECT c.*`.                                                                                                            |
-| Window functions                      | Partial | Direct SELECT-list aggregate calls with empty `OVER ()`.                                                                                                                   |
+| Window functions                      | ❌      | Use the relational parser for whole-result aggregate windows. |
 | Data and schema changes               | ❌      | No `INSERT`, `UPDATE`, `DELETE`, `CREATE`, or other mutation statements.                                                                          |
 | Comments and scripts                  | ❌      | No SQL comments or multiple statements.                                                                                                           |
 
@@ -85,6 +85,11 @@ Without `parseWhere`, this function rejects statements containing WHERE.
 ## Relational SELECT
 
 Use `parseSQLSelectStatement()` when your application owns the query planner.
+
+`parseSQLSelectStatement()` and `parseSQLSelectCompound()` recognize direct
+SELECT-list aggregate calls with empty `OVER ()`. The select item has
+`over: true` so executors can apply window semantics. Partitioned, ordered,
+and named windows are outside this grammar.
 It returns projection, source, join, filter, grouping, sorting, and pagination clauses
 without resolving names or executing the query.
 
