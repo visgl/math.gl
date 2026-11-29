@@ -476,7 +476,7 @@ test('published Parquet loader prunes columns and reuses one download for Cao-st
   for await(const item of read('https://example.test/original-fixture.parquet',{
     signal,byteLength:data.byteLength,columns:['age','plateId','available','w','x','y','z'],rowGroups:[1]})) rotations.push(item);
   assert.equal(rotations[0].data.numRows,3);assert.equal(rotations[0].data.getChild('geometry'),null);
-  assert.deepEqual(Array.from(rotations[0].data.getChild('age')),[0,10,20]);assert.equal(downloads,1);
+  assert.deepEqual(Array.from(rotations[0].data.getChild('age').toArray()),[0,10,20]);assert.equal(downloads,1);
   const aborted=new AbortController();aborted.abort();
   await assert.rejects(async()=>{
     for await(const item of read('https://example.test/original-fixture.parquet',{
@@ -500,7 +500,7 @@ test('TypeScript Parquet decoder streams selected row groups and columns through
   for await(const item of read('https://example.test/streaming.parquet',{
     signal,byteLength:data.byteLength,columns:['age','plateId'],rowGroups:[1]})) rotations.push(item);
   assert.equal(rotations.length,1);
-  assert.deepEqual(Array.from(rotations[0].data.getChild('age')),[0,10,20]);
+  assert.deepEqual(Array.from(rotations[0].data.getChild('age').toArray()),[0,10,20]);
   assert.equal(rotations[0].data.getChild('geometry'),null);
   assert(requests.every(([start,end])=>end-start+1<data.byteLength));
   assert(requests.reduce((bytes,[start,end])=>bytes+end-start+1,0)<data.byteLength);
@@ -594,11 +594,11 @@ test('a stalled range body is evicted and the same source retries successfully',
   assert.equal(failedRequestSignal.aborted,true);assert.equal(signal.aborted,false);
   const result=[];
   for await(const item of read('https://example.test/retry.parquet',options)) result.push(item);
-  assert.deepEqual(Array.from(result[0].data.getChild('age')),[0,10,20]);
+  assert.deepEqual(Array.from(result[0].data.getChild('age').toArray()),[0,10,20]);
   staleBody.resolve(new Uint8Array(4).buffer);
   const before=attempts;
   for await(const item of read('https://example.test/retry.parquet',options))
-    assert.deepEqual(Array.from(item.data.getChild('age')),[0,10,20]);
+    assert.deepEqual(Array.from(item.data.getChild('age').toArray()),[0,10,20]);
   assert.equal(attempts,before,'late timed-out data must not replace cached valid ranges');
 });
 test('pose waits report progress immediately and detach after resolution or cancellation',async()=>{

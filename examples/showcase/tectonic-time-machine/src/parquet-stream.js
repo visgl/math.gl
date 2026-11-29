@@ -118,7 +118,8 @@ export function createParquetReader(
       signal
     })) {
       signal.throwIfAborted();
-      yield batch;
+      // Keep the reader contract used by geometry and rotation consumers.
+      yield {data: batch};
       // Let rendering and controls run between decoded batches.
       await new Promise(resolve => setTimeout(resolve, 0));
     }
