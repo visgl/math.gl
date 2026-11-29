@@ -114,22 +114,45 @@
   left: auto;
   right: 24px;
 }
-.bathymetry [data-role='profile-chart'] {
+.bathymetry [role='tablist'] {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid #496078;
+}
+.bathymetry [role='tab'] {
+  flex: 1;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #b8c9d9;
+  cursor: pointer;
+  font: inherit;
+}
+.bathymetry [role='tab'][aria-selected='true'] {
+  border-bottom-color: #ffd875;
+  color: #fff;
+}
+.bathymetry [role='tab']:focus-visible {
+  outline: 2px solid #97d6ff;
+  outline-offset: -2px;
+}
+.bathymetry :is([data-role='profile-chart'], [data-role='water-column-chart']) {
   display: block;
   margin-top: 8px;
   font-size: 10px;
 }
-.bathymetry [data-role='profile-chart'] text {
+.bathymetry :is([data-role='profile-chart'], [data-role='water-column-chart']) text {
   fill: #b8c9d9;
 }
-.bathymetry [data-role='profile-chart'] .axis {
+.bathymetry :is([data-role='profile-chart'], [data-role='water-column-chart']) .axis {
   stroke: #6f8aa3;
 }
 .bathymetry [data-role='profile-chart'] .seafloor {
   stroke: #9d9360;
   stroke-dasharray: 4 3;
 }
-.bathymetry [data-role='profile-chart'] .profile {
+.bathymetry :is([data-role='profile-chart'], [data-role='water-column-chart']) .profile {
   fill: none;
   stroke: #85dac7;
   stroke-width: 2;
@@ -138,6 +161,24 @@
   stroke: #ffd875;
   fill: #ffd875;
   stroke-dasharray: 2 3;
+}
+.bathymetry [data-role='water-column-chart'] .buoyancy {
+  fill: none;
+  stroke: #97d6ff;
+  stroke-width: 2;
+}
+.bathymetry [data-role='water-column'] .mixed-layer {
+  color: #ffd875;
+}
+.bathymetry [data-role='water-column'] .pycnocline {
+  color: #f6b3e2;
+}
+.bathymetry [data-role='water-column-chart'] line:is(.mixed-layer, .pycnocline) {
+  stroke: currentColor;
+  stroke-dasharray: 3 2;
+}
+.bathymetry [data-role='water-column-chart'] circle.pycnocline {
+  fill: currentColor;
 }
 @media (max-width: 600px) {
   .bathymetry aside.sound-profile {
