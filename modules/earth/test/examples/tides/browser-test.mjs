@@ -2,17 +2,38 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import assert from 'node:assert/strict';
+import {PNG} from 'pngjs';
 import {chromium} from 'playwright';
+import {expect} from 'playwright/test';
 import {serveExample} from '../../../../../test/examples/vite-server.mjs';
 
 /** Intercept only the Terrarium basemap requests. */
 const tileUrl = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/**';
 
-/** A one-pixel Terrarium tile at 0.5 m, served in place of live imagery. */
-const tile = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4AWNoYGj4DwAEBAIAcVS4CQAAAABJRU5ErkJggg==',
-  'base64'
-);
+/**
+ * Intertidal cell on the north shore of Angel Island near Richardson Bay. We decoded
+ * AWS Terrarium tile 12/655/1581 and chose column 15, row 208, whose center is
+ * 0.859375 m above NAVD88, between the station's MLLW and MHHW.
+ */
+const flat = [-122.426319, 37.870382];
+
+/** Replay the selected Terrarium texel everywhere so the browser test can run offline. */
+const image = new PNG({width: 1, height: 1});
+image.data.set([128, 0, 220, 255]);
+const tile = PNG.sync.write(image);
+
+/** Read the composited map pixel at a geographic coordinate. */
+async function readMapPixel(page, [longitude, latitude]) {
+  const [x, y] = await page.evaluate(
+    ([lng, lat]) => window.__tides.getMapPosition(lng, lat),
+    [longitude, latitude]
+  );
+  const pixel = await page.screenshot({
+    clip: {x: Math.floor(x), y: Math.floor(y), width: 1, height: 1},
+    scale: 'css'
+  });
+  return Array.from(PNG.sync.read(pixel).data.subarray(0, 3));
+}
 
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH,
@@ -25,13 +46,15 @@ try {
     const page = await browser.newPage({viewport: {width: 1000, height: 800}});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.route(tileUrl, route =>
-      route.fulfill({
+    let tileRequests = 0;
+    await page.route(tileUrl, route => {
+      tileRequests++;
+      return route.fulfill({
         contentType: 'image/png',
         headers: {'access-control-allow-origin': '*'},
         body: tile
-      })
-    );
+      });
+    });
     await page.clock.setFixedTime(new Date('2026-12-31T00:24:00Z'));
     const canvas = page.locator('canvas[data-role="map"]');
     const readout = page.locator('[data-role="time-readout"]');
@@ -100,6 +123,31 @@ try {
     await canvas.click({position: {x: 420, y: 650}});
     await heading.waitFor({state: 'detached'});
     assert.equal(await panel.textContent(), '');
+
+    const bayNote = page.locator('[data-role="bay-note"]');
+    const centralBay = {longitude: -122.42, latitude: 37.82, zoom: 12};
+    await page.evaluate(view => window.__tides.setViewState(view), centralBay);
+    await expect(bayNote).toBeVisible();
+    await expect(bayNote).toContainText('central bay only');
+
+    // In the window starting Jan 3, these times give about −0.10 m and 1.90 m NAVD88.
+    await slider.fill('2860');
+    await expect.poll(() => readMapPixel(page, flat)).toEqual([222, 194, 138]);
+    await page.waitForFunction(() => window.__tides.isReliefLoaded());
+    const loadedRequests = tileRequests;
+    await slider.fill('2430');
+    await expect.poll(() => readMapPixel(page, flat)).toEqual([41, 107, 148]);
+    assert.equal(tileRequests, loadedRequests, 'Scrubbing the tide reuses loaded terrain');
+
+    // At the same zoom and tide, the visible area just south of the box uses normal relief.
+    await expect.poll(() => readMapPixel(page, [-122.42, 37.775])).toEqual([92, 107, 89]);
+
+    const southBay = {longitude: -122.25, latitude: 37.55, zoom: 12};
+    await page.evaluate(view => window.__tides.setViewState(view), southBay);
+    await expect(bayNote).toBeHidden();
+    await page.waitForFunction(() => window.__tides.isReliefLoaded());
+    await expect.poll(() => readMapPixel(page, [southBay.longitude, southBay.latitude]))
+      .toEqual([92, 107, 89]);
     assert.deepEqual(errors, []);
   } finally {
     await server.close();
