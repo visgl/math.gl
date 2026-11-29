@@ -80,7 +80,7 @@ const projection = new ProjectionTransform({
 
 `DatumDefinition` has optional readonly `ellipse`, `towgs84`, and `nadgrids` strings, using the existing PROJ ellipsoid, Helmert, and ordered grid-list syntax. Names are matched case-insensitively with spaces, underscores and hyphens removed. Conflicts with built-ins or another catalogue are rejected; equivalent aliases within one catalogue are allowed. An unavailable name is never replaced by WGS84. Grid data must still be supplied separately through `datumGrids`.
 
-Built-ins include WGS84/EPSG:4326, EPSG:4269 (NAD83), EPSG:4979 (WGS84 3D), EPSG:3857 and its legacy aliases, all WGS84 UTM zones, and UPS north/south. EPSG:4978 requires `geocentric`, EPSG:3857 requires `mercator`, UTM requires `universalTransverseMercator`, and UPS requires `stereographic`. Aliases never register algorithms automatically. This is not an EPSG database lookup.
+Built-ins include WGS84/EPSG:4326, OGC<!-- -->:CRS84<!-- -->, EPSG:4269 (NAD83), EPSG:4979 and OGC<!-- -->:CRS84h<!-- --> (WGS84 3D), EPSG:3857 and its legacy aliases, all WGS84 UTM zones, and UPS north/south. OGC URN and URI spellings of these identifiers, such as `urn:ogc:def:crs:EPSG::3857`, are normalized to `AUTHORITY:CODE` before the alias lookup. EPSG:4978 requires `geocentric`, EPSG:3857 requires `mercator`, UTM requires `universalTransverseMercator`, and UPS requires `stereographic`. Aliases never register algorithms automatically. This is not an EPSG database lookup.
 
 `enforceAxis` defaults to false, matching proj4js. Set it to honor declared CRS axis order and signs. A SpatialReference's explicit `coordinateOrder` describes stored coordinates and takes precedence independently of this option.
 
