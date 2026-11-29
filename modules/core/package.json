@@ -53,6 +53,11 @@
       "import": "./dist/twkb.js",
       "require": "./dist/twkb.cjs"
     },
+    "./storage": {
+      "types": "./dist/byte-page-store.d.ts",
+      "import": "./dist/byte-page-store.js",
+      "require": "./dist/byte-page-store.cjs"
+    },
     "./arrow": {
       "types": "./dist/arrow.d.ts",
       "import": "./dist/arrow.js",

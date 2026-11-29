@@ -4,6 +4,9 @@
 
 export {
   queryArrowSQL,
+  queryArrowSQLInBatches,
+  type ArrowSQLBatchSource,
+  type ArrowSQLBatchQueryOptions,
   queryArrowSQLWithMetadata,
   type ArrowSQLTableFunction,
   type ArrowSQLQueryOptions,
@@ -33,3 +36,5 @@ export {
 } from './arrow/aggregates';
 export {replaceArrowColumns} from './arrow/replace-arrow-columns';
 export {UNNEST} from './arrow/sql-table-function-packages';
+
+export type {ArrowSQLSpillOptions} from './arrow/arrow-sql-spill-sort';

@@ -125,3 +125,20 @@ if (range) {
   console.log(bytes.subarray(start, end));
 }
 ```
+
+
+### Spilling Arrow pages
+
+Use `makeArrowPayloadSpill(store)` to store pages as Arrow IPC through a
+`BytePageStore` from `@math.gl/core/storage`. The returned `ArrowPayloadSpill` accepts
+Arrow tables and returns owned page handles. A consumer calls `read()` to
+reconstruct one table and `destroy()` to release its storage.
+
+In a browser, `makeArrowPayloadOPFSSpill(directory)` wraps the Origin Private File
+System backend. Pass a directory from `navigator.storage.getDirectory()`.
+The byte store is also available as `makeOPFSBytePageStore(directory)` for
+applications that page raw buffers without depending on Arrow. Caller-supplied
+stores can implement the same interface in other environments.
+
+The [spill-backed SQL executor](../../sql/query.md#spill-backed-sql-over-arrow-batches)
+uses these helpers for partitioned equality joins and external sorting.
