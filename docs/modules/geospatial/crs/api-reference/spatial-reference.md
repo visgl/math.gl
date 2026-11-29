@@ -137,6 +137,71 @@ while `OGC:CustomCase` keeps its code spelling.
 Keep the original identifier of the source in the metadata. Use the result only to compare
 identifiers.
 
+#### `getCRSAuthorityAxisOrder()`
+
+Gives the axis order that the CRS authority defines for the first two coordinates.
+
+```ts
+type CRSAuthorityAxisOrder = 'xy' | 'yx';
+
+getCRSAuthorityAxisOrder(definition: ReadonlyCRSDefinition): CRSAuthorityAxisOrder | undefined
+```
+
+- `xy`: the first axis is easting or longitude.
+- `yx`: the first axis is northing or latitude.
+- `undefined`: the function does not know the order.
+
+OGC services and formats use the authority axis order on the wire. Examples are WMS 1.3
+`BBOX`, WMTS tile matrix origins, WFS 2.0 and GML. Use this function to build a request or to
+read such a value. Keep application coordinates in your own order.
+
+```ts
+import {getCRSAuthorityAxisOrder} from '@math.gl/geospatial/crs';
+
+getCRSAuthorityAxisOrder('EPSG:4326'); // 'yx' (latitude, longitude)
+getCRSAuthorityAxisOrder('urn:ogc:def:crs:OGC:1.3:CRS84'); // 'xy' (longitude, latitude)
+getCRSAuthorityAxisOrder('http://www.opengis.net/def/crs/EPSG/0/3035'); // 'yx' (northing first)
+getCRSAuthorityAxisOrder('EPSG:2056'); // undefined (not in the table)
+```
+
+The function reads the order from the definition:
+
+| Input | Source of the order |
+| --- | --- |
+| PROJJSON | `direction` of the first two entries of `coordinate_system.axis`. A `BoundCRS` uses `source_crs`. A `CompoundCRS` uses its first component. |
+| WKT1, WKT2 | Direction of the first two `AXIS` nodes of the root CRS, sorted by `ORDER` when every axis has one. The function ignores the axes of a nested base CRS. A `BOUNDCRS` uses `SOURCECRS`. A compound CRS uses its first component. |
+| Identifier | A small built-in table. See below. |
+| PROJ string | None. The function returns `undefined`. |
+
+The identifier table contains these entries. URN and URI forms are normalized with
+[`normalizeCRSIdentifier()`](#normalizecrsidentifier). A versioned EPSG URN or URI, such as
+`urn:ogc:def:crs:EPSG:6.3:4326`, uses the entry of its code. The source of each EPSG entry is
+the CRS record at `https://epsg.org/crs_<code>/` and the coordinate system record that it names.
+
+| Result | Identifiers | EPSG coordinate system |
+| --- | --- | --- |
+| `xy` | `OGC:CRS84`, `OGC:CRS83`, `OGC:CRS27`, `OGC:CRS84h` (also `CRS:84`, `CRS:83`, `CRS:27`) | — (OGC register, longitude first) |
+| `xy` | `EPSG:3857` | 4499: easting, northing |
+| `xy` | `EPSG:32601`–`EPSG:32660`, `EPSG:32701`–`EPSG:32760` (WGS 84 / UTM) | 4400: easting, northing |
+| `yx` | `EPSG:4148`, `4167`, `4171`, `4230`, `4258`, `4267`, `4269`, `4277`, `4283`, `4314`, `4326`, `4490`, `4612`, `4617`, `4619`, `4674`, `6318`, `6668`, `7844` | 6422: latitude, longitude |
+| `yx` | `EPSG:2193`, `3006`, `3034` | 4500: northing, easting |
+| `yx` | `EPSG:2180` | 4531: northing, easting |
+| `yx` | `EPSG:3035` | 4532: northing, easting |
+| `yx` | `EPSG:31466`–`EPSG:31469` | 4530: northing, easting |
+
+The function returns `undefined` in these cases:
+
+- The identifier is not in the table. The function does not look up a registry.
+- The input is a PROJ string, opaque text or malformed WKT.
+- The definition has no axes. For example, many WKT1 strings have no `AXIS` nodes.
+- The first two axes are not one east/west axis and one north/south axis. Examples are geocentric
+  axes and polar axes that have a meridian.
+
+This order is not the same as [`CRSMetadata.axis`](./crs-descriptor.md). `CRSMetadata.axis` gives
+the effective array order of a resolved CRS in the projection engine. The engine uses longitude
+or easting first for `EPSG:4326` and `OGC:CRS84` unless you set `enforceAxis`. The authority
+axis order describes the definition, and the engine does not change it.
+
 ## Representation values
 
 `SpatialReferenceRepresentation` is one of:

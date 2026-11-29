@@ -2,6 +2,14 @@
 
 ## v5.1 (in development)
 
+- **OGC CRS identifiers and authority axis order.** `getCRS()` and `createProjection()` accept
+  the OGC URN and URI forms of the built-in identifiers, such as `urn:ogc:def:crs:EPSG::32631`,
+  and `OGC:CRS84` (also `CRS:84` and the CRS84 URN and URI). The new
+  [`getCRSAuthorityAxisOrder()`](./modules/geospatial/crs/api-reference/spatial-reference.md#getcrsauthorityaxisorder)
+  in `@math.gl/geospatial/crs` gives the axis order that the CRS authority defines (`xy` or `yx`).
+  It reads PROJJSON and WKT axes, and it has a small table of EPSG and OGC identifiers. Use it to
+  build OGC service requests.
+
 - **Line networks.** [`@math.gl/geospatial/line-network`](./modules/geospatial/api-reference/line-network.md)
   builds a graph from longitude, latitude lines in typed-array columns. It snaps endpoints,
   joins dangling ends to nearby lines (T-junctions), and can split lines at shared vertices
