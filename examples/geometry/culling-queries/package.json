@@ -10,10 +10,10 @@
     "start-local": "vite --config ../../vite.config.local.mjs"
   },
   "dependencies": {
-    "@deck.gl-community/panels": "10.0.0-alpha.1",
-    "@luma.gl/core": "10.0.0-alpha.14",
-    "@luma.gl/engine": "10.0.0-alpha.14",
-    "@luma.gl/shaders": "10.0.0-alpha.14",
+    "@deck.gl-community/panels": "10.0.0-alpha.4",
+    "@luma.gl/core": "~10.0.0",
+    "@luma.gl/engine": "~10.0.0",
+    "@luma.gl/shaders": "~10.0.0",
     "@math.gl/core": "workspace:*",
     "@math.gl/geometry": "workspace:*",
     "react": "^19.2.8",
