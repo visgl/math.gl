@@ -122,7 +122,7 @@ const {velocity, midLongitude, midLatitude} = getGeostrophicVelocity(
 * PSS-78 (Unesco 1981, 1983) defines Practical Salinity for SP from 2 to 42.
 * From 0 to 2, the function uses the extension of Hill, Dauphinee and Woods (1986), as the TEOS-10 manual describes. The two ranges are continuous at SP = 2.
 * Temperature is from −2 to 35 °C. Sea pressure is from 0 to 10 000 dbar.
-* SP above 42 throws `RangeError`.
+* SP above 42 throws `RangeError`. `getPracticalSalinityFromConductivity` returns 42 for a result less than 1e-12 above 42, so the two functions compose at SP = 42.
 * The TEOS-10 functions (potential density, N², Conservative Temperature) accept only the oceanographic funnel, which stops at 8000 dbar. See [Seawater state](https://visgl.github.io/math.gl/next/docs/modules/earth/ocean/api-reference/seawater.md#domain). PSS-78 accepts 10 000 dbar, so a level between 8000 and 10 000 dbar has a salinity but no N².
 
 ## Functions[​](#functions "Direct link to Functions")
