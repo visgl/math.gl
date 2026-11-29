@@ -204,6 +204,55 @@ Set `emitEmptyBatches: true` to keep a schema-bearing batch with its input
 batch metadata when filtering or pagination leaves no rows in an input batch.
 Empty batches do not consume the row limit. The option defaults to false.
 
+### Spill-backed SQL over Arrow batches
+
+Use `queryArrowSQLInBatches(sql, sources, options)` when the input or working result
+can exceed available memory. A catalog entry is an Arrow table or an
+`ArrowSQLBatchSource` with a declared Arrow schema and a `batches()` function.
+The function opens a fresh stream for every execution.
+
+```ts
+import {makeArrowPayloadOPFSSpill} from '@math.gl/core/arrow';
+import {queryArrowSQLInBatches} from '@math.gl/sql/query';
+
+const root = await navigator.storage.getDirectory();
+const directory = await root.getDirectoryHandle('query-spill', {create: true});
+const sources = new Map([
+  ['orders', {schema: ordersSchema, batches: readOrderBatches}],
+  ['products', {schema: productsSchema, batches: readProductBatches}]
+]);
+
+const results = queryArrowSQLInBatches(
+  `SELECT o.id AS id, p.category AS category
+   FROM orders o LEFT JOIN products p ON o.sku = p.sku
+   WHERE o.amount >= 10
+   ORDER BY category NULLS LAST, id
+   LIMIT 100`,
+  sources,
+  {spill: makeArrowPayloadOPFSSpill(directory), pageRows: 4096, partitions: 32, mergeFanIn: 8}
+);
+
+for await (const page of results) {
+  consume(page);
+}
+```
+
+The executor supports one row-returning SELECT, with optional INNER, LEFT, SEMI, or
+ANTI JOIN on one equality key. It uses the regular SQL predicate, projection, and
+ordering semantics, including computed ordering keys and global pagination. A
+partitioned join examines one left and one right page at a time. A left-outer or
+existence result waits until its right partition has been checked. Without ORDER BY,
+joined results follow partition and page order. A unique final sort key makes a
+page deterministic across different partition layouts.
+
+`pageRows` bounds staged input and output pages. `mergeFanIn` bounds the number of
+input pages resident for each sort merge. For more runs, the executor merges groups
+into spill pages before the final pass. Choose producer batch sizes that fit the
+host memory budget. Payload width, serialization, and stored-page metadata also
+affect memory use. Closing the iterator or aborting with `signal` releases the
+temporary pages. GROUP BY, compound queries, spatial joins, and lateral expansion
+remain available through the in-memory SQL entry point.
+
 ### Progressive aggregate snapshots
 
 `queryArrowAggregateSnapshots(batches, schema, options)` applies an optional

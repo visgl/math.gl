@@ -63,18 +63,7 @@ export function unionArrowTables(source: Table, inputs: readonly Table[]): Table
 /** Gathers matching row pairs in left row order and then right row order. */
 export function joinArrowTables(left: Table, join: ArrowQueryJoin, signal?: AbortSignal): Table {
   const right = join.table;
-  const {field: leftField, vector: leftKey} = getScalarColumn(left, join.left);
-  const {field: rightField, vector: rightKey} = getScalarColumn(right, join.right);
-  const leftType = valueType(leftField.type);
-  const rightType = valueType(rightField.type);
-  if (
-    leftType.typeId !== rightType.typeId &&
-    !DataType.isNull(leftType) &&
-    !DataType.isNull(rightType) &&
-    !(numericJoinKey(leftType) && numericJoinKey(rightType))
-  ) {
-    throw new Error(`Incompatible Arrow JOIN key types: ${leftType} and ${rightType}`);
-  }
+  const {leftKey, rightKey} = bindArrowJoinKeys(left, right, join.left, join.right);
   const retainUnmatched = join.type === 'left';
   /** Existence joins emit at most one row per left input and no right fields. */
   const existence = join.type === 'semi' || join.type === 'anti';
@@ -115,6 +104,23 @@ export function joinArrowTables(left: Table, join: ArrowQueryJoin, signal?: Abor
     rightIndexes,
     makeArrowJoinSchema(left, right, join.rightPrefix, retainUnmatched)
   );
+}
+
+/** Resolves compatible scalar keys for resident and spill-backed equality joins. @internal */
+export function bindArrowJoinKeys(left: Table, right: Table, leftName: string, rightName: string) {
+  const {field: leftField, vector: leftKey} = getScalarColumn(left, leftName);
+  const {field: rightField, vector: rightKey} = getScalarColumn(right, rightName);
+  const leftType = valueType(leftField.type);
+  const rightType = valueType(rightField.type);
+  if (
+    leftType.typeId !== rightType.typeId &&
+    !DataType.isNull(leftType) &&
+    !DataType.isNull(rightType) &&
+    !(numericJoinKey(leftType) && numericJoinKey(rightType))
+  ) {
+    throw new Error(`Incompatible Arrow JOIN key types: ${leftType} and ${rightType}`);
+  }
+  return {leftKey: leftKey!, rightKey: rightKey!};
 }
 
 /** Builds the relational join schema and validates right prefix collisions. */
@@ -178,7 +184,7 @@ function numericJoinKey(type: DataType): boolean {
 }
 
 /** Canonicalizes numeric keys without narrowing 64-bit integers to Number. */
-function normalizeJoinKey(value: ArrowExpressionValue): ArrowExpressionValue {
+export function normalizeJoinKey(value: ArrowExpressionValue): ArrowExpressionValue {
   return typeof value === 'number' && Number.isInteger(value) ? BigInt(value) : value;
 }
 
@@ -190,7 +196,22 @@ export function orderArrowTable(
   limit: number | undefined,
   signal?: AbortSignal
 ): Table {
-  const keys = orderBy.map(key => {
+  const keys = bindArrowOrderKeys(table, orderBy);
+  const indexes = Int32Array.from({length: table.numRows}, (_, index) => index);
+  indexes.sort((left, right) => {
+    signal?.throwIfAborted();
+    return compareArrowOrderRows(keys, left, keys, right);
+  });
+  return takeArrowTableRows(
+    table,
+    indexes.subarray(offset, limit === undefined ? undefined : offset + limit)
+  );
+}
+
+/** Prepares logical scalar access for a resident run or a spill page. @internal */
+export function bindArrowOrderKeys(table: Table, orderBy: readonly ArrowQueryOrder[]) {
+  return orderBy.map(key => {
+    /** Read the decoded field so dictionary ordering uses the logical value. */
     const {field, vector} = getScalarColumn(table, key.column, 'order');
     return {
       ...key,
@@ -198,33 +219,47 @@ export function orderArrowTable(
       utf8: DataType.isUtf8(valueType(field.type))
     };
   });
-  const indexes = Int32Array.from({length: table.numRows}, (_, index) => index);
-  indexes.sort((left, right) => {
-    signal?.throwIfAborted();
-    for (const {reader, utf8, direction, nulls} of keys) {
-      const leftValid = reader!.isValid(left);
-      const rightValid = reader!.isValid(right);
-      if (!leftValid || !rightValid) {
-        if (leftValid === rightValid) continue;
-        return (leftValid ? 1 : -1) * (nulls === 'first' ? 1 : -1);
-      }
-      let order: number;
-      if (utf8) {
-        const [a, start, end] = reader!.utf8(left);
-        order = compareUTF8(a, start, end, ...reader!.utf8(right));
-      } else {
-        const a = reader!.get(left)!;
-        const b = reader!.get(right)!;
-        order = a < b ? -1 : a > b ? 1 : Number(Number.isNaN(a)) - Number(Number.isNaN(b));
-      }
-      if (order) return direction === 'desc' ? -order : order;
+}
+
+/** Compares two logical rows with identical ordering key definitions. @internal */
+export function compareArrowOrderRows(
+  leftKeys: ReturnType<typeof bindArrowOrderKeys>,
+  left: number,
+  rightKeys: ReturnType<typeof bindArrowOrderKeys>,
+  right: number
+): number {
+  for (const [index, {reader, utf8, direction, nulls}] of leftKeys.entries()) {
+    /** Matching key reader from the other source page. */
+    const other = rightKeys[index]!.reader;
+    /** Null ordering is independent of numeric or lexical direction. */
+    const leftValid = reader!.isValid(left);
+    /** Validity of the right row for the current sort key. */
+    const rightValid = other!.isValid(right);
+    if (!leftValid || !rightValid) {
+      if (leftValid === rightValid) continue;
+      return (leftValid ? 1 : -1) * (nulls === 'first' ? 1 : -1);
     }
-    return 0;
-  });
-  return takeArrowTableRows(
-    table,
-    indexes.subarray(offset, limit === undefined ? undefined : offset + limit)
-  );
+    /** Value ordering before applying direction. */
+    let order: number;
+    if (utf8) {
+      /** Byte range preserves the shared UTF-8 collation. */
+      const [bytes, start, end] = reader!.utf8(left);
+      order = compareUTF8(bytes, start, end, ...other!.utf8(right));
+    } else {
+      /** Scalar values preserve their native numeric precision. */
+      const first = reader!.get(left)!;
+      /** Value from the matching sort field of the right page. */
+      const second = other!.get(right)!;
+      order =
+        first < second
+          ? -1
+          : first > second
+            ? 1
+            : Number(Number.isNaN(first)) - Number(Number.isNaN(second));
+    }
+    if (order) return direction === 'desc' ? -order : order;
+  }
+  return 0;
 }
 
 /** A custom aggregate bound once to the input schema. */

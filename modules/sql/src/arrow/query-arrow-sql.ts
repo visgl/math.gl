@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Table} from 'apache-arrow';
+import {Table, type Schema} from 'apache-arrow';
+import {validateArrowTableSchema} from '@math.gl/core/arrow';
 import {getExpressionColumns, type Expression} from '../expressions';
 import {
   parseSQLSelectCompound,
@@ -29,7 +30,18 @@ import type {
   PreparedScalarFunction,
   TableFunction
 } from './types';
-import {groupArrowTable, type BoundRelationAggregate} from './relational-query';
+import {
+  groupArrowTable,
+  makeArrowJoinSchema,
+  type ArrowQueryOrder,
+  type BoundRelationAggregate
+} from './relational-query';
+import {joinSpilledArrowBatches} from './arrow-sql-spill-join';
+import {
+  orderSpilledArrowBatches,
+  validateArrowSQLSpillOptions,
+  type ArrowSQLSpillOptions
+} from './arrow-sql-spill-sort';
 import {spatialJoinCall, spatialJoinRadius, sqlSpatialJoin} from './sql-spatial-join';
 import {
   bindSQLAggregate,
@@ -81,6 +93,202 @@ export function queryArrowSQL(
   options: ArrowSQLQueryOptions = {}
 ): Table {
   return executeSQL(sql, tables, options, false).table;
+}
+
+/** Replayable source for spill-backed Arrow SQL. */
+export type ArrowSQLBatchSource = {
+  /** Declares field types before the executor consumes the first batch. */
+  readonly schema: Schema;
+  /** Opens a fresh stream for each execution. */
+  batches(): AsyncIterable<Table> | Iterable<Table>;
+};
+
+/** SQL parser, cancellation, and external storage options. */
+export type ArrowSQLBatchQueryOptions = Omit<ArrowSQLQueryOptions, 'tableFunctions'> &
+  ArrowSQLSpillOptions;
+
+/**
+ * Executes a row-returning SELECT over bounded Arrow batches. Equality joins partition
+ * input payloads into the configured spill store. ORDER BY builds and merges bounded
+ * CPU sort runs and applies global OFFSET and LIMIT after filtering and projection.
+ */
+export async function* queryArrowSQLInBatches(
+  sql: string,
+  tables: ReadonlyMap<string, Table | ArrowSQLBatchSource>,
+  options: ArrowSQLBatchQueryOptions
+): AsyncGenerator<Table> {
+  validateArrowSQLSpillOptions(options);
+  /** Global clauses belong to the result stream, not individual projections. */
+  const {inputs, orderBy, offset = 0, limit} = parseSQLSelectCompound(sql, options);
+  if (!Number.isSafeInteger(offset) || offset < 0) throw new Error('Invalid Arrow query offset');
+  if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 0))
+    throw new Error('Invalid Arrow query limit');
+  /** Exactly one row-returning SELECT can be streamed by this entry point. */
+  const statement = inputs[0]!;
+  /** Optional non-lateral equality join. */
+  const join = statement.joins[0];
+  if (
+    inputs.length !== 1 ||
+    statement.groupBy ||
+    statement.having ||
+    statement.from.inputTable ||
+    statement.joins.length > 1 ||
+    join?.unnest ||
+    join?.table.inputTable ||
+    join?.type === 'cross'
+  )
+    throw new Error(
+      'Spill-backed Arrow SQL requires one row-returning SELECT with an optional equality join'
+    );
+
+  /** Shared predicate, expression and scalar-function environment. */
+  const execution = {signal: options.signal, functions: options.functions};
+  /** Resolve the ordinary SQL projection operations for each bounded page. */
+  const operations = getProjectionOperations(options.functions);
+  /** Aggregate syntax is diagnosed before executing any row-returning batches. */
+  const aggregateFunctions = getSQLAggregateFunctions(options.functions);
+  /** No table function is used, but the ordinary binder shares the same registrations. */
+  const tableFunctions = getSQLTableFunctions(options.functions);
+  for (const {expression} of [...(statement.select ?? []), ...(orderBy ?? [])])
+    rejectSQLAggregates(expression, aggregateFunctions, 'spill-backed SELECT');
+  execution.signal?.throwIfAborted();
+
+  /** Resolves the source by exact catalog name, as for in-memory SQL. */
+  const lookup = (name: string) => {
+    /** Arrow table or declared batch producer. */
+    const source = tables.get(name);
+    if (!source) throw new Error(`Unknown Arrow SQL table: ${name}`);
+    return {
+      schema: source.schema,
+      async *batches() {
+        for await (const table of source instanceof Table ? [source] : source.batches()) {
+          execution.signal?.throwIfAborted();
+          if (table.schema !== source.schema)
+            validateArrowTableSchema(table, source.schema, {
+              rejectExtraFields: true,
+              schemaName: 'SQL input'
+            });
+          yield table;
+        }
+      }
+    };
+  };
+  /** Source registration and empty table used to bind SQL aliases and types. */
+  const left = lookup(statement.from.name);
+  /** Retains the left schema even when no batch is produced. */
+  const emptyLeft = new Table(left.schema, []);
+  /** Optional right registration for the partitioned join. */
+  const right = join && lookup(join.table.name);
+  /** Retains the right schema for binding and null extension. */
+  const emptyRight = right && new Table(right.schema, []);
+  /** Bounded input pages for projection, before global ordering. */
+  let source = left.batches();
+  /** Empty join schema validates the downstream plan before opening either producer. */
+  let emptyJoined: Table | undefined;
+  if (join && right && emptyRight) {
+    if (join.on.type !== 'BinaryExpression' || join.on.operator !== '==')
+      throw new Error('Spill-backed Arrow SQL JOIN requires one equality between two columns');
+    /** Original qualifiers used by the standard SQL binder. */
+    const leftAlias = statement.from.alias ?? statement.from.name;
+    /** Right output columns retain the SQL qualifier. */
+    const rightAlias = join.table.alias ?? join.table.name;
+    if (leftAlias === rightAlias) throw new Error('Duplicate Arrow SQL table alias');
+    /** The same ambiguous or qualified ON operands as in-memory joins. */
+    const keys = bindArrowSQLJoinColumns(
+      [join.on.left as Expression, join.on.right as Expression],
+      emptyLeft,
+      emptyRight,
+      leftAlias,
+      rightAlias
+    );
+    /** Prefix and join semantics used when materializing page-local matches. */
+    const binding = {...keys, type: join.type, rightPrefix: rightAlias + '.'};
+    emptyJoined =
+      join.type === 'semi' || join.type === 'anti'
+        ? emptyLeft
+        : new Table(
+            makeArrowJoinSchema(emptyLeft, emptyRight, binding.rightPrefix, join.type === 'left'),
+            []
+          );
+    source = joinSpilledArrowBatches(
+      left.batches(),
+      right.batches(),
+      left.schema,
+      right.schema,
+      binding,
+      options,
+      execution.signal
+    );
+  }
+
+  /** Global ordering operates on the same hidden and projected keys as normal SQL. */
+  let sortKeys: readonly ArrowQueryOrder[] = [];
+  /** Number of visible output columns before any hidden sort fields. */
+  let visibleCount = 0;
+  /** Compiles one bounded page using the resident SQL expression and alias binder. */
+  const project = (batch: Table, joined?: Table) =>
+    executeSelect(
+      statement,
+      binding => ({table: binding === statement.from ? batch : emptyRight!, columnMetadata: {}}),
+      execution,
+      operations,
+      aggregateFunctions,
+      tableFunctions,
+      orderBy && {
+        orderBy,
+        capture(keys, count) {
+          sortKeys = keys;
+          visibleCount = count;
+        }
+      },
+      joined
+    ).table;
+  project(emptyLeft, emptyJoined);
+  if (limit === 0) return;
+
+  /** Performs joins, WHERE and SELECT before rows enter the final page or sort. */
+  async function* projectSource(): AsyncGenerator<Table> {
+    for await (const batch of source) {
+      for (let first = 0; first < batch.numRows; first += options.pageRows) {
+        execution.signal?.throwIfAborted();
+        /** Bound expression evaluation independently of producer batch size. */
+        const page = batch.slice(first, first + options.pageRows);
+        /** Physical payloads are already joined when the binder receives joined pages. */
+        const output = join ? project(emptyLeft, page) : project(page);
+        if (output.numRows) yield output;
+      }
+    }
+  }
+
+  if (orderBy?.length) {
+    for await (const batch of orderSpilledArrowBatches(
+      projectSource(),
+      () => sortKeys,
+      options,
+      offset,
+      limit,
+      execution.signal
+    )) {
+      yield batch.numCols === visibleCount
+        ? batch
+        : batch.selectAt(Array.from({length: visibleCount}, (_, index) => index));
+    }
+  } else {
+    /** Rows still to skip across all filtered batches. */
+    let skipped = offset;
+    /** Rows still available after applying the global offset. */
+    let remaining = limit ?? Infinity;
+    for await (const batch of projectSource()) {
+      /** First visible row in this bounded page. */
+      const start = Math.min(skipped, batch.numRows);
+      skipped -= start;
+      /** Remaining rows in this page that fit the global slice. */
+      const count = Math.min(remaining, batch.numRows - start);
+      if (count) yield batch.slice(start, start + count);
+      remaining -= count;
+      if (!remaining) return;
+    }
+  }
 }
 
 /** Runs an Arrow SQL query and returns typed metadata from its registered functions. */
@@ -174,7 +382,13 @@ function executeSelect(
   operations: ReturnType<typeof getProjectionOperations>,
   aggregateFunctions: ReturnType<typeof getSQLAggregateFunctions>,
   tableFunctions: ReturnType<typeof getSQLTableFunctions>,
-  ordering?: {orderBy: readonly SQLSort[]; offset?: number; limit?: number}
+  ordering?: {
+    orderBy: readonly SQLSort[];
+    offset?: number;
+    limit?: number;
+    capture?(keys: readonly ArrowQueryOrder[], visibleCount: number): void;
+  },
+  materializedJoin?: Table
 ): ArrowSQLMetadataResult<unknown> {
   const left = resolveTable(statement.from);
   let source = left.table;
@@ -238,23 +452,16 @@ function executeSelect(
       (on as {left: Expression}).left,
       (on as {right: Expression}).right
     ];
-    /** Bind an unqualified ON operand only when exactly one side supplies the name. */
-    const sides = operands.slice(0, 2).map(operand => {
-      const column = qualifiedColumn(operand);
-      if (!column || column.qualifier) return column;
-      const onLeft = source.schema.fields.some(field => field.name === column.name);
-      const onRight = rightTable!.schema.fields.some(field => field.name === column.name);
-      if (onLeft === onRight) return undefined;
-      return {...column, qualifier: onLeft ? leftAlias : rightAlias};
-    });
-    const left = sides.find(
-      column =>
-        column &&
-        (column.qualifier === leftAlias || (lateralAlias && column.qualifier === lateralAlias))
+    const keys = bindArrowSQLJoinColumns(
+      operands,
+      source,
+      rightTable,
+      leftAlias,
+      rightAlias,
+      lateralAlias
     );
-    const rightColumn = sides.find(column => column?.qualifier === rightAlias);
-    if (!left || !rightColumn) throw new Error('Qualify both Arrow SQL JOIN keys when ambiguous');
-    const leftKey = left.qualifier === lateralAlias ? lateralAlias + '.' + left.name : left.name;
+    const leftKey = keys.left;
+    const rightKey = keys.right;
     const rightPrefix = rightAlias + '.';
     if (spatial) {
       if (right.type === 'semi' || right.type === 'anti')
@@ -268,7 +475,7 @@ function executeSelect(
         source,
         rightTable,
         leftKey,
-        rightColumn.name,
+        rightKey,
         rightPrefix,
         predicate,
         spatialJoinRadius(spatial[2]),
@@ -281,7 +488,7 @@ function executeSelect(
         type: right.type,
         table: rightTable,
         left: leftKey,
-        right: rightColumn.name,
+        right: rightKey,
         rightPrefix
       };
     }
@@ -473,7 +680,7 @@ function executeSelect(
 
   const query = {
     ...execution,
-    join,
+    join: materializedJoin ? undefined : join,
     where: statement.where && {expression: bind(statement.where)}
   };
   const columnMetadata: Record<string, readonly unknown[]> = Object.create(null);
@@ -488,9 +695,9 @@ function executeSelect(
     return {table, columnMetadata};
   };
   if (!grouped && !sortKeys?.length && (!operations.length || !select)) {
-    return result(queryArrowTable(source, {...query, select}));
+    return result(queryArrowTable(materializedJoin ?? source, {...query, select}));
   }
-  let input = queryArrowTable(source, query);
+  let input = queryArrowTable(materializedJoin ?? source, query);
   const custom = new Map<string, BoundRelationAggregate & {metadata?: unknown}>();
   if (grouped) {
     if (computedKeys.size) {
@@ -544,18 +751,24 @@ function executeSelect(
   );
   if (sortKeys?.length) {
     const visibleCount = table.numCols - hidden.length;
-    table = queryArrowTable(table, {
-      ...execution,
-      offset: ordering?.offset,
-      limit: ordering?.limit,
-      orderBy: sortKeys.map(({column, position, direction, nulls}) => ({
-        column: position === undefined ? column! : selectPosition(table, position, visibleCount),
-        direction,
-        nulls
-      }))
-    });
-    if (hidden.length)
-      table = table.selectAt(Array.from({length: visibleCount}, (_, index) => index));
+    /** Resolved ordering keys address visible and hidden projected columns. */
+    const resolved = sortKeys.map(({column, position, direction, nulls}) => ({
+      column: position === undefined ? column! : selectPosition(table, position, visibleCount),
+      direction,
+      nulls
+    }));
+    if (ordering?.capture) {
+      ordering.capture(resolved, visibleCount);
+    } else {
+      table = queryArrowTable(table, {
+        ...execution,
+        offset: ordering?.offset,
+        limit: ordering?.limit,
+        orderBy: resolved
+      });
+      if (hidden.length)
+        table = table.selectAt(Array.from({length: visibleCount}, (_, index) => index));
+    }
   }
   if (custom.size) {
     table.schema.fields.forEach((field, index) => {
@@ -570,6 +783,35 @@ function executeSelect(
     });
   }
   return result(table);
+}
+
+/** Resolves the bound left and right ON keys in either execution mode. */
+function bindArrowSQLJoinColumns(
+  operands: readonly Expression[],
+  source: Table,
+  rightTable: Table,
+  leftAlias: string,
+  rightAlias: string,
+  lateralAlias?: string
+): {left: string; right: string} {
+  /** Bind an unqualified ON operand only when exactly one side supplies the name. */
+  const sides = operands.slice(0, 2).map(operand => {
+    const column = qualifiedColumn(operand);
+    if (!column || column.qualifier) return column;
+    const onLeft = source.schema.fields.some(field => field.name === column.name);
+    const onRight = rightTable!.schema.fields.some(field => field.name === column.name);
+    if (onLeft === onRight) return undefined;
+    return {...column, qualifier: onLeft ? leftAlias : rightAlias};
+  });
+  const left = sides.find(
+    column =>
+      column &&
+      (column.qualifier === leftAlias || (lateralAlias && column.qualifier === lateralAlias))
+  );
+  const rightColumn = sides.find(column => column?.qualifier === rightAlias);
+  if (!left || !rightColumn) throw new Error('Qualify both Arrow SQL JOIN keys when ambiguous');
+  const leftKey = left.qualifier === lateralAlias ? lateralAlias + '.' + left.name : left.name;
+  return {left: leftKey, right: rightColumn.name};
 }
 
 /** Resolves a catalog table or a registered standalone table function. */

@@ -55,6 +55,9 @@
       "test/*": [
         "./test/*"
       ],
+      "@math.gl/core/storage": [
+        "./modules/core/src/byte-page-store.ts"
+      ],
       "@math.gl/core/arrow": [
         "./modules/core/src/arrow.ts"
       ],

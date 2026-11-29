@@ -20,6 +20,12 @@ const probes = [
     budget: 3200
   })),
   {
+    symbol: 'makeOPFSBytePageStore',
+    packages: ['@math.gl/core/storage'],
+    forbidden: [/apache-arrow/, /arrow-integration/, /\/sql\//, /\/tasks\//],
+    budget: 2000
+  },
+  {
     symbol: 'projectArrowTable',
     packages: ['@math.gl/core/arrow'],
     forbidden: [/@math\.gl\/sql/, /sql\/(src|dist)\//, /arrow-integration\/geoarrow-utils\//, /vendor\/jsep/],
