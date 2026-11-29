@@ -84,6 +84,6 @@
     }
   },
   "dependencies": {
-    "@math.gl/tasks": "5.0.5"
+    "@math.gl/tasks": "^5.0.5"
   }
 }

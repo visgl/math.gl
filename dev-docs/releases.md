@@ -46,8 +46,10 @@ retrying. Do not rerun the version bump blindly: Lerna may already have created 
 local release commit and tag. Keep the existing version while recovering a
 partially completed release.
 
-For a stable release, land the version and changelog prep first. On the current
-release branch tip, create the annotated stable tag locally and run
+For a stable release, prepare the version without Lerna's `--exact` option.
+Check that the publishable workspace manifests use caret ranges for stable
+`@math.gl/*` dependencies before landing the version and changelog changes.
+On the current release branch tip, create the annotated stable tag locally and run
 `yarn run publish-prod` to validate and push that tag.
 
 ## Resuming a partially published release
