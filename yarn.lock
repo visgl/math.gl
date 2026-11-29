@@ -15037,6 +15037,22 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"math.gl-tides@workspace:examples/earth/tides":
+  version: 0.0.0-use.local
+  resolution: "math.gl-tides@workspace:examples/earth/tides"
+  dependencies:
+    "@deck.gl-community/panels": "npm:10.0.0-alpha.4"
+    "@deck.gl/core": "npm:10.0.0-alpha.3"
+    "@deck.gl/geo-layers": "npm:10.0.0-alpha.3"
+    "@deck.gl/layers": "npm:10.0.0-alpha.3"
+    "@luma.gl/core": "npm:~10.0.0"
+    "@luma.gl/engine": "npm:~10.0.0"
+    "@luma.gl/shaders": "npm:~10.0.0"
+    "@math.gl/earth": "workspace:*"
+    vite: "npm:^8.3.6"
+  languageName: unknown
+  linkType: soft
+
 "math.gl-timezone-globe@workspace:examples/earth/timezone-globe":
   version: 0.0.0-use.local
   resolution: "math.gl-timezone-globe@workspace:examples/earth/timezone-globe"
