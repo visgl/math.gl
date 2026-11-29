@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Table} from 'apache-arrow';
+import {Schema, Table} from 'apache-arrow';
+import {takeArrowTableRows} from '@math.gl/core/arrow';
 import {getExpressionColumns, type Expression} from '../expressions';
 import {
   parseSQLSelectCompound,
@@ -180,27 +181,36 @@ function executeSelect(
   let source = left.table;
   const relationMetadata = new Map(Object.entries(left.columnMetadata));
   const leftAlias = statement.from.alias ?? statement.from.name;
-  const [first, second] = statement.joins;
-  const lateral = first?.unnest ? first : undefined;
-  const right = lateral ? second : first;
-  const lateralAlias = lateral?.table.alias;
-  if (statement.joins.length > (lateral ? 2 : 1) || right?.unnest) {
-    throw new Error('Arrow SQL supports one lateral expansion followed by one JOIN');
-  }
+  /** Lateral expansions precede at most one ordinary join. */
+  const laterals = statement.joins.filter(join => join.unnest);
+  /** The last clause may be an ordinary equality or spatial join. */
+  const right = statement.joins[laterals.length];
+  if (
+    laterals.length > 2 ||
+    statement.joins.length > laterals.length + 1 ||
+    statement.joins.slice(0, laterals.length).some(join => !join.unnest)
+  )
+    throw new Error('Arrow SQL supports up to two sibling lateral expansions followed by one JOIN');
+  /** Scopes added by the lateral clauses in SELECT order. */
+  const lateralAliases = new Set<string>();
   let join: ArrowTableQuery['join'];
   let rightAlias: string | undefined;
   let rightTable: Table | undefined;
-  if (lateral?.unnest && lateralAlias) {
-    const {expression, columns, ordinality, functionName = 'UNNEST'} = lateral.unnest;
+  for (const lateral of laterals) {
+    /** Each lateral registration has an alias and an expansion descriptor. */
+    const lateralAlias = lateral.table.alias!;
+    const {expression, columns, ordinality, functionName = 'UNNEST'} = lateral.unnest!;
     const column = qualifiedColumn(expression);
     if (!column || (column.qualifier && column.qualifier !== leftAlias))
       throw new Error(`${functionName} requires a column of its parent table`);
-    const field = source.schema.fields.find(field => field.name === column.name);
+    const field = left.table.schema.fields.find(field => field.name === column.name);
     if (!field) throw new Error(`Unknown ${functionName} column: ${column.name}`);
     const descriptor = tableFunctions.get(functionName.toUpperCase());
     if (!descriptor?.bindLateral)
       throw new Error(`Unknown Arrow SQL lateral table function: ${functionName}`);
-    if (lateralAlias === leftAlias) throw new Error('Duplicate Arrow SQL table alias');
+    if (lateralAlias === leftAlias || lateralAliases.has(lateralAlias))
+      throw new Error('Duplicate Arrow SQL table alias');
+    lateralAliases.add(lateralAlias);
     const bound = descriptor.bindLateral({
       inputSchema: source.schema,
       argument: field,
@@ -225,42 +235,49 @@ function executeSelect(
     rightTable = resolved.table;
     for (const [name, metadata] of Object.entries(resolved.columnMetadata))
       relationMetadata.set(rightAlias + '.' + name, metadata);
-    if (leftAlias === rightAlias || lateralAlias === rightAlias) {
+    if (leftAlias === rightAlias || lateralAliases.has(rightAlias)) {
       throw new Error('Duplicate Arrow SQL table alias');
     }
     const {on} = right;
     const spatial = spatialJoinCall(on);
-    if (!spatial && (on.type !== 'BinaryExpression' || on.operator !== '=='))
-      throw new Error(
-        'Arrow SQL JOIN requires equality between two columns or a supported spatial predicate'
+    /** Spatial operands keep their existing path. Equality joins may bind multiple keys. */
+    const comparisons = spatial ? [spatial] : readJoinEqualities(on);
+    /** Bind each operand in the original left and right namespaces. */
+    const keys = comparisons.map(operands => {
+      /** Bind an unqualified ON operand only when exactly one side supplies the name. */
+      const sides = operands.slice(0, 2).map(operand => {
+        const column = qualifiedColumn(operand);
+        if (!column || column.qualifier) return column;
+        const onLeft = source.schema.fields.some(field => field.name === column.name);
+        const onRight = rightTable!.schema.fields.some(field => field.name === column.name);
+        if (onLeft === onRight) return undefined;
+        return {...column, qualifier: onLeft ? leftAlias : rightAlias};
+      });
+      const left = sides.find(
+        column =>
+          column &&
+          (column.qualifier === leftAlias ||
+            (column.qualifier && lateralAliases.has(column.qualifier)))
       );
-    const operands = spatial ?? [
-      (on as {left: Expression}).left,
-      (on as {right: Expression}).right
-    ];
-    /** Bind an unqualified ON operand only when exactly one side supplies the name. */
-    const sides = operands.slice(0, 2).map(operand => {
-      const column = qualifiedColumn(operand);
-      if (!column || column.qualifier) return column;
-      const onLeft = source.schema.fields.some(field => field.name === column.name);
-      const onRight = rightTable!.schema.fields.some(field => field.name === column.name);
-      if (onLeft === onRight) return undefined;
-      return {...column, qualifier: onLeft ? leftAlias : rightAlias};
+      const rightColumn = sides.find(column => column?.qualifier === rightAlias);
+      if (!left || !rightColumn) throw new Error('Qualify both Arrow SQL JOIN keys when ambiguous');
+      return {
+        left:
+          left.qualifier && lateralAliases.has(left.qualifier)
+            ? left.qualifier + '.' + left.name
+            : left.name,
+        right: rightColumn.name
+      };
     });
-    const left = sides.find(
-      column =>
-        column &&
-        (column.qualifier === leftAlias || (lateralAlias && column.qualifier === lateralAlias))
-    );
-    const rightColumn = sides.find(column => column?.qualifier === rightAlias);
-    if (!left || !rightColumn) throw new Error('Qualify both Arrow SQL JOIN keys when ambiguous');
-    const leftKey = left.qualifier === lateralAlias ? lateralAlias + '.' + left.name : left.name;
+    /** Use the first key for the single comparison or spatial route. */
+    const {left: leftKey, right: rightKey} = keys[0]!;
     const rightPrefix = rightAlias + '.';
     if (spatial) {
       if (right.type === 'semi' || right.type === 'anti')
         throw new Error('Arrow SQL spatial joins require INNER or LEFT JOIN');
       const predicate = bindColumns(on, column =>
-        column.qualifier === rightAlias || (lateralAlias && column.qualifier === lateralAlias)
+        column.qualifier === rightAlias ||
+        (column.qualifier && lateralAliases.has(column.qualifier))
           ? column.qualifier + '.' + column.name
           : column.name
       );
@@ -268,7 +285,7 @@ function executeSelect(
         source,
         rightTable,
         leftKey,
-        rightColumn.name,
+        rightKey,
         rightPrefix,
         predicate,
         spatialJoinRadius(spatial[2]),
@@ -281,7 +298,8 @@ function executeSelect(
         type: right.type,
         table: rightTable,
         left: leftKey,
-        right: rightColumn.name,
+        right: rightKey,
+        additionalKeys: keys.slice(1),
         rightPrefix
       };
     }
@@ -294,7 +312,7 @@ function executeSelect(
       if (column.qualifier === leftAlias) return column.name;
       if (
         column.qualifier &&
-        ((projectsRight && column.qualifier === rightAlias) || column.qualifier === lateralAlias)
+        ((projectsRight && column.qualifier === rightAlias) || lateralAliases.has(column.qualifier))
       )
         return column.qualifier + '.' + column.name;
       if (column.qualifier) {
@@ -383,8 +401,24 @@ function executeSelect(
     }
     return {type: 'Identifier', name};
   };
+  /** Whole-result aggregates are reduced once and repeated over filtered rows. */
+  const windows: Record<string, ArrowAggregate> = Object.create(null);
   /** Lowered projections before assigning default names to computed fields. */
-  const projections = statement.select?.map(({expression, alias}, index) => {
+  const projections = statement.select?.map(({expression, alias, over}, index) => {
+    if (over) {
+      /** Only shared built-in reducers implement the initial whole-result window. */
+      const call = getSQLAggregateCall(expression, aggregateFunctions);
+      if (!call?.builtin) throw new Error('Arrow SQL OVER () requires a built-in aggregate');
+      /** Hidden window name avoids collision with physical and visible names. */
+      const name = reserveInternalName(names, '__window');
+      /** Bind and validate the aggregate operand before evaluating any rows. */
+      const operand = call.arguments[0] && bind(call.arguments[0]);
+      if (operand) rejectSQLAggregates(operand, aggregateFunctions, 'window aggregate arguments');
+      windows[name] = operand
+        ? {operation: call.builtin, expression: operand}
+        : {operation: 'COUNT'};
+      return {column: name, as: alias ?? `window_${index + 1}`};
+    }
     const topLevel = getSQLAggregateCall(expression, aggregateFunctions);
     const original = bind(expression);
     const bound = rewriteGroupKeys(rewrite(original));
@@ -456,6 +490,10 @@ function executeSelect(
   );
   const grouped = Boolean(groupBy?.length || builtins.size || customCalls.size);
   if (having && !grouped) throw new Error('Arrow SQL HAVING requires grouping or an aggregate');
+  /** Grouped and whole-result window evaluation require separate planner stages. */
+  const hasWindows = Object.keys(windows).length > 0;
+  if (hasWindows && grouped)
+    throw new Error('Arrow SQL OVER () cannot be combined with grouping in this path');
   if (grouped) {
     const valid = new Set([...(groupBy ?? []), ...builtins.keys(), ...customCalls.keys()]);
     for (const selection of [
@@ -487,10 +525,11 @@ function executeSelect(
     });
     return {table, columnMetadata};
   };
-  if (!grouped && !sortKeys?.length && (!operations.length || !select)) {
+  if (!hasWindows && !grouped && !sortKeys?.length && (!operations.length || !select)) {
     return result(queryArrowTable(source, {...query, select}));
   }
   let input = queryArrowTable(source, query);
+  if (hasWindows) input = appendWholeResultWindows(input, windows, execution);
   const custom = new Map<string, BoundRelationAggregate & {metadata?: unknown}>();
   if (grouped) {
     if (computedKeys.size) {
@@ -570,6 +609,50 @@ function executeSelect(
     });
   }
   return result(table);
+}
+
+/** Reads AND-connected equality predicates without altering expression parser semantics. */
+function readJoinEqualities(node: Expression): readonly (readonly Expression[])[] {
+  if (
+    (node.type === 'BinaryExpression' || node.type === 'LogicalExpression') &&
+    node.operator === '&&'
+  )
+    return [
+      ...readJoinEqualities(node.left as Expression),
+      ...readJoinEqualities(node.right as Expression)
+    ];
+  if (node.type !== 'BinaryExpression' || node.operator !== '==')
+    throw new Error(
+      'Arrow SQL JOIN requires equality between columns or a supported spatial predicate'
+    );
+  return [[node.left as Expression, node.right as Expression]];
+}
+
+/** Appends typed whole-result aggregate values without collapsing the input row count. */
+function appendWholeResultWindows(
+  input: Table,
+  definitions: Readonly<Record<string, ArrowAggregate>>,
+  execution: Execution
+): Table {
+  /** Existing scalar reducer determines Arrow output types, validity, and values. */
+  const reduced = groupArrowTable(input, [], definitions, {
+    ...execution,
+    inputSchema: input.schema
+  });
+  /** Preserve the original schema metadata and hidden window columns on empty inputs. */
+  const schema = new Schema(
+    [...input.schema.fields, ...reduced.schema.fields],
+    input.schema.metadata
+  );
+  if (!input.numRows) return new Table(schema, []);
+  /** Every filtered row sees the same one-row aggregate result. */
+  const repeated = takeArrowTableRows(reduced, new Int32Array(input.numRows));
+  return new Table(
+    schema,
+    Object.fromEntries(
+      schema.fields.map(({name}) => [name, input.getChild(name) ?? repeated.getChild(name)!])
+    )
+  );
 }
 
 /** Resolves a catalog table or a registered standalone table function. */

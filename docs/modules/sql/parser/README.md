@@ -49,7 +49,7 @@ An injected WHERE parser can define a different predicate language.
 | Aggregation and distinct rows         | ❌      | No aggregate functions, `GROUP BY`, `HAVING`, or `DISTINCT`.                                                                                      |
 | Joins and nested queries              | ❌      | No joins, subqueries, CTEs (`WITH`), or set operations such as `UNION`.                                                                           |
 | Table aliases and qualified wildcards | ❌      | No `FROM cities AS c` or `SELECT c.*`.                                                                                                            |
-| Window functions                      | ❌      | No `OVER` or window definitions.                                                                                                                  |
+| Window functions                      | Partial | Direct SELECT-list aggregate calls with empty `OVER ()`.                                                                                                                   |
 | Data and schema changes               | ❌      | No `INSERT`, `UPDATE`, `DELETE`, `CREATE`, or other mutation statements.                                                                          |
 | Comments and scripts                  | ❌      | No SQL comments or multiple statements.                                                                                                           |
 
