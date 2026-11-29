@@ -87,13 +87,30 @@ test('the mixed-layer depth distinguishes a missing reference from a missing cro
   assert.equal(noCrossing.mixedLayerDepth, null);
 });
 
-test('negative N² plots as zero frequency and the peak still uses signed N²', () => {
+test('an all-negative N² profile plots zero frequency and has no pycnocline', () => {
   const profile = {
     depths: [0, 10, 20],
     temperature: [10, 10, 10],
     practicalSalinity: [37, 35, 34.9]
   };
+  const result = computeWaterColumn(profile, options);
+  assert.ok(result.midpoints.every(level => level.nSquared < 0 && level.frequencyCph === 0));
+  assert.equal(result.pycnocline, null);
+  const panel = {innerHTML: ''};
+  renderWaterColumn(panel, result, {...options, longitude: 0});
+  assert.doesNotMatch(panel.innerHTML, /class="pycnocline"|Pycnocline depth|Max N/);
+  assert.match(panel.innerHTML, /<p>No stable stratification detected\.<\/p>/);
+});
+
+test('the only positive N² interval is the pycnocline', () => {
+  const profile = {
+    depths: [0, 10, 20, 40],
+    temperature: [10, 10, 10, 10],
+    practicalSalinity: [35, 34.9, 36, 35]
+  };
   const {midpoints, pycnocline} = computeWaterColumn(profile, options);
-  assert.ok(midpoints.every(level => level.nSquared < 0 && level.frequencyCph === 0));
+  assert.ok(midpoints[0].nSquared < 0);
+  assert.ok(midpoints[1].nSquared > 0);
+  assert.ok(midpoints[2].nSquared < 0);
   assert.equal(pycnocline, midpoints[1]);
 });

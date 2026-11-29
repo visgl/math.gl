@@ -41,8 +41,9 @@ function getMixedLayerDepth(levels) {
 
 /**
  * Compute potential density anomaly (kg/m³), midpoint buoyancy frequency (cycles/hour),
- * mixed-layer depth and pycnocline depth (m). Drop samples outside the TEOS-10
- * domain and return null if fewer than two valid levels remain.
+ * mixed-layer depth and pycnocline depth (m). The pycnocline is null when no
+ * midpoint has positive N². Drop samples outside the TEOS-10 domain and return
+ * null if fewer than two valid levels remain.
  * @param {Parameters<typeof sampleProfileLevels>[0]} profile
  * @param {{latitude: number, seafloorDepth: number}} options
  */
@@ -77,9 +78,11 @@ export function computeWaterColumn(profile, {latitude, seafloorDepth}) {
     nSquared,
     frequencyCph: (Math.sqrt(Math.max(nSquared, 0)) * 3600) / (2 * Math.PI)
   }));
-  const pycnocline = midpoints.reduce((peak, midpoint) =>
-    midpoint.nSquared > peak.nSquared ? midpoint : peak
-  );
+  /** Midpoint with the largest positive N², if present. */
+  let pycnocline = null;
+  for (const midpoint of midpoints) {
+    if (midpoint.nSquared > (pycnocline?.nSquared ?? 0)) pycnocline = midpoint;
+  }
   const hasReferenceDepth =
     levels[0].depth <= REFERENCE_DEPTH && levels.at(-1).depth >= REFERENCE_DEPTH;
   return {

@@ -40,7 +40,7 @@ export function renderWaterColumn(element, result, {longitude, latitude, seafloo
   const densities = levels.map(level => level.sigma0);
   const minDensity = Math.floor(Math.min(...densities) * 10) / 10;
   const maxDensity = Math.max(minDensity + 0.1, Math.ceil(Math.max(...densities) * 10) / 10);
-  const maxFrequency = Math.max(1, Math.ceil(pycnocline.frequencyCph));
+  const maxFrequency = Math.max(1, Math.ceil(pycnocline?.frequencyCph ?? 0));
   const bottom = levels.at(-1).depth;
 
   /** Horizontal coordinate on the potential density anomaly axis. */
@@ -76,6 +76,16 @@ export function renderWaterColumn(element, result, {longitude, latitude, seafloo
     mixedLayerDepth === null
       ? ''
       : `<line class="mixed-layer" x1="${DENSITY_LEFT}" x2="${DENSITY_RIGHT}" y1="${y(mixedLayerDepth)}" y2="${y(mixedLayerDepth)}"/>`;
+  /** Marks the peak buoyancy frequency when a stable interval exists. */
+  const pycnoclineMarker = pycnocline
+    ? `<line class="pycnocline" x1="${FREQUENCY_LEFT}" x2="${FREQUENCY_RIGHT}" y1="${y(pycnocline.depth)}" y2="${y(pycnocline.depth)}"/>
+    <circle class="pycnocline" cx="${frequencyX(pycnocline.frequencyCph)}" cy="${y(pycnocline.depth)}" r="3"/>`
+    : '';
+  /** Summary of the peak stable interval or its absence. */
+  const stratification = pycnocline
+    ? `<p><span class="pycnocline">Pycnocline depth</span> <strong>${pycnocline.depth.toFixed(1)} m</strong>. This marks the peak in density layering.</p>
+    <p>Max N <strong>${pycnocline.frequencyCph.toFixed(2)} cph</strong>. This is the fastest rate at which displaced water would bob up and down.</p>`
+    : '<p>No stable stratification detected.</p>';
   element.innerHTML = `${location}
   <svg data-role="water-column-chart" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="100%" role="img" aria-label="Potential density anomaly and buoyancy frequency by depth on a square-root depth scale, with mixed-layer and pycnocline markers when available">
     <text x="${(DENSITY_LEFT + DENSITY_RIGHT) / 2}" y="12" text-anchor="middle">σ₀ (kg/m³)</text>
@@ -93,12 +103,10 @@ export function renderWaterColumn(element, result, {longitude, latitude, seafloo
     <polyline class="profile" points="${densityPoints.join(' ')}"/>
     <polyline class="buoyancy" points="${frequencyPoints.join(' ')}"/>
     ${mixedLayerMarker}
-    <line class="pycnocline" x1="${FREQUENCY_LEFT}" x2="${FREQUENCY_RIGHT}" y1="${y(pycnocline.depth)}" y2="${y(pycnocline.depth)}"/>
-    <circle class="pycnocline" cx="${frequencyX(pycnocline.frequencyCph)}" cy="${y(pycnocline.depth)}" r="3"/>
+    ${pycnoclineMarker}
   </svg>
   <p><span class="mixed-layer">Mixed-layer depth</span> ${mixedLayer} This estimates how deep surface mixing reaches.</p>
-  <p><span class="pycnocline">Pycnocline depth</span> <strong>${pycnocline.depth.toFixed(1)} m</strong>. This marks the peak in density layering.</p>
-  <p>Max N <strong>${pycnocline.frequencyCph.toFixed(2)} cph</strong>. This is the fastest rate at which displaced water would bob up and down.</p>
+  ${stratification}
   ${droppedLevels ? '<p>The chart omits levels outside the TEOS-10 range.</p>' : ''}
   ${truncated ? '<p>The profile data end above this seafloor.</p>' : ''}`;
 }

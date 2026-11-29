@@ -119,21 +119,22 @@
   gap: 4px;
   border-bottom: 1px solid #496078;
 }
-.bathymetry [role='tab'] {
+.bathymetry .sound-profile [role='tablist'] > button[role='tab'] {
   flex: 1;
   padding: 6px 4px;
   border: 0;
   border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
   color: #b8c9d9;
   cursor: pointer;
   font: inherit;
 }
-.bathymetry [role='tab'][aria-selected='true'] {
+.bathymetry .sound-profile [role='tablist'] > button[role='tab'][aria-selected='true'] {
   border-bottom-color: #ffd875;
   color: #fff;
 }
-.bathymetry [role='tab']:focus-visible {
+.bathymetry .sound-profile [role='tablist'] > button[role='tab']:focus-visible {
   outline: 2px solid #97d6ff;
   outline-offset: -2px;
 }

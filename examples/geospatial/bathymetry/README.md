@@ -76,8 +76,9 @@ The example calls these `@math.gl/earth/ocean` functions in order:
 
 The chart plots σ₀ and buoyancy frequency N in cycles per hour on linear axes.
 It plots negative N² as zero N. The pycnocline marker shows the depth of the
-largest N². The example drops levels outside the TEOS-10 domain and needs at
-least two valid levels to draw a chart.
+largest positive N². When no interval has positive N², the panel omits the marker
+and shows “No stable stratification detected.” The example drops levels outside
+the TEOS-10 domain and needs at least two valid levels to draw a chart.
 
 To estimate the mixed-layer depth, the example finds the first level below 10 m
 where σ₀ exceeds its 10 m value by 0.03 kg/m³. It interpolates the crossing

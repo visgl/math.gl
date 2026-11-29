@@ -61,6 +61,16 @@ try {
   const waterPanel = page.getByRole('tabpanel', {name: 'Water column'});
   assert.equal(await soundTab.getAttribute('aria-selected'), 'true');
   assert.equal(await waterPanel.isVisible(), false);
+  // The resting tab is flat. On hover, @deck.gl-community/panels tints every unselected panel
+  // button with an !important rule, which the tabs keep as shared hover feedback.
+  assert.deepEqual(
+    await waterTab.evaluate(tab => {
+      const {borderTopWidth, backgroundColor} = getComputedStyle(tab);
+      return {borderTopWidth, backgroundColor};
+    }),
+    {borderTopWidth: '0px', backgroundColor: 'rgba(0, 0, 0, 0)'}
+  );
+  assert.equal(await soundTab.evaluate(tab => getComputedStyle(tab).borderBottomWidth), '2px');
 
   await page.mouse.click(600, 400);
   const soundChart = soundPanel.locator('[data-role=profile-chart]');
@@ -86,6 +96,8 @@ try {
     true
   );
   assert.equal(requests, 2, 'Switching tabs uses the loaded profile');
+  await page.setViewportSize({width: 960, height: 800});
+  assert.equal(await waterTab.evaluate(tab => getComputedStyle(tab).minHeight), '44px');
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();
