@@ -12,23 +12,29 @@ import stationData from './stations.json';
 import {mountTimeControl} from './time-control.js';
 import {getLevelAboveNavd88, getStationLevel} from './tide-model.js';
 
-/** Outline of the close-up area, so the edge of the one-station water level is explicit. */
-const BAY_OUTLINE = new PathLayer({
-  id: 'bay-outline',
-  data: [
-    [
-      [BAY_BOUNDS[0], BAY_BOUNDS[1]],
-      [BAY_BOUNDS[2], BAY_BOUNDS[1]],
-      [BAY_BOUNDS[2], BAY_BOUNDS[3]],
-      [BAY_BOUNDS[0], BAY_BOUNDS[3]],
-      [BAY_BOUNDS[0], BAY_BOUNDS[1]]
-    ]
-  ],
-  getPath: path => path,
-  getColor: [249, 246, 239, 200],
-  getWidth: 1.5,
-  widthUnits: 'pixels'
-});
+/** Closed path around the close-up area, so the edge of the one-station water level is explicit. */
+const BAY_OUTLINE_PATH = [
+  [BAY_BOUNDS[0], BAY_BOUNDS[1]],
+  [BAY_BOUNDS[2], BAY_BOUNDS[1]],
+  [BAY_BOUNDS[2], BAY_BOUNDS[3]],
+  [BAY_BOUNDS[0], BAY_BOUNDS[3]],
+  [BAY_BOUNDS[0], BAY_BOUNDS[1]]
+];
+
+/** Create the outline layer of the close-up area.
+ * A new instance each render: deck.gl finalizes a layer that leaves the layer list.
+ * @returns {PathLayer}
+ */
+function createBayOutline() {
+  return new PathLayer({
+    id: 'bay-outline',
+    data: [BAY_OUTLINE_PATH],
+    getPath: path => path,
+    getColor: [249, 246, 239, 200],
+    getWidth: 1.5,
+    widthUnits: 'pixels'
+  });
+}
 
 /** Zoom at which the station names appear. */
 const LABEL_MIN_ZOOM = 6;
@@ -105,7 +111,7 @@ export function mountTides(root, {stations = stationData.stations, now = new Dat
     deck.setProps({
       layers: [
         relief,
-        bayCloseUp && BAY_OUTLINE,
+        bayCloseUp && createBayOutline(),
         ...createStationLayers(stations, currentTime, selectedStation?.id ?? null)
       ]
     });
@@ -204,6 +210,8 @@ export function mountTides(root, {stations = stationData.stations, now = new Dat
         getStationPosition: readStationPosition,
         getMapPosition: readMapPosition,
         isReliefLoaded,
+        // True when deck.gl holds a live, loaded layer with this id.
+        isLayerDrawn: id => Boolean(deck.layerManager?.getLayers({layerIds: [id]})[0]?.isLoaded),
         setViewState: setTestViewState
       }
     : null;

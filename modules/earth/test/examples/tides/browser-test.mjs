@@ -148,6 +148,12 @@ try {
     await page.waitForFunction(() => window.__tides.isReliefLoaded());
     await expect.poll(() => readMapPixel(page, [southBay.longitude, southBay.latitude]))
       .toEqual([92, 107, 89]);
+    assert.equal(await page.evaluate(() => window.__tides.isLayerDrawn('bay-outline')), false);
+
+    // Leaving and re-entering the close-up must draw a live outline again.
+    await page.evaluate(view => window.__tides.setViewState(view), centralBay);
+    await expect(bayNote).toBeVisible();
+    await page.waitForFunction(() => window.__tides.isLayerDrawn('bay-outline'));
     assert.deepEqual(errors, []);
   } finally {
     await server.close();

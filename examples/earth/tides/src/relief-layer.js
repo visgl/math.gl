@@ -101,7 +101,8 @@ class ReliefBitmapLayer extends BitmapLayer {
 }
 
 /** Render a cached Terrarium tile with the current tide uniforms. */
-function renderReliefTile({id, data, tile, waterLevel, bayBounds, mllw, mhhw}) {
+function renderReliefTile(props) {
+  const {data, tile} = props;
   if (!data) return null;
   const {bbox} = tile;
   let bounds = bitmapBounds.get(bbox);
@@ -110,16 +111,13 @@ function renderReliefTile({id, data, tile, waterLevel, bayBounds, mllw, mhhw}) {
     bounds = [west, south, east, north];
     bitmapBounds.set(bbox, bounds);
   }
-  return new ReliefBitmapLayer({
-    id,
+  // Forward the sublayer props from TileLayer (id, opacity, _offset and the bay uniforms).
+  return new ReliefBitmapLayer(props, {
+    data: null,
     image: data,
     bounds,
     // Mipmaps average RGB channels, so use the original texel even when zoomed out.
-    textureParameters: {minFilter: 'nearest', magFilter: 'nearest', mipmapFilter: 'none'},
-    waterLevel,
-    bayBounds,
-    mllw,
-    mhhw
+    textureParameters: {minFilter: 'nearest', magFilter: 'nearest', mipmapFilter: 'none'}
   });
 }
 
