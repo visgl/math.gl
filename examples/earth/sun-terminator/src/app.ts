@@ -60,8 +60,10 @@ export function mountSunTerminator(root: HTMLDivElement) {
   let usaMask = null;
   let h3GridPaths = null;
   let h3GridLoading = false;
+  /** Detail imagery is available on geographic and cut-map viewports. */
+  const showsDetail = () => !morph && (!mesh || isCutMap(activeView));
   const cutTileAdapter = createCutTileAdapter(
-    viewport => (viewport.id === `earth-${activeView}` ? activeView : null),
+    viewport => (showsDetail() && viewport.id === `earth-${activeView}` ? activeView : null),
     {pixelRatio: window.devicePixelRatio || 1}
   );
   function ensureUsaMask() {
@@ -203,6 +205,70 @@ export function mountSunTerminator(root: HTMLDivElement) {
       // Opaque, front-facing paired images avoid holes and depth interference between meshes.
       parameters: {cullMode: 'back', depthCompare: 'always', depthWriteEnabled: false} as const
     };
+    // Keep the same layer and tileset mounted while the detail imagery is hidden.
+    const detailLayer = new CutTileLayer({
+      id: 'earth-detail',
+      visible: showsDetail(),
+      tileAdapter: cutTileAdapter,
+      getTileData: loadImageryTile,
+      onTileUnload: releaseImageryTile,
+      minZoom: 0,
+      maxZoom: 8,
+      tileSize: 256,
+      zoomOffset: 0,
+      maxRequests: 6,
+      maxCacheSize: 256,
+      debounceTime: 100,
+      refinementStrategy: 'best-available',
+      onTileError: () => {
+        failedTiles = true;
+        if (!disposed) status.textContent = 'Some detail tiles unavailable · overview retained';
+      },
+      onViewportLoad: tiles => {
+        if (!disposed && showsDetail() && overviewReady && !failedTiles) {
+          status.textContent = tiles.length
+            ? `Detail ready · NASA ${NIGHT_DATE.slice(0, 4)} night lights`
+            : 'World overview ready · zoom for detail';
+        }
+      },
+      updateTriggers: {
+        renderSubLayers: [timestamp, shading.altitude, shading.feather, activeView]
+      },
+      renderSubLayers: props => {
+        if (!props.visible || !props.data) return null;
+        const {west, south, east, north} = props.tile.bbox as {
+          west: number;
+          south: number;
+          east: number;
+          north: number;
+        };
+        const {data: _tileData, ...layerProps} = props;
+        if (isCutMap(activeView)) {
+          const tileMesh = getCutTileMesh(activeView, props.tile, props.data);
+          if (!tileMesh.vertexCount) return null;
+          return new CutBitmapLayer(layerProps, {
+            id: `${props.id}-${activeView}`,
+            mesh: tileMesh,
+            coordinateSystem: 'cartesian',
+            image: props.data.day,
+            nightImage: props.data.night,
+            bounds: [west, south, east, north],
+            _imageCoordinateSystem: 'cartesian',
+            wrapLongitude: false,
+            ...shading,
+            parameters: {depthCompare: 'always', depthWriteEnabled: false, cullMode: 'none'}
+          });
+        }
+        return new DayNightBitmapLayer(layerProps, {
+          id: `${props.id}-${activeView}`,
+          image: props.data.day,
+          nightImage: props.data.night,
+          bounds: [west, south, east, north],
+          _imageCoordinateSystem: 'cartesian',
+          ...shading
+        });
+      }
+    });
     if (morph) {
       deck.setProps({
         layers: [
@@ -227,7 +293,8 @@ export function mountSunTerminator(root: HTMLDivElement) {
                   ? morph.progress
                   : 0,
             parameters: {depthCompare: 'less-equal', depthWriteEnabled: true, cullMode: 'back'}
-          })
+          }),
+          detailLayer
         ]
       });
       return;
@@ -255,70 +322,7 @@ export function mountSunTerminator(root: HTMLDivElement) {
               _imageCoordinateSystem: 'lnglat',
               ...shading
             }),
-        (!mesh || isCutMap(activeView)) &&
-          new CutTileLayer({
-            id: 'earth-detail',
-            tileAdapter: cutTileAdapter,
-            getTileData: loadImageryTile,
-            onTileUnload: releaseImageryTile,
-            minZoom: 0,
-            maxZoom: 8,
-            tileSize: 256,
-            zoomOffset: 0,
-            maxRequests: 6,
-            maxCacheSize: 256,
-            debounceTime: 100,
-            refinementStrategy: 'best-available',
-            onTileError: () => {
-              failedTiles = true;
-              if (!disposed)
-                status.textContent = 'Some detail tiles unavailable · overview retained';
-            },
-            onViewportLoad: tiles => {
-              if (!disposed && overviewReady && !failedTiles) {
-                status.textContent = tiles.length
-                  ? `Detail ready · NASA ${NIGHT_DATE.slice(0, 4)} night lights`
-                  : 'World overview ready · zoom for detail';
-              }
-            },
-            updateTriggers: {
-              renderSubLayers: [timestamp, shading.altitude, shading.feather, activeView]
-            },
-            renderSubLayers: props => {
-              if (!props.data) return null;
-              const {west, south, east, north} = props.tile.bbox as {
-                west: number;
-                south: number;
-                east: number;
-                north: number;
-              };
-              const {data: _tileData, ...layerProps} = props;
-              if (isCutMap(activeView)) {
-                const tileMesh = getCutTileMesh(activeView, props.tile, props.data);
-                if (!tileMesh.vertexCount) return null;
-                return new CutBitmapLayer(layerProps, {
-                  id: `${props.id}-${activeView}`,
-                  mesh: tileMesh,
-                  coordinateSystem: 'cartesian',
-                  image: props.data.day,
-                  nightImage: props.data.night,
-                  bounds: [west, south, east, north],
-                  _imageCoordinateSystem: 'cartesian',
-                  wrapLongitude: false,
-                  ...shading,
-                  parameters: {depthCompare: 'always', depthWriteEnabled: false, cullMode: 'none'}
-                });
-              }
-              return new DayNightBitmapLayer(layerProps, {
-                id: `${props.id}-${activeView}`,
-                image: props.data.day,
-                nightImage: props.data.night,
-                bounds: [west, south, east, north],
-                _imageCoordinateSystem: 'cartesian',
-                ...shading
-              });
-            }
-          }),
+        detailLayer,
         activeView === 'h3' &&
           new PathLayer({
             id: 'h3-face-outline',
