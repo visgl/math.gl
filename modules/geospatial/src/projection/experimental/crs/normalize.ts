@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {inferCRSRepresentation} from '../../../crs/spatial-reference';
+import {normalizeCRSIdentifier} from '../../../crs/crs-identifier';
+import {getEPSGCode} from '../../../crs/crs-epsg-code';
 import {parsePROJString} from '../../../crs/proj-string';
 import {applySpatialReference, resolveCRSInput} from './spatial-reference';
 import type {TypeScriptCRSInput} from './spatial-reference';
@@ -21,6 +23,9 @@ const ALIASES: Readonly<Record<string, string>> = {
   'EPSG:4269': '+proj=longlat +datum=NAD83',
   'EPSG:4978': '+proj=geocent +datum=WGS84',
   'EPSG:4979': '+proj=longlat +datum=WGS84',
+  // OGC register CRS84 (WGS 84 longitude, latitude) and CRS84h (with ellipsoidal height).
+  'OGC:CRS84': '+proj=longlat +datum=WGS84',
+  'OGC:CRS84h': '+proj=longlat +datum=WGS84',
   'EPSG:3857': '+proj=merc +a=6378137 +b=6378137 +nadgrids=@null +units=m',
   'EPSG:3785': 'EPSG:3857',
   GOOGLE: 'EPSG:3857',
@@ -85,18 +90,41 @@ export function parseAngle(text: string): number {
   throw new Error('Invalid angular parameter: ' + text);
 }
 
-/** Expand local aliases and built-in identifiers without executing or parsing a projection. */
+/**
+ * Expand local aliases and built-in identifiers without executing or parsing a projection.
+ *
+ * An application alias matches the identifier as written. Otherwise, OGC URN and URI spellings
+ * (`urn:ogc:def:crs:EPSG::3857`, `http://www.opengis.net/def/crs/OGC/1.3/CRS84`) are normalized
+ * to `AUTHORITY:CODE` with {@link normalizeCRSIdentifier} before the alias and built-in lookup.
+ * A versioned EPSG URN or URI keeps its own identifier, but uses the built-in definition of its
+ * code when there is one.
+ *
+ * @param input - CRS definition or identifier as supplied.
+ * @param options - Normalization options that carry the application aliases.
+ * @returns The expanded definition, or the normalized identifier when nothing local matches.
+ */
 export function resolveLocalCRSDefinition(
   input: ReadonlyCRSDefinition,
   options: CRSNormalizationOptions = {}
 ): ReadonlyCRSDefinition {
-  let definition = input;
   const aliases = options.aliases || {};
+  /** Use the written spelling for application aliases, else the normalized identifier. */
+  const canonical = (value: ReadonlyCRSDefinition): ReadonlyCRSDefinition =>
+    typeof value === 'string' && !own(aliases, value) ? normalizeCRSIdentifier(value) : value;
+  let definition = canonical(input);
   const visited = new Set<string>();
   while (typeof definition === 'string' && (own(aliases, definition) || own(ALIASES, definition))) {
     if (visited.has(definition)) throw new Error('Circular CRS alias: ' + definition);
     visited.add(definition);
-    definition = own(aliases, definition) ? aliases[definition] : ALIASES[definition];
+    definition = canonical(own(aliases, definition) ? aliases[definition] : ALIASES[definition]);
+  }
+  if (typeof definition === 'string' && !/^EPSG:\d+$/.test(definition)) {
+    // A versioned EPSG identifier has the definition of its code. Use it only for a built-in code.
+    const code = getEPSGCode(definition);
+    if (code !== undefined) {
+      const builtIn = resolveLocalCRSDefinition('EPSG:' + code, {});
+      if (builtIn !== 'EPSG:' + code) return builtIn;
+    }
   }
   if (typeof definition === 'string') {
     const utm = /^EPSG:(326|327)(\d{2})$/.exec(definition);

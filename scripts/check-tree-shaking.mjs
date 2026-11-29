@@ -137,6 +137,13 @@ const probes = [
     budget: 6000
   },
   {
+    // Reads WKT axes, so it may include the WKT syntax reader, but no projection engine.
+    symbol: 'getCRSAuthorityAxisOrder',
+    packages: ['@math.gl/geospatial/crs'],
+    forbidden: [/\/resolver\./, /\/projection\//, /\/proj-string\./, /proj-wasm/, /proj4/, /\/core\//],
+    budget: 14000
+  },
+  {
     symbol: 'createCRSResolver',
     packages: ['@math.gl/geospatial/crs'],
     forbidden: [/\/projection\//, /\/wkt-crs\./, /proj-wasm/, /\/core\//],
