@@ -28,6 +28,12 @@ const RADIANS = Math.PI / 180;
 const DEGREES = 180 / Math.PI;
 /** Radians to arcseconds. */
 const ARCSECONDS = (180 * 3600) / Math.PI;
+/**
+ * Largest negative ray–sphere discriminant, as a fraction of R², that counts as roundoff at the
+ * limb. The two terms of the discriminant are both about R², so their difference has an error of a
+ * few `Number.EPSILON` × R². A ray 1e-6 outside the limb gives about −2e-6 R², far beyond this.
+ */
+const LIMB_TOLERANCE = 64 * Number.EPSILON;
 
 /**
  * Checks that a value is a finite number.
@@ -214,10 +220,15 @@ export function helioprojectiveToHeliocentric(
   // does not lose precision to cancellation.
   const sinX = Math.sin(thetaX);
   const sinY = Math.sin(thetaY);
-  const discriminant =
+  let discriminant =
     radius * radius - distance * distance * (sinY * sinY + cosY * cosY * sinX * sinX);
   if (discriminant < 0) {
-    return null;
+    // A ray at the exact limb is tangent, but roundoff can make the discriminant slightly
+    // negative. Treat a roundoff-sized value as tangent; reject a ray that misses by more.
+    if (discriminant < -LIMB_TOLERANCE * radius * radius) {
+      return null;
+    }
+    discriminant = 0;
   }
   if (along <= 0) {
     return null;

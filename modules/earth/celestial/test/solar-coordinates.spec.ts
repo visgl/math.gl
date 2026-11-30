@@ -62,6 +62,30 @@ test('rays inside and outside the limb', () => {
   expect(helioprojectiveToHeliocentric([r * 1.001, 0], EARTH)).toBeNull();
 });
 
+test('a ray at the exact limb meets the Sun', () => {
+  for (const distance of [1.495978707e11, 1.4759e11, 1.52e11, 8e9]) {
+    const observer = {latitude: 0, longitude: 0, distance};
+    const r = getSolarAngularRadius(distance);
+    for (const theta of [
+      [r, 0],
+      [0, r],
+      [-r, 0],
+      [0, -r]
+    ] as const) {
+      const point = helioprojectiveToHeliocentric(theta, observer);
+      expect(point).not.toBeNull();
+      // The tangent point is on the sphere, at the limb depth z = R² / D.
+      expect(Math.hypot(...point!) / SOLAR_RADIUS_METERS).toBeCloseTo(1, 9);
+      expect(point![2] / ((SOLAR_RADIUS_METERS * SOLAR_RADIUS_METERS) / distance)).toBeCloseTo(
+        1,
+        6
+      );
+    }
+    // A ray only 1e-6 outside the limb still misses.
+    expect(helioprojectiveToHeliocentric([r * 1.000001, 0], observer)).toBeNull();
+  }
+});
+
 test('longitudes wrap and poles give longitude 0', () => {
   expect(
     heliocentricToHeliographic(heliographicToHeliocentric(370, 10, EARTH), EARTH)[0]
