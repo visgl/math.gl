@@ -2,8 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Schema, Table} from 'apache-arrow';
-import {takeArrowTableRows} from '@math.gl/core/arrow';
+import {Data, Schema, Struct, Table} from 'apache-arrow';
+import {
+  createRecordBatchWithMetadata,
+  getRecordBatchMetadata,
+  takeArrowTableRows
+} from '@math.gl/core/arrow';
 import {getExpressionColumns, type Expression} from '../expressions';
 import {
   parseSQLSelectCompound,
@@ -642,17 +646,23 @@ function appendWholeResultWindows(
   /** Preserve the original schema metadata and hidden window columns on empty inputs. */
   const schema = new Schema(
     [...input.schema.fields, ...reduced.schema.fields],
-    input.schema.metadata
+    input.schema.metadata,
+    undefined,
+    input.schema.metadataVersion
   );
   if (!input.numRows) return new Table(schema, []);
-  /** Every filtered row sees the same one-row aggregate result. */
-  const repeated = takeArrowTableRows(reduced, new Int32Array(input.numRows));
-  return new Table(
-    schema,
-    Object.fromEntries(
-      schema.fields.map(({name}) => [name, input.getChild(name) ?? repeated.getChild(name)!])
-    )
-  );
+  const struct = new Struct(schema.fields);
+  const batches = input.batches
+    .filter(batch => batch.numRows > 0)
+    .map(batch => {
+      /** Every filtered row sees the same one-row aggregate result. */
+      const repeated = takeArrowTableRows(reduced, new Int32Array(batch.numRows));
+      // Pass children positionally: integer-like field names would reorder an object.
+      const children = [...batch.data.children, ...repeated.batches[0]!.data.children];
+      const data = new Data(struct, 0, batch.numRows, 0, undefined, children);
+      return createRecordBatchWithMetadata(schema, data, getRecordBatchMetadata(batch));
+    });
+  return new Table(schema, batches);
 }
 
 /** Resolves a catalog table or a registered standalone table function. */
