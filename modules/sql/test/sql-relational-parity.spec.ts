@@ -25,6 +25,34 @@ test('evaluates whole-result window aggregates after filtering and before pagina
   expect(() => queryArrowSQL('SELECT COUNT(*) OVER (ORDER BY id) FROM input', tables)).toThrow();
 });
 
+test('keeps integer-like column names in schema order when appending windows', () => {
+  const type = new arrow.Int32();
+  const schema = new arrow.Schema(
+    [new arrow.Field('station', type), new arrow.Field('2020', type)],
+    new Map([['source', 'stations']])
+  );
+  const batches = [
+    [11, 101],
+    [12, 102]
+  ].map(values => {
+    const children = values.map(value => arrow.vectorFromArray([value], type).data[0]!);
+    return new arrow.RecordBatch(
+      schema,
+      new arrow.Data(new arrow.Struct(schema.fields), 0, 1, 0, undefined, children)
+    );
+  });
+  const tables = new Map([['input', new arrow.Table(schema, batches)]]);
+  const control = queryArrowSQL('SELECT station, "2020" FROM input', tables);
+  const window = queryArrowSQL('SELECT station, "2020", COUNT(*) OVER () AS n FROM input', tables);
+  expect(window.schema.fields.map(field => field.name)).toEqual(['station', '2020', 'n']);
+  expect(window.schema.metadata).toEqual(schema.metadata);
+  for (const result of [control, window]) {
+    expect(Array.from(result.getChild('station')!)).toEqual([11, 12]);
+    expect(Array.from(result.getChild('2020')!)).toEqual([101, 102]);
+  }
+  expect(Array.from(window.getChild('n')!)).toEqual([2n, 2n]);
+});
+
 test('matches exact composite keys with duplicates and null components', () => {
   const left = new arrow.Table({
     id: arrow.vectorFromArray([1, 2, 3], new arrow.Int32()),
