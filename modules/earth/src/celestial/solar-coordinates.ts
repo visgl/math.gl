@@ -71,12 +71,13 @@ function checkObserver(observer: SolarObserver, radius: number): void {
 }
 
 /**
- * Wraps an angle in degrees to [-180, 180).
+ * Wraps an angle in degrees to (-180, 180].
  * @param angle - The angle, degrees.
  * @returns The wrapped angle, degrees.
  */
 function wrapSigned(angle: number): number {
-  return ((((angle + 180) % 360) + 360) % 360) - 180;
+  const wrapped = ((((angle + 180) % 360) + 360) % 360) - 180;
+  return wrapped === -180 ? 180 : wrapped;
 }
 
 /**
@@ -90,10 +91,9 @@ function wrapUnsigned(angle: number): number {
 }
 
 /**
- * Converts a heliographic Stonyhurst position to heliocentric Cartesian coordinates (Thompson 2006,
- * Section 3 and Eq. 11).
+ * Converts a heliographic Stonyhurst position to heliocentric Cartesian coordinates. See Thompson (2006).
  *
- * The axes are those of Section 2: x is solar west, y is solar north and z points to the observer.
+ * The axes are: x is solar west, y is solar north and z points to the observer.
  * The origin is the Sun centre. The observer is at (0, 0, `distance`) in these axes.
  * @param longitude - Stonyhurst longitude, degrees. Any value is accepted; it is wrapped by the trigonometry.
  * @param latitude - Heliographic latitude, degrees.
@@ -123,13 +123,12 @@ export function heliographicToHeliocentric(
 }
 
 /**
- * Converts heliocentric Cartesian coordinates to a heliographic Stonyhurst position (Thompson 2006,
- * Section 3 and Eq. 11, inverted).
+ * Converts heliocentric Cartesian coordinates to a heliographic Stonyhurst position. See Thompson (2006).
  *
  * The axes are those of {@link heliographicToHeliocentric}.
  * @param point - [x, y, z], metres.
  * @param observer - The observer.
- * @returns [longitude, latitude, radius]: Stonyhurst longitude in [-180, 180) degrees, latitude in
+ * @returns [longitude, latitude, radius]: Stonyhurst longitude in (-180, 180] degrees, latitude in
  * [-90, 90] degrees, and radius in metres. The longitude is 0 at a pole.
  * @throws {RangeError} When an input is not finite or the point is at the Sun centre.
  */
@@ -159,8 +158,7 @@ export function heliocentricToHeliographic(
 }
 
 /**
- * Projects heliocentric Cartesian coordinates onto the sky of the observer (Thompson 2006,
- * Section 5 and Eq. 16).
+ * Projects heliocentric Cartesian coordinates onto the sky of the observer. See Thompson (2006).
  *
  * θx = atan2(x, D − z) is the angle west of the Sun centre and θy = asin(y / d) is the angle north,
  * where D is the observer distance and d is the distance from the observer to the point.
@@ -177,7 +175,7 @@ export function heliocentricToHelioprojective(
   checkFinite(x, 'x');
   checkFinite(y, 'y');
   checkFinite(z, 'z');
-  checkFinite(observer.distance, 'observer.distance');
+  checkObserver(observer, SOLAR_RADIUS_METERS);
   const depth = observer.distance - z;
   const range = Math.hypot(x, y, depth);
   if (range === 0) {
@@ -187,7 +185,7 @@ export function heliocentricToHelioprojective(
 }
 
 /**
- * Finds where a line of sight meets the Sun (Thompson 2006, Section 5 and Eq. 16, inverted).
+ * Finds where a line of sight meets the Sun. See Thompson (2006).
  *
  * The result is the intersection nearer to the observer, which is on the visible side.
  * @param theta - [thetaX, thetaY], arcseconds: west and north of the Sun centre.
@@ -248,13 +246,15 @@ export function isOnVisibleSide(
   observer: SolarObserver,
   radius: number = SOLAR_RADIUS_METERS
 ): boolean {
+  checkFinite(point[0], 'x');
+  checkFinite(point[1], 'y');
   checkFinite(point[2], 'z');
   checkGeometry(observer.distance, radius);
   return point[2] >= (radius * radius) / observer.distance;
 }
 
 /**
- * Returns the angular radius of the Sun, asin(R / D) (Thompson 2006, Section 5).
+ * Returns the angular radius of the Sun, asin(R / D) (Thompson 2006).
  * @param distance - The distance of the observer from the Sun centre, metres.
  * @param radius - The radius, metres. Default `SOLAR_RADIUS_METERS`.
  * @returns The angular radius, arcseconds.
@@ -284,7 +284,7 @@ function getCarringtonOffset(observer: SolarObserver): number {
 }
 
 /**
- * Converts a Stonyhurst longitude to a Carrington longitude (Thompson 2006, Section 3).
+ * Converts a Stonyhurst longitude to a Carrington longitude (Thompson 2006).
  *
  * Both are heliographic longitudes: Carrington rotates with the Sun, Stonyhurst is fixed to the
  * Sun-Earth line. The offset is `observer.carringtonLongitude − observer.longitude`.
@@ -299,10 +299,10 @@ export function stonyhurstToCarrington(longitude: number, observer: SolarObserve
 }
 
 /**
- * Converts a Carrington longitude to a Stonyhurst longitude (Thompson 2006, Section 3).
+ * Converts a Carrington longitude to a Stonyhurst longitude (Thompson 2006).
  * @param longitude - Carrington longitude, degrees.
  * @param observer - The observer, with `carringtonLongitude`.
- * @returns Stonyhurst longitude in [-180, 180) degrees.
+ * @returns Stonyhurst longitude in (-180, 180] degrees.
  * @throws {RangeError} When `carringtonLongitude` is absent or an input is not finite.
  */
 export function carringtonToStonyhurst(longitude: number, observer: SolarObserver): number {

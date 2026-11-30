@@ -55,7 +55,7 @@ if (isOnVisibleSide(point, observer, radius)) {
 - `SOLAR_RADIUS_METERS` is 695 700 000 m.
 - `heliographicToHeliocentric(longitude, latitude, observer, radius?)` returns [x, y, z], metres.
 - `heliocentricToHeliographic(point, observer)` returns [longitude, latitude, radius]. Longitude is
-  in [-180, 180). A pole has longitude 0.
+  in (-180, 180]. A pole has longitude 0.
 - `heliocentricToHelioprojective(point, observer)` returns [θx, θy], arcseconds.
 - `helioprojectiveToHeliocentric(theta, observer, radius?)` returns the point where the line of
   sight meets the sphere, on the side nearer to the observer. It returns `null` when the ray misses.

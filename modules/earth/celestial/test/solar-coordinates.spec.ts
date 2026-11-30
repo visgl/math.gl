@@ -80,3 +80,16 @@ test('bad inputs throw', () => {
   expect(() => heliographicToHeliocentric(NaN, 0, EARTH)).toThrow(RangeError);
   expect(() => getSolarAngularRadius(1e11, -1)).toThrow(RangeError);
 });
+
+test('Stonyhurst longitude is in (-180, 180]', () => {
+  expect(heliocentricToHeliographic([0, 0, -SOLAR_RADIUS_METERS], EARTH)[0]).toBe(180);
+  expect(carringtonToStonyhurst(280, TILTED)).toBe(180);
+});
+
+test('invalid observers and points throw', () => {
+  expect(() => heliocentricToHelioprojective([0, 0, 0], {...EARTH, distance: -1})).toThrow(
+    RangeError
+  );
+  expect(() => isOnVisibleSide([NaN, NaN, 7e8], EARTH)).toThrow(RangeError);
+  expect(() => isOnVisibleSide([0, Infinity, 7e8], EARTH)).toThrow(RangeError);
+});
