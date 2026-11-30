@@ -69,3 +69,46 @@ if (isOnVisibleSide(point, observer, radius)) {
 
 All functions throw `RangeError` for a non-finite input, a non-positive radius, or an observer
 distance that is not larger than the radius.
+
+## Earth-observer ephemeris
+
+`getSolarObserver(tt)` gives the `SolarObserver` of the geocentre at a TT date, with two more
+angles. Use it when an image has no observer keywords, or to plan an observation.
+
+```ts
+import {JulianDate, getSolarObserver} from '@math.gl/earth/celestial';
+
+// 2026-11-28T23:57:22Z UTC. TT − UTC is 69.184 s from 2017 to 2026.
+const tt = JulianDate.fromUnixMilliseconds(Date.parse('2026-11-28T23:57:22Z'), 69.184, 'TT');
+const observer = getSolarObserver(tt);
+// observer.latitude ≈ 1.17, observer.positionAngle ≈ 16.9
+```
+
+| Field                 | Meaning                                                                       |
+| --------------------- | ----------------------------------------------------------------------------- |
+| `distance`            | Distance from the Sun centre to the Earth, metres                             |
+| `latitude`            | B0: the heliographic latitude of the Earth, degrees                           |
+| `longitude`           | 0: Stonyhurst longitude is measured from the Sun-Earth line                   |
+| `carringtonLongitude` | L0: the Carrington longitude of the disc centre, degrees, in [0, 360)         |
+| `positionAngle`       | P: the angle of the solar north pole, east of celestial north, in (−180, 180] |
+| `carringtonRotation`  | The Carrington rotation number, a real number                                 |
+
+- **B0** is the angle between the solar equator and the Sun-Earth line. It goes from about
+  −7.25° in early March to +7.25° in early September.
+- **L0** is the longitude of the disc centre in the frame that turns with the Sun. The IAU prime
+  meridian of the Sun is the Carrington meridian. L0 decreases by about 13.2° per day. The function
+  uses the Sun orientation at the time the light left the Sun, tt − distance / c.
+- **P** is the angle on the sky from celestial north to the solar north pole, positive to the
+  east. It goes from about −26.3° in early April to +26.3° in early October. The function uses
+  the mean equator of date (IAU 1976 precession). It applies no nutation and no aberration.
+- **carringtonRotation** has the fractional part (360 − L0) / 360. Its integer part is the
+  rotation number that makes the value closest to 1690 + (JD(TT) − 2444235.34) / 27.2753.
+
+The Earth position is the Earth-Moon barycentre of `getApproximatePlanetPosition`. The barycentre
+is about 4 700 km from the geocentre, which changes B0 and L0 by up to about 0.002°. The Sun
+orientation is the IAU WGCCRE 2015 model (Archinal et al. 2018). The values agree with the FITS
+headers of GOES-19 SUVI images to better than 0.01° in B0 and 15 000 km in distance. GOES is up
+to 42 000 km from the geocentre, so part of this difference is parallax.
+
+The supported range is 1900-01-02T12:00 TT to 2100-01-01T12:00 TT. The function throws
+`RangeError` for a date that is not TT or is outside the range.

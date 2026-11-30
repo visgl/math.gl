@@ -48,3 +48,5 @@ export {
   carringtonToStonyhurst
 } from './solar-coordinates';
 export type {SolarObserver} from './solar-coordinates';
+export {getSolarObserver} from './solar-ephemeris';
+export type {SolarEphemeris} from './solar-ephemeris';
