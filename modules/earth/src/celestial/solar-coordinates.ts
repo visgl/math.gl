@@ -165,7 +165,8 @@ export function heliocentricToHeliographic(
  * @param point - [x, y, z], metres, in the axes of {@link heliographicToHeliocentric}.
  * @param observer - The observer.
  * @returns [thetaX, thetaY], arcseconds.
- * @throws {RangeError} When an input is not finite or the point is at the observer.
+ * @throws {RangeError} When an input is not finite, the point is at the observer, or
+ * `observer.distance` is not larger than `SOLAR_RADIUS_METERS`.
  */
 export function heliocentricToHelioprojective(
   point: readonly [number, number, number],

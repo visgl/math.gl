@@ -32,15 +32,24 @@ import {
   SOLAR_RADIUS_METERS,
   heliographicToHeliocentric,
   heliocentricToHelioprojective,
+  getSolarObserver,
   isOnVisibleSide
 } from '@math.gl/earth/celestial';
+import type {JulianDate, SolarObserver} from '@math.gl/earth/celestial';
 
-// header: a FITS header of a SUVI image
-const observer = {
-  latitude: header.HGLT_OBS,
-  longitude: header.HGLN_OBS,
-  distance: header.DSUN_OBS,
-  carringtonLongitude: header.CRLN_OBS
+// header: a FITS header of a SUVI image. tt: the TT date of the image, a JulianDate.
+declare const header: Record<string, number | undefined>;
+declare const tt: JulianDate;
+
+// GOES SUVI L2 headers have no CRLN_OBS. The offset between Stonyhurst and Carrington longitude
+// is the same for all points at one time, so L0 + HGLN_OBS gives the Carrington longitude of
+// the observer.
+const observer: SolarObserver = {
+  latitude: header.HGLT_OBS!,
+  longitude: header.HGLN_OBS!,
+  distance: header.DSUN_OBS!,
+  carringtonLongitude:
+    header.CRLN_OBS ?? getSolarObserver(tt).carringtonLongitude + header.HGLN_OBS!
 };
 const radius = header.RSUN_REF ?? SOLAR_RADIUS_METERS;
 
@@ -67,8 +76,10 @@ if (isOnVisibleSide(point, observer, radius)) {
   add or remove the offset `carringtonLongitude − longitude` of the observer. Carrington longitude
   is in [0, 360).
 
-All functions throw `RangeError` for a non-finite input, a non-positive radius, or an observer
-distance that is not larger than the radius.
+All functions throw `RangeError` for a non-finite input. `heliographicToHeliocentric`,
+`heliocentricToHelioprojective`, `helioprojectiveToHeliocentric`, `isOnVisibleSide` and
+`getSolarAngularRadius` also throw for a non-positive radius or a distance that is not larger than
+the radius. `heliocentricToHelioprojective` uses `SOLAR_RADIUS_METERS` for this check.
 
 ## Earth-observer ephemeris
 
@@ -109,6 +120,11 @@ is about 4 700 km from the geocentre, which changes B0 and L0 by up to about 0.0
 orientation is the IAU WGCCRE 2015 model (Archinal et al. 2018). The values agree with the FITS
 headers of GOES-19 SUVI images to better than 0.01° in B0 and 15 000 km in distance. GOES is up
 to 42 000 km from the geocentre, so part of this difference is parallax.
+
+From 2050 to 2100 the JPL Table 2 fit of `getApproximatePlanetPosition` applies: 40 arcseconds in
+longitude and 15 000 km for the Earth-Moon barycentre. The switch at 2050 gives no step. A SunPy
+8.0.1 cross-check over 1950 to 2050 agrees within 0.0012° (B0), 0.007° (L0), 0.006° (P) and
+8 000 km (distance).
 
 The supported range is 1900-01-02T12:00 TT to 2100-01-01T12:00 TT. The function throws
 `RangeError` for a date that is not TT or is outside the range.

@@ -102,7 +102,12 @@ function wrapUnsigned(angle: number): number {
  *
  * The positions are geometric: no aberration is applied to ŝ. The accuracy is limited by the JPL
  * fit (20 arcseconds in the heliocentric longitude of the Earth, 6000 km in distance in Table 1).
- * The result agrees with the FITS headers of GOES-19 SUVI images to better than 0.02 degrees in B0.
+ * From 2050 to 2100 the JPL Table 2 fit of `getApproximatePlanetPosition` applies (40 arcseconds in
+ * longitude, 15 000 km for the Earth-Moon barycentre). The switch at 2050 gives no step.
+ * A SunPy 8.0.1 cross-check over 1950 to 2050 agrees within 0.0012 degrees (B0), 0.007 degrees
+ * (L0), 0.006 degrees (P) and 8000 km (distance).
+ * The result agrees with the FITS headers of GOES-19 SUVI images to better than 0.01 degrees in B0
+ * and 15 000 km in distance.
  * @param tt - The date, a `JulianDate` in the TT scale, from 1900-01-02T12:00 to 2100-01-01T12:00
  * TT. This is the range of the IAU Sun model, less one day for the light time.
  * @returns The ephemeris. Angles are in degrees and the distance is in metres.

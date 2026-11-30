@@ -15,7 +15,9 @@ import {
   stonyhurstToCarrington
 } from '../../src/celestial';
 
+/** An observer at 1 au on the solar equator, in the Sun-Earth line. */
 const EARTH = {latitude: 0, longitude: 0, distance: 1.495978707e11};
+/** An observer at 1 au, 7.25 degrees north of the solar equator, with L0 of 100 degrees. */
 const TILTED = {latitude: 7.25, longitude: 0, distance: 1.495978707e11, carringtonLongitude: 100};
 
 test('disk centre and the west limb', () => {
@@ -24,7 +26,7 @@ test('disk centre and the west limb', () => {
   expect(x).toBeCloseTo(SOLAR_RADIUS_METERS, 0);
   expect(y).toBeCloseTo(0, 6);
   // 1 au: angular radius 959.2 arcsec (± 0.2)
-  expect(getSolarAngularRadius(EARTH.distance)).toBeCloseTo(959.2, 0);
+  expect(Math.abs(getSolarAngularRadius(EARTH.distance) - 959.2)).toBeLessThan(0.2);
 });
 
 test('round trip heliographic -> helioprojective -> heliographic', () => {
@@ -92,4 +94,25 @@ test('invalid observers and points throw', () => {
   );
   expect(() => isOnVisibleSide([NaN, NaN, 7e8], EARTH)).toThrow(RangeError);
   expect(() => isOnVisibleSide([0, Infinity, 7e8], EARTH)).toThrow(RangeError);
+});
+
+/** An observer at Stonyhurst longitude 12 degrees on the solar equator. */
+const OFFSET = {latitude: 0, longitude: 12, distance: 1.495978707e11};
+
+test('observer longitude: sign of the longitude offset', () => {
+  const centre = heliographicToHeliocentric(12, 0, OFFSET);
+  expect(centre[0]).toBeCloseTo(0, 3);
+  expect(centre[1]).toBeCloseTo(0, 3);
+  expect(centre[2]).toBeCloseTo(SOLAR_RADIUS_METERS, 3);
+  expect(heliographicToHeliocentric(22, 0, OFFSET)[0]).toBeGreaterThan(0);
+  const point = heliographicToHeliocentric(22, 0, OFFSET);
+  const theta = heliocentricToHelioprojective(point, OFFSET);
+  const back = heliocentricToHeliographic(helioprojectiveToHeliocentric(theta, OFFSET)!, OFFSET);
+  expect(back[0]).toBeCloseTo(22, 9);
+});
+
+test('observer longitude: Stonyhurst to Carrington offset', () => {
+  const observer = {...OFFSET, carringtonLongitude: 50};
+  expect(stonyhurstToCarrington(12, observer)).toBeCloseTo(50, 9);
+  expect(carringtonToStonyhurst(50, observer)).toBeCloseTo(12, 9);
 });

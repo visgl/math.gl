@@ -16,7 +16,9 @@
   and at crossings. Helpers build a CSR adjacency and turn a predecessor array into route
   edges and route geometry. Uses include road, river, rail, utility and track-line networks.
 
-- **Solar ephemeris.** `getSolarObserver(tt)` in
+- **Solar image coordinates.** The Thompson (2006) transforms between heliographic, heliocentric
+  and helioprojective coordinates convert the points of a solar image. `isOnVisibleSide` tests the
+  exact limb. `getSolarObserver(tt)` in
   [`@math.gl/earth/celestial`](./modules/earth/celestial/solar-coordinates.md#earth-observer-ephemeris)
   gives the distance, B0, L0, P and the Carrington rotation number of the Sun as the Earth sees
   it. It uses the IAU Sun model and the approximate position of the Earth.
