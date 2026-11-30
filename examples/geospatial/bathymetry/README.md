@@ -15,7 +15,7 @@ Run `yarn start` in this directory after installing repository dependencies, or
 
 ## Sound speed
 
-Click the ocean on the globe, or on the flat map, to open the **Sound speed** panel.
+Click the ocean on the globe or on the flat map to see the **Sound speed** profile.
 The example finds where the view ray meets sea level, samples the ETOPO1 grid there
 for the seafloor depth, and reads a temperature and salinity profile. At each
 standard depth down to the seafloor it calls these `@math.gl/earth/ocean` functions:
@@ -57,6 +57,33 @@ an object with a `name` and `getProfile(longitude, latitude)` that returns in-si
 temperature (°C) and Practical Salinity at depths in meters, or `null` on land. The
 tests use `syntheticProfileSource`, an idealized latitude-only profile.
 
+## Water column
+
+Select **Water column** to see how density and buoyancy frequency change with depth
+at the same point. Both tabs use the same WOA23 profile and ETOPO1 seafloor cutoff.
+A climatology is a long-term mean. The depth axis uses a square-root scale, so the
+upper ocean, where the mixed layer and the pycnocline are, gets more room.
+
+The example calls these `@math.gl/earth/ocean` functions in order:
+
+1. `getSeaPressureFromHeight(-depth, latitude)` to convert sample depth to pressure.
+2. `getAbsoluteSalinity(practicalSalinity)` to convert salinity.
+3. `getConservativeTemperature(absoluteSalinity, temperature, seaPressure)` to convert temperature.
+4. `getSeawaterDensity(absoluteSalinity, conservativeTemperature, seaPressure)` to check the TEOS-10 domain at the sample pressure.
+5. `getPotentialDensity(absoluteSalinity, conservativeTemperature)` to compute density at 0 dbar. Subtract 1000 kg/m³ for the potential density anomaly σ₀.
+6. `getBuoyancyFrequencySquared(absoluteSalinity, conservativeTemperature, seaPressure, latitude)` to get N² between valid levels.
+7. `getHeightFromSeaPressure(midPressure, latitude)` to convert each midpoint pressure to height. Negate the height to get depth.
+
+The chart plots σ₀ and buoyancy frequency N in cycles per hour on linear axes.
+It plots negative N² as zero N. The pycnocline marker shows the depth of the
+largest positive N². When no interval has positive N², the panel omits the marker
+and shows “No stable stratification detected.” The example drops levels outside
+the TEOS-10 domain and needs at least two valid levels to draw a chart.
+
+To estimate the mixed-layer depth, the example finds the first level below 10 m
+where σ₀ exceeds its 10 m value by 0.03 kg/m³. It interpolates the crossing
+linearly between levels. [de Boyer Montégut et al. (2004), JGR 109, C12003](https://doi.org/10.1029/2004JC002378).
+
 ## Data and interpretation
 
 NOAA NGDC ETOPO1 Ice Surface, Amante and Eakins (2009), NOAA Technical Memorandum
@@ -91,5 +118,5 @@ This is an example-only renderer: no shaders, dependencies or public APIs are ad
 to published math.gl packages. Future work can replace the coarse global grid with
 multiresolution ETOPO 2022 tiles and terrain residency/LOD, keeping the same controls.
 
-Run focused diagnostics with `node --test modules/geospatial/test/examples/bathymetry/mesh.test.js modules/geospatial/test/examples/bathymetry/sound-profile.test.js`
-from the repository root. Build with `yarn build` in this example directory.
+Run the example checks with `yarn test-examples bathymetry` from the repository root
+after building the library packages. Build the example with `yarn build` in this directory.
