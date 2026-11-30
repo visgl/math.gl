@@ -129,6 +129,7 @@ try {
     await page.evaluate(view => window.__tides.setViewState(view), centralBay);
     await expect(bayNote).toBeVisible();
     await expect(bayNote).toContainText('central bay only');
+    await expect(bayNote).toContainText('Wet/dry shading is illustrative');
 
     // In the window starting Jan 3, these times give about −0.10 m and 1.90 m NAVD88.
     await slider.fill('2860');
