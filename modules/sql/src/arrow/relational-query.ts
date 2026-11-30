@@ -42,6 +42,8 @@ export type ArrowQueryJoin = {
   left: string;
   /** Right key column. */
   right: string;
+  /** Additional equality conditions, all of which must match. */
+  additionalKeys?: readonly {left: string; right: string}[];
   /** Prefix including any separator, for example `products.`. */
   rightPrefix: string;
 };
@@ -63,18 +65,12 @@ export function unionArrowTables(source: Table, inputs: readonly Table[]): Table
 /** Gathers matching row pairs in left row order and then right row order. */
 export function joinArrowTables(left: Table, join: ArrowQueryJoin, signal?: AbortSignal): Table {
   const right = join.table;
-  const {field: leftField, vector: leftKey} = getScalarColumn(left, join.left);
-  const {field: rightField, vector: rightKey} = getScalarColumn(right, join.right);
-  const leftType = valueType(leftField.type);
-  const rightType = valueType(rightField.type);
-  if (
-    leftType.typeId !== rightType.typeId &&
-    !DataType.isNull(leftType) &&
-    !DataType.isNull(rightType) &&
-    !(numericJoinKey(leftType) && numericJoinKey(rightType))
-  ) {
-    throw new Error(`Incompatible Arrow JOIN key types: ${leftType} and ${rightType}`);
-  }
+  /** Bind and validate each key pair against the same scalar equality semantics. */
+  const keys = [join, ...(join.additionalKeys ?? [])].map(key => bindJoinKey(left, right, key));
+  /** Choose the allocation-free single-key path when possible. */
+  const leftKey = makeJoinKeyReader(keys.map(key => key.left));
+  /** Right tuple keys share exactly the same encoding as left tuple keys. */
+  const rightKey = makeJoinKeyReader(keys.map(key => key.right));
   const retainUnmatched = join.type === 'left';
   /** Existence joins emit at most one row per left input and no right fields. */
   const existence = join.type === 'semi' || join.type === 'anti';
@@ -82,7 +78,7 @@ export function joinArrowTables(left: Table, join: ArrowQueryJoin, signal?: Abor
   const rightRows = new Map<ArrowExpressionValue, number[]>();
   for (let row = 0; row < right.numRows; row++) {
     signal?.throwIfAborted();
-    const key = normalizeJoinKey(rightKey!.get(row));
+    const key = rightKey(row);
     if (key === null || (typeof key === 'number' && Number.isNaN(key))) continue;
     const matches = rightRows.get(key);
     if (matches) matches.push(row);
@@ -92,7 +88,7 @@ export function joinArrowTables(left: Table, join: ArrowQueryJoin, signal?: Abor
   const rightIndexes: number[] = [];
   for (let row = 0; row < left.numRows; row++) {
     signal?.throwIfAborted();
-    const key = normalizeJoinKey(leftKey!.get(row));
+    const key = leftKey(row);
     const matches = rightRows.get(key);
     if (existence) {
       if (Boolean(matches) === (join.type === 'semi')) leftIndexes.push(row);
@@ -115,6 +111,39 @@ export function joinArrowTables(left: Table, join: ArrowQueryJoin, signal?: Abor
     rightIndexes,
     makeArrowJoinSchema(left, right, join.rightPrefix, retainUnmatched)
   );
+}
+
+/** Validates the two fields in one equality comparison. */
+function bindJoinKey(left: Table, right: Table, join: {left: string; right: string}) {
+  const {field: leftField, vector: leftKey} = getScalarColumn(left, join.left);
+  const {field: rightField, vector: rightKey} = getScalarColumn(right, join.right);
+  const leftType = valueType(leftField.type);
+  const rightType = valueType(rightField.type);
+  if (
+    leftType.typeId !== rightType.typeId &&
+    !DataType.isNull(leftType) &&
+    !DataType.isNull(rightType) &&
+    !(numericJoinKey(leftType) && numericJoinKey(rightType))
+  ) {
+    throw new Error(`Incompatible Arrow JOIN key types: ${leftType} and ${rightType}`);
+  }
+  return {left: leftKey!, right: rightKey!};
+}
+
+/** Encodes composite logical values without conflating scalar types or delimiters. */
+function makeJoinKeyReader(columns: readonly Vector[]): (row: number) => ArrowExpressionValue {
+  if (columns.length === 1) return row => normalizeJoinKey(columns[0]!.get(row));
+  return row => {
+    /** A null or NaN component prevents the tuple from matching. */
+    const tuple: string[] = [];
+    for (const column of columns) {
+      /** Use the same exact integer normalization as a single equality. */
+      const value = normalizeJoinKey(column.get(row));
+      if (value === null || Number.isNaN(value)) return null;
+      tuple.push(typeof value + ':' + String(value));
+    }
+    return JSON.stringify(tuple);
+  };
 }
 
 /** Builds the relational join schema and validates right prefix collisions. */

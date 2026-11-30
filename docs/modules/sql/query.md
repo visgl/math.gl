@@ -52,8 +52,8 @@ Sorting is stable, and nulls sort last by default. Counts and sums of integer co
 use Arrow Int64. Supply these relational operations through query options.
 
 Use `queryArrowSQL(sql, tables)` to run relational SQL directly against a map of named
-Arrow tables. Each SELECT supports one `INNER`, `LEFT`, `SEMI`, or `ANTI JOIN` with an equality
-condition. INNER and LEFT also accept indexed spatial predicates. SQL supports
+Arrow tables. Each SELECT supports one `INNER`, `LEFT`, `SEMI`, or `ANTI JOIN` with one or more AND-connected equality
+conditions. INNER and LEFT also accept indexed spatial predicates. SQL supports
 grouped aggregation with HAVING, expression-based ordering, and UNION ALL with
 matching output schemas. Trailing ORDER BY, OFFSET, and LIMIT apply to the combined result.
 Arrow timestamp columns can be used as ordering and grouping keys. Comparisons
@@ -67,6 +67,18 @@ const totals = queryArrowSQL(
   new Map([['orders', orders]])
 );
 ```
+
+### Whole-result window aggregates
+
+Use `COUNT(*) OVER ()`, `SUM(amount) OVER ()`, or another built-in aggregate
+directly in the SELECT list to repeat the result across all rows that survive
+the joins and WHERE clause. ORDER BY and LIMIT run afterward. This form uses
+an empty window specification. Partitioning, ordered frames, and grouped
+windows are outside this initial support.
+
+Two sibling `CROSS JOIN UNNEST` or `LEFT JOIN UNNEST` clauses can expand columns
+of the same parent. Their children combine within each parent row. A LEFT
+expansion retains a null row for an empty collection.
 
 ### Filter and sort grouped results
 
