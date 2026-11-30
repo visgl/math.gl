@@ -36,3 +36,17 @@ export {getBodySunDirection, getBodySubsolarPoint} from './body-lighting';
 export {getDiscVisibleFraction, getSunVisibleFraction, getRingTransmission} from './eclipse';
 export type {EclipseOccluder, RingOpticalDepthBand} from './eclipse';
 export type {BodySurfacePoint} from './body-lighting';
+export {
+  SOLAR_RADIUS_METERS,
+  heliographicToHeliocentric,
+  heliocentricToHeliographic,
+  heliocentricToHelioprojective,
+  helioprojectiveToHeliocentric,
+  isOnVisibleSide,
+  getSolarAngularRadius,
+  stonyhurstToCarrington,
+  carringtonToStonyhurst
+} from './solar-coordinates';
+export type {SolarObserver} from './solar-coordinates';
+export {getSolarObserver} from './solar-ephemeris';
+export type {SolarEphemeris} from './solar-ephemeris';

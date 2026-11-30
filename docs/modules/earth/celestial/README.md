@@ -92,3 +92,8 @@ qualified ICRF/GCRF-to-ITRF transform and have no newly established accuracy int
 Keep modern observer orientation separate from million-year stellar simulations.
 The existing `getStarfieldRotation` accepts optional `ut1MinusUtc` and `ttMinusUtc`
 seconds; zero defaults preserve its previous UTC-as-UT1/TT approximation.
+
+## Solar image coordinates
+
+For conversions between heliographic, heliocentric Cartesian and helioprojective
+coordinates of a solar image, see [Solar coordinates](./solar-coordinates.md).
