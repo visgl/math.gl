@@ -54,3 +54,7 @@ This class does not translate origins, transform covariance or evaluate an orbit
 * 🧪 `getMeanEquatorialToLocalRotation(ut1, tt, latitude, longitude, epoch = 'J2000')` composes that approximation into outward local east/north/up axes. Observer angles are degrees; longitude is east-positive. `'date'` skips precession. Both input coordinates must describe the same instant; the caller supplies their scale relation.
 
 These are existing visualization approximations factored into explicit-scale APIs. They omit nutation, polar motion, aberration and modern frame bias. They are not a qualified ICRF/GCRF-to-ITRF transform and have no newly established accuracy interval. Keep modern observer orientation separate from million-year stellar simulations. The existing `getStarfieldRotation` accepts optional `ut1MinusUtc` and `ttMinusUtc` seconds; zero defaults preserve its previous UTC-as-UT1/TT approximation.
+
+## Solar image coordinates[​](#solar-image-coordinates "Direct link to Solar image coordinates")
+
+For conversions between heliographic, heliocentric Cartesian and helioprojective coordinates of a solar image, see [Solar coordinates](https://visgl.github.io/math.gl/next/docs/modules/earth/celestial/solar-coordinates.md).
