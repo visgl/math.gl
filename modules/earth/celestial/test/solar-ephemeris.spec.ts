@@ -38,6 +38,7 @@ function daysBetween(a: JulianDate, b: JulianDate): number {
   return a.secondsDifference(b) / 86400;
 }
 
+/** One sample of the 2026 scan: the TT date, B0 and P in degrees, and the distance in metres. */
 type Sample = {tt: JulianDate; b0: number; p: number; distance: number};
 
 /** 2026 at 6-hour steps. */

@@ -33,12 +33,17 @@ const RADIANS = Math.PI / 180;
 /** Radians to degrees. */
 const DEGREES = 180 / Math.PI;
 /**
- * The supported range, days of TT from J2000.0: 1900-01-02T12:00 TT to 2100-01-01T12:00 TT. This
- * is the range of `getBodyRotationElements`, less one day at the start for the light time.
+ * The start of the supported range, days of TT from J2000.0: 1900-01-02T12:00 TT. This is the
+ * start of the `getBodyRotationElements` range plus one day for the light time.
  */
 const MINIMUM_DAYS = -36523;
+/**
+ * The end of the supported range, days of TT from J2000.0: 2100-01-01T12:00 TT, the end of the
+ * `getBodyRotationElements` range.
+ */
 const MAXIMUM_DAYS = 36525;
 
+/** A 3-vector [x, y, z]. */
 type Vector3 = [number, number, number];
 
 /** The dot product. */
