@@ -20,9 +20,9 @@ Press **Play** to see it move north.
   low water in UTC and in the station's time zone, and its datums. All heights
   are in metres above MLLW at that station.
 - **Central bay close-up.** At zoom 10 and closer over the central San Francisco
-  Bay (Golden Gate to the Bay Bridge, with Richardson Bay), the relief shows
-  covered ground (blue), uncovered intertidal ground between MLLW and MHHW
-  (sand) and dry land. The water level is the San Francisco station (9414290)
+  Bay (Golden Gate to the Bay Bridge, with Richardson Bay), the relief
+  illustrates covered ground (blue), uncovered intertidal ground between MLLW
+  and MHHW (sand), and dry land. The water level is the San Francisco station (9414290)
   only. The example does not apply it to the South Bay, San Pablo Bay or Suisun
   Bay, because their range and timing are different. An outline marks the box.
 - **No sea fill.** The map does not show a water level between stations. That
@@ -44,10 +44,14 @@ less than 2 mm over 48 hours.
 ## Relief
 
 The base map decodes AWS Terrain Tiles (Terrarium encoding) in the fragment
-shader with nearest sampling. The bay close-up compares each height with the
-water level in NAVD88, because the Terrarium heights near the US coast are
-NAVD88. The water level and datums are shader uniforms, so the animation does
-not load or decode the tiles again.
+shader with nearest sampling. The bay close-up compares the decoded terrain
+heights with station water levels converted to NAVD88. Terrarium is an
+elevation encoding, not a guarantee of vertical datum. Tilezen blends coastal
+sources, including [ETOPO1, which NOAA references to sea level](https://www.ngdc.noaa.gov/mgg/global/relief/).
+The terrain heights in the close-up have not been checked against a common
+NAVD88 reference, so the wet/dry boundary is illustrative, not a mapped
+shoreline or a flood prediction. The water level and datums are shader
+uniforms, so the animation does not load or decode the tiles again.
 
 ## Data
 
