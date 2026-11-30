@@ -11,9 +11,9 @@ import {serveExample} from '../../../../../test/examples/vite-server.mjs';
 const tileUrl = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/**';
 
 /**
- * Intertidal cell on the north shore of Angel Island near Richardson Bay. We decoded
- * AWS Terrarium tile 12/655/1581 and chose column 15, row 208, whose center is
- * 0.859375 m above NAVD88, between the station's MLLW and MHHW.
+ * Test location on the north shore of Angel Island near Richardson Bay. The
+ * texel from AWS Terrarium tile 12/655/1581, column 15, row 208, decodes to
+ * 0.859375 m. The test replays that value without validating its vertical datum.
  */
 const flat = [-122.426319, 37.870382];
 
