@@ -28,7 +28,7 @@ from pathlib import Path
 import spiceypy as spice
 
 ROOT = Path(__file__).resolve().parents[4]
-OUTPUT = ROOT / 'modules/earth/celestial/test/data/body-reference.json'
+OUTPUT = ROOT / 'modules/earth/test/celestial/data/body-reference.json'
 
 NAIF = 'https://naif.jpl.nasa.gov/pub/naif/generic_kernels'
 KERNELS = {
