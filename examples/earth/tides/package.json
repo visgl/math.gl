@@ -1,0 +1,26 @@
+{
+  "name": "math.gl-tides",
+  "version": "5.1.0-alpha.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "vite --config ../../vite.config.local.mjs",
+    "build": "vite build --config ../../vite.config.local.mjs",
+    "serve": "vite preview",
+    "start-local": "vite --config ../../vite.config.local.mjs"
+  },
+  "dependencies": {
+    "@deck.gl-community/panels": "10.0.0-alpha.4",
+    "@deck.gl/core": "10.0.0-alpha.3",
+    "@deck.gl/geo-layers": "10.0.0-alpha.3",
+    "@deck.gl/layers": "10.0.0-alpha.3",
+    "@luma.gl/core": "~10.0.0",
+    "@luma.gl/engine": "~10.0.0",
+    "@luma.gl/shaders": "~10.0.0",
+    "@math.gl/earth": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^8.3.6"
+  }
+}
