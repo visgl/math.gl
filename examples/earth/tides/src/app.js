@@ -65,7 +65,8 @@ export function mountTides(root, {stations = stationData.stations, now = new Dat
       </div>
       <div data-role="station-panel"></div>
       <p data-role="bay-note" hidden>The close-up applies the San Francisco station’s water level
-        across the central bay only. It excludes the South Bay, San Pablo Bay and Suisun Bay.</p>
+        across the central bay only. It excludes the South Bay, San Pablo Bay and Suisun Bay.
+        Wet/dry shading is illustrative, not a shoreline prediction.</p>
       <p class="tides-credits"><a href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noreferrer">NOAA CO-OPS</a>
         harmonic constants and datums (public domain). Tidal datum epoch 1983–2001.</p>
       <p class="tides-credits">AWS Terrain Tiles (Tilezen/Mapzen).
