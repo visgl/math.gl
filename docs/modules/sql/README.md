@@ -91,7 +91,7 @@ This table describes the SQL that `queryArrowSQL` executes.
 | Set operations | `UNION ALL` with compatible output schemas; trailing sorting and pagination apply to the combined result. |
 | Typed expressions | Explicit casts, arithmetic, supported scalar functions, searched CASE, and fixed-size arrays. See [expression conformance](arrow/sql-conformance.md). |
 
-The executor does not support writes or schema changes, CTEs, subqueries, window functions,
+The executor does not support writes or schema changes, CTEs, subqueries, partitioned or ordered windows,
 `DISTINCT`, or general SQL dialect compatibility. Catalog commands accepted by
 `parseSQLQuery`, such as `SHOW SOURCES`, are for applications to handle; they are not executable
 by `queryArrowSQL`. See [the parser reference](parser/README.md) for each parser's contract.
