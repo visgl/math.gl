@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v5.0.6
+
+- Add opt-in vertex tangent generation (#770).
+- Add ocean dynamic height and geostrophic velocity, and correct the upper PSS-78 salinity endpoint (#771, #773).
+- Support OGC URN and URI CRS identifiers and authority axis order (#772).
+- Support composite joins, sibling `UNNEST`, and whole-result windows in Arrow SQL while preserving output field order (#776, #785).
+- Add solar image coordinates and Earth-observer solar ephemeris (#781).
+- Add a bathymetry water-column tab and a West Coast tides example (#779, #780, #786).
+- Update the website’s deck.gl dependencies and development middleware (#777, #782, #788).
+
 ## v5.0.5
 
 - Add celestial time, reference frames, solar system body data, and eclipse calculations (#284).
