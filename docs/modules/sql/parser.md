@@ -45,7 +45,7 @@ Import `@math.gl/sql/parser` to parse supported SQL statements into portable que
 | Aggregation and distinct rows         | ❌      | No aggregate functions, `GROUP BY`, `HAVING`, or `DISTINCT`.                                                                                                  |
 | Joins and nested queries              | ❌      | No joins, subqueries, CTEs (`WITH`), or set operations such as `UNION`.                                                                                       |
 | Table aliases and qualified wildcards | ❌      | No `FROM cities AS c` or `SELECT c.*`.                                                                                                                        |
-| Window functions                      | ❌      | No `OVER` or window definitions.                                                                                                                              |
+| Window functions                      | ❌      | Use the relational parser for whole-result aggregate windows.                                                                                                 |
 | Data and schema changes               | ❌      | No `INSERT`, `UPDATE`, `DELETE`, `CREATE`, or other mutation statements.                                                                                      |
 | Comments and scripts                  | ❌      | No SQL comments or multiple statements.                                                                                                                       |
 
@@ -89,7 +89,9 @@ Importing only `parseSQLSelect` lets a tree-shaking bundler omit the built-in pr
 
 ## Relational SELECT[​](#relational-select "Direct link to Relational SELECT")
 
-Use `parseSQLSelectStatement()` when your application owns the query planner. It returns projection, source, join, filter, grouping, sorting, and pagination clauses without resolving names or executing the query.
+Use `parseSQLSelectStatement()` when your application owns the query planner.
+
+`parseSQLSelectStatement()` and `parseSQLSelectCompound()` recognize direct SELECT-list aggregate calls with empty `OVER ()`. The select item has `over: true` so executors can apply window semantics. Partitioned, ordered, and named windows are outside this grammar. It returns projection, source, join, filter, grouping, sorting, and pagination clauses without resolving names or executing the query.
 
 ```
 import {parseSQLSelectStatement} from '@math.gl/sql/parser';

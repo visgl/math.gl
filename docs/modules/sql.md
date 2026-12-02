@@ -97,7 +97,7 @@ This table describes the SQL that `queryArrowSQL` executes.
 | Set operations           | `UNION ALL` with compatible output schemas; trailing sorting and pagination apply to the combined result.                                                                                                                   |
 | Typed expressions        | Explicit casts, arithmetic, supported scalar functions, searched CASE, and fixed-size arrays. See [expression conformance](https://visgl.github.io/math.gl/docs/modules/sql/arrow/sql-conformance.md).              |
 
-The executor does not support writes or schema changes, CTEs, subqueries, window functions, `DISTINCT`, or general SQL dialect compatibility. Catalog commands accepted by `parseSQLQuery`, such as `SHOW SOURCES`, are for applications to handle; they are not executable by `queryArrowSQL`. See [the parser reference](https://visgl.github.io/math.gl/docs/modules/sql/parser.md) for each parser's contract.
+The executor does not support writes or schema changes, CTEs, subqueries, partitioned or ordered windows, `DISTINCT`, or general SQL dialect compatibility. Catalog commands accepted by `parseSQLQuery`, such as `SHOW SOURCES`, are for applications to handle; they are not executable by `queryArrowSQL`. See [the parser reference](https://visgl.github.io/math.gl/docs/modules/sql/parser.md) for each parser's contract.
 
 ## Expand nested collections[​](#expand-nested-collections "Direct link to Expand nested collections")
 

@@ -54,7 +54,7 @@ const totals = queryArrowTable(orders, {
 
 `union` appends schema-compatible tables in input order, retaining duplicates. `join` defaults to an inner equi-join. Set `join.type` to `'left'` to keep unmatched left rows, including rows with null keys. Right output fields are nullable and unmatched rows carry nulls in those fields. Null keys do not match, and duplicate keys produce all matching pairs. Right column names use the specified prefix. The executor applies `WHERE` after combining the inputs, then groups and aggregates before sorting and pagination. Sort keys reference input or grouped columns before SELECT aliases. Sorting is stable, and nulls sort last by default. Counts and sums of integer columns use Arrow Int64. Supply these relational operations through query options.
 
-Use `queryArrowSQL(sql, tables)` to run relational SQL directly against a map of named Arrow tables. Each SELECT supports one `INNER`, `LEFT`, `SEMI`, or `ANTI JOIN` with an equality condition. INNER and LEFT also accept indexed spatial predicates. SQL supports grouped aggregation with HAVING, expression-based ordering, and UNION ALL with matching output schemas. Trailing ORDER BY, OFFSET, and LIMIT apply to the combined result. Arrow timestamp columns can be used as ordering and grouping keys. Comparisons retain the precision of the stored timestamp unit.
+Use `queryArrowSQL(sql, tables)` to run relational SQL directly against a map of named Arrow tables. Each SELECT supports one `INNER`, `LEFT`, `SEMI`, or `ANTI JOIN` with one or more AND-connected equality conditions. INNER and LEFT also accept indexed spatial predicates. SQL supports grouped aggregation with HAVING, expression-based ordering, and UNION ALL with matching output schemas. Trailing ORDER BY, OFFSET, and LIMIT apply to the combined result. Arrow timestamp columns can be used as ordering and grouping keys. Comparisons retain the precision of the stored timestamp unit.
 
 ```
 import {queryArrowSQL} from '@math.gl/sql/query';
@@ -69,6 +69,12 @@ const totals = queryArrowSQL(
 
 );
 ```
+
+### Whole-result window aggregates[​](#whole-result-window-aggregates "Direct link to Whole-result window aggregates")
+
+Use `COUNT(*) OVER ()`, `SUM(amount) OVER ()`, or another built-in aggregate directly in the SELECT list to repeat the result across all rows that survive the joins and WHERE clause. ORDER BY and LIMIT run afterward. This form uses an empty window specification. Partitioning, ordered frames, and grouped windows are outside this initial support.
+
+Two sibling `CROSS JOIN UNNEST` or `LEFT JOIN UNNEST` clauses can expand columns of the same parent. Their children combine within each parent row. A LEFT expansion retains a null row for an empty collection.
 
 ### Filter and sort grouped results[​](#filter-and-sort-grouped-results "Direct link to Filter and sort grouped results")
 

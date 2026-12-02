@@ -27,3 +27,9 @@ Returns `{geometry, vertexMap, removedVertices}`. `vertexMap` maps each original
 #### `getDegenerateTriangles(geometry, areaEpsilon = 0)`[​](#getdegeneratetrianglesgeometry-areaepsilon--0 "Direct link to getdegeneratetrianglesgeometry-areaepsilon--0")
 
 Returns a Uint32Array of triangle numbers in draw order whose area is at most the finite, nonnegative threshold. The default detects zero-area triangles, including repeated indices and collinear vertices. Use a threshold in squared coordinate units to include near-degenerate triangles. This reports triangles without changing them.
+
+#### `computeVertexTangents(geometry)`[​](#computevertextangentsgeometry "Direct link to computevertextangentsgeometry")
+
+Generates a packed Float32 array with four components per vertex. Attach the array as `TANGENT: {size: 4, value: computeVertexTangents(geometry)}`. The function requires nonzero size-3 `NORMAL` (or `normals`) and size-2 `TEXCOORD_0` (or `texCoords`). The tangent is unit length and perpendicular to the normal. Reconstruct the bitangent as `cross(normal, tangent.xyz) * tangent.w`.
+
+Each vertex receives the average of its triangle UV derivative directions, orthogonalized against its normal. Degenerate triangles contribute nothing. Vertices without a usable tangent receive an arbitrary perpendicular direction. The function preserves topology and throws if a vertex needs both handedness signs. Split shared vertices at mirrored UV seams before calling it. For maps baked using MikkTSpace, use the matching authored tangents.

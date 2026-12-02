@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkproject_website=self.webpackChunkproject_website||[]).push([["77841"],{50677(e,s,t){e.exports=t.p+"53153df570c35476.js?url"},14056(e,s,t){t.r(s),t.d(s,{default:()=>p});var p=t(50677)}}]);
