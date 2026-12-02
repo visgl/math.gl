@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {findTurningPoints, getStationCurve, getStationLevel} from './tide-model.js';
+import {FORECAST_HOURS, STEP_MINUTES, WINDOW_HOURS} from './time-control.js';
 
 /** @typedef {import('./tide-model.js').Station} Station */
 /** @typedef {{time: Date, level: number}} WaterLevel */
@@ -14,10 +15,8 @@ const WIDTH = 260,
   TOP = 20,
   BOTTOM = 20;
 
-/** Length of the displayed curve in hours. */
-const CURVE_HOURS = 48;
-/** Forecast hours beyond the chart's right edge. */
-const LOOKAHEAD_HOURS = 24;
+/** Latest forecast for each station, keyed by station identity and UTC start time. */
+const forecasts = new WeakMap();
 /** Milliseconds in one hour. */
 const HOUR_MS = 3_600_000;
 /** Datums in display order from high water to low water. */
@@ -61,7 +60,7 @@ function createChart(curve, current) {
 
   /** Map a prediction time to the horizontal axis. */
   const x = time =>
-    LEFT + ((time.getTime() - start) / (CURVE_HOURS * HOUR_MS)) * (plotRight - LEFT);
+    LEFT + ((time.getTime() - start) / (WINDOW_HOURS * HOUR_MS)) * (plotRight - LEFT);
   /** Map a level above MLLW to the vertical axis. */
   const y = level => TOP + ((high - level) / (high - low)) * (plotBottom - TOP);
 
@@ -83,6 +82,25 @@ function createChart(curve, current) {
   </svg>`;
 }
 
+/** Returns the station's chart samples and turning points for the requested window. */
+function getStationForecast(station, start) {
+  const startTime = start.getTime();
+  const cached = forecasts.get(station);
+  if (cached?.startTime === startTime) return cached;
+  const forecast = getStationCurve(station, start, FORECAST_HOURS, STEP_MINUTES);
+  const end = startTime + WINDOW_HOURS * HOUR_MS;
+  const curve = forecast.filter(sample => sample.time.getTime() <= end);
+  // An extremum just after the start can need the sample immediately before it.
+  const previous = new Date(startTime - STEP_MINUTES * 60_000);
+  const points = findTurningPoints([
+    {time: previous, level: getStationLevel(station, previous)},
+    ...forecast
+  ]);
+  const result = {startTime, curve, points};
+  forecasts.set(station, result);
+  return result;
+}
+
 /**
  * Replace the panel contents with a station's 48-hour chart, water levels and datums.
  * @param {HTMLElement} element - Host for the station details.
@@ -91,17 +109,7 @@ function createChart(curve, current) {
  * @param {Date} time - Selected time within the window.
  */
 export function renderStationPanel(element, station, start, time) {
-  const forecast = getStationCurve(station, start, CURVE_HOURS + LOOKAHEAD_HOURS);
-  const startTime = start.getTime();
-  const end = startTime + CURVE_HOURS * HOUR_MS;
-  const curve = forecast.filter(sample => sample.time.getTime() <= end);
-  // An extremum just after the start can need the sample immediately before it.
-  const step = forecast[1].time.getTime() - startTime;
-  const previous = new Date(startTime - step);
-  const points = findTurningPoints([
-    {time: previous, level: getStationLevel(station, previous)},
-    ...forecast
-  ]);
+  const {curve, points} = getStationForecast(station, start);
   const nextHigh = points.find(point => point.type === 'high' && point.time > time);
   const nextLow = points.find(point => point.type === 'low' && point.time > time);
   const current = {time, level: getStationLevel(station, time)};

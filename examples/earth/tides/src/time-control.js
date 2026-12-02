@@ -3,9 +3,17 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 /** Time between slider positions, in minutes. */
-const STEP_MINUTES = 10;
+export const STEP_MINUTES = 10;
+/** Duration of the interactive timeline in hours. */
+export const WINDOW_HOURS = 48;
+/** Forecast duration, including the extra day used to find the next turning point. */
+export const FORECAST_HOURS = WINDOW_HOURS + 24;
 /** Last slider position, in minutes from the start. */
-const WINDOW_MINUTES = 48 * 60;
+const WINDOW_MINUTES = WINDOW_HOURS * 60;
+/** First UTC date with room for the sample before midnight in the supported range. */
+const FIRST_START_DATE = '1800-01-02';
+/** Last UTC date whose 72-hour forecast ends within the supported range. */
+const LAST_START_DATE = '2200-12-28';
 /** Playback speed in tide minutes per second of wall time. */
 const PLAY_MINUTES_PER_SECOND = 60;
 
@@ -16,7 +24,7 @@ const PLAY_MINUTES_PER_SECOND = 60;
  */
 export function mountTimeControl(element, {start, onChange}) {
   element.innerHTML = `
-    <label><span>Start date</span><input type="date" data-role="date" required></label>
+    <label><span>Start date</span><input type="date" data-role="date" min="${FIRST_START_DATE}" max="${LAST_START_DATE}" required></label>
     <label><span>Tide time</span><input type="range" data-role="time-slider" min="0"
       max="${WINDOW_MINUTES}" step="${STEP_MINUTES}" value="0"></label>
     <div class="tides-playback">
@@ -51,15 +59,27 @@ export function mountTimeControl(element, {start, onChange}) {
 
   /** Replace the window and select its first time. */
   function setStart(date) {
+    const timestamp = date.getTime();
+    if (
+      !Number.isFinite(timestamp) ||
+      timestamp - STEP_MINUTES * 60_000 < Date.UTC(1800, 0, 1) ||
+      timestamp + FORECAST_HOURS * 3_600_000 >= Date.UTC(2201, 0, 1)
+    ) {
+      throw new RangeError('The tide prediction window must stay within years 1800–2200');
+    }
     pause();
-    startTime = date.getTime();
+    startTime = timestamp;
     dateInput.valueAsDate = date;
     showTime(0);
   }
 
   /** Apply a date picked by the user at midnight UTC. */
   function changeDate() {
-    if (dateInput.valueAsDate) setStart(dateInput.valueAsDate);
+    if (!dateInput.validity.valid || !dateInput.valueAsDate) {
+      dateInput.valueAsDate = new Date(startTime);
+      return;
+    }
+    setStart(dateInput.valueAsDate);
   }
 
   /** Stop playback when the user scrubs to a time. */
