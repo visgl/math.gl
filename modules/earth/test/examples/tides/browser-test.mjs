@@ -119,6 +119,11 @@ try {
     assert.notEqual(await nextHigh.textContent(), initialHigh);
     assert.notEqual(await nextLow.textContent(), initialLow);
     assert.match(await nextHigh.getAttribute('datetime'), /^2027-01-03T/);
+    for (const invalidDate of ['1800-01-01', '2200-12-29', '2201-01-01']) {
+      await page.locator('[data-role="date"]').fill(invalidDate);
+      assert.equal(await page.locator('[data-role="date"]').inputValue(), '2027-01-03');
+      assert.equal(await readout.textContent(), '2027-01-03 00:00 UTC');
+    }
 
     await canvas.click({position: {x: 420, y: 650}});
     await heading.waitFor({state: 'detached'});
