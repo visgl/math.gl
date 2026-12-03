@@ -66,3 +66,22 @@ test('shows the next high and low beyond the end of the chart', () => {
     assert.ok(element.innerHTML.includes(formatTime(point.time, 'UTC')));
   }
 });
+
+test('reuses forecast samples during playback and refreshes the forecast for a new start', () => {
+  let predictions = 0;
+  const observedStation = {
+    ...station,
+    get constituents() {
+      predictions++;
+      return station.constituents;
+    }
+  };
+  const element = {innerHTML: ''};
+  renderStationPanel(element, observedStation, start, start);
+  const initialPredictions = predictions;
+  const nextTime = new Date(start.getTime() + 600_000);
+  renderStationPanel(element, observedStation, new Date(start), nextTime);
+  assert.equal(predictions, initialPredictions + 1);
+  renderStationPanel(element, observedStation, nextTime, nextTime);
+  assert.equal(predictions, 2 * initialPredictions + 1);
+});
