@@ -26,6 +26,29 @@ execFileSync(process.execPath, ['--input-type=module', '-e', `
   }});
   const require = createRequire(import.meta.url);
   for (const load of [specifier => import(specifier), specifier => require(specifier)]) {
+    const descriptors = await load('@math.gl/core/geoarrow-descriptors');
+    const {tessellateGeoArrowPolygons, tessellateGeoArrowStream} = await load('@math.gl/geometry/arrow');
+    const column = {
+      encoding: 'geoarrow.polygon',
+      dimension: 'xy',
+      coordinateLayout: 'interleaved',
+      chunks: [{
+        kind: 'list', length: 1, offsets: Int32Array.of(0, 1),
+        child: {
+          kind: 'list', length: 1, offsets: Int32Array.of(0, 4),
+          child: {
+            kind: 'fixed-size-list', size: 2, length: 4,
+            child: {kind: 'primitive', length: 8, values: Float64Array.of(0, 0, 1, 0, 0, 1, 0, 0)}
+          }
+        }
+      }]
+    };
+    assert.equal(descriptors.getGeoArrowDimensionSize(column.dimension), 2);
+    for (const tessellate of [tessellateGeoArrowPolygons, tessellateGeoArrowStream]) {
+      const mesh = tessellate(column, {sourceRowOffset: 7});
+      assert.deepEqual([...mesh.indices], [1, 2, 0]);
+      assert.deepEqual([...mesh.sourceRowIndices], [7, 7, 7]);
+    }
     const {compile} = await load('@math.gl/sql/expressions');
     assert.equal(compile('value * 2')({value: 5}), 10);
     const {parseSQLQuery, parseSQLScaleExpression} = await load('@math.gl/sql/parser');
