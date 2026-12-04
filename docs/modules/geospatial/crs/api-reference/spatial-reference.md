@@ -185,9 +185,13 @@ the CRS record at `https://epsg.org/crs_<code>/` and the coordinate system recor
 | `xy` | `EPSG:32601`–`EPSG:32660`, `EPSG:32701`–`EPSG:32760` (WGS 84 / UTM) | 4400: easting, northing |
 | `yx` | `EPSG:4148`, `4167`, `4171`, `4230`, `4258`, `4267`, `4269`, `4277`, `4283`, `4314`, `4326`, `4490`, `4612`, `4617`, `4619`, `4674`, `6318`, `6668`, `7844` | 6422: latitude, longitude |
 | `yx` | `EPSG:2193`, `3006`, `3034` | 4500: northing, easting |
-| `yx` | `EPSG:2180` | 4531: northing, easting |
+| `yx` | `EPSG:2176`–`EPSG:2180` | 4531: northing, easting |
 | `yx` | `EPSG:3035` | 4532: northing, easting |
 | `yx` | `EPSG:31466`–`EPSG:31469` | 4530: northing, easting |
+| `yx` | `EPSG:2065`, `5224`, `5513`, `5515`, `8044`, `8045`, `8352` | 6501: southing, westing |
+| `xy` | Odd EPSG codes from `29371` through `29385` | 6502: westing, southing |
+| `xy` | `EPSG:2046`–`2055` and odd EPSG codes from `22275` through `22293` | 6503: westing, southing |
+| `yx` | `EPSG:2963`, `5017` | 6509: southing, westing |
 
 The function returns `undefined` in these cases:
 
