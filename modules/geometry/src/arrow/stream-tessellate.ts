@@ -3,12 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {earcut} from '../polygon/earcut';
-import type {GeoArrowColumn} from '@math.gl/core/arrow';
 import {
   streamGeoArrow,
+  type GeoArrowColumn,
   type GeoArrowGeometryStream,
   type StreamGeoArrowOptions
-} from '@math.gl/core/arrow';
+} from '@math.gl/core/geoarrow-descriptors';
 
 /** Resource-bounded planar tessellation after a synchronous external geometry stream. */
 export type TessellateGeoArrowStreamOptions = StreamGeoArrowOptions & {

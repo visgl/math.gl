@@ -53,6 +53,11 @@
       "import": "./dist/twkb.js",
       "require": "./dist/twkb.cjs"
     },
+    "./geoarrow-descriptors": {
+      "types": "./dist/geoarrow-descriptors.d.ts",
+      "import": "./dist/geoarrow-descriptors.js",
+      "require": "./dist/geoarrow-descriptors.cjs"
+    },
     "./arrow": {
       "types": "./dist/arrow.d.ts",
       "import": "./dist/arrow.js",
