@@ -13,19 +13,29 @@ const LATITUDE_FIRST = [
   6318, 6668, 7844
 ];
 /** EPSG projected CRSs whose coordinate system has northing first (EPSG:4500, 4530-4532). */
-const NORTHING_FIRST = [2193, 3006, 3034, 2180, 3035, 31466, 31467, 31468, 31469];
+const NORTHING_FIRST = [
+  2193, 3006, 3034, 2176, 2177, 2178, 2179, 2180, 3035, 31466, 31467, 31468, 31469
+];
 
 describe('getCRSAuthorityAxisOrder: identifiers', () => {
-  test('the table has the same 28 northing-first codes as loaders.gl #4677', () => {
-    expect(new Set([...LATITUDE_FIRST, ...NORTHING_FIRST]).size).toBe(28);
-  });
-
   test.each(LATITUDE_FIRST)('EPSG:%i is latitude first', code => {
     expect(getCRSAuthorityAxisOrder(`EPSG:${code}`)).toBe('yx');
   });
 
   test.each(NORTHING_FIRST)('EPSG:%i is northing first', code => {
     expect(getCRSAuthorityAxisOrder(`EPSG:${code}`)).toBe('yx');
+  });
+
+  test.each([
+    ['EPSG:5513', 'yx'],
+    ['urn:ogc:def:crs:EPSG:9.9:2065', 'yx'],
+    ['https://www.opengis.net/def/crs/EPSG/0/29371', 'xy'],
+    ['EPSG:2046', 'xy'],
+    ['urn:ogc:def:crs:EPSG::22293', 'xy'],
+    ['EPSG:2963', 'yx'],
+    ['EPSG:5017', 'yx']
+  ])('%s returns projected authority order %s', (identifier, order) => {
+    expect(getCRSAuthorityAxisOrder(identifier)).toBe(order);
   });
 
   test.each([

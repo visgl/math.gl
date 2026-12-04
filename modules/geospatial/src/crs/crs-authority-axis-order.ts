@@ -12,8 +12,8 @@ import type {WKTCRSNode} from './wkt-crs';
 /**
  * Order of the first two coordinates that a CRS authority defines.
  *
- * - `xy`: the first axis is easting or longitude (direction east or west).
- * - `yx`: the first axis is northing or latitude (direction north or south).
+ * - `xy`: the first axis runs east or west.
+ * - `yx`: the first axis runs north or south.
  */
 export type CRSAuthorityAxisOrder = 'xy' | 'yx';
 
@@ -54,6 +54,10 @@ const NORTHING_FIRST_EPSG_CODES: ReadonlySet<number> = new Set([
   3006, // SWEREF99 TM
   3034, // ETRS89-extended / LCC Europe
   // Coordinate system EPSG:4531: northing (x), easting (y).
+  2176, // ETRS89 / Poland CS2000 zone 5
+  2177, // ETRS89 / Poland CS2000 zone 6
+  2178, // ETRS89 / Poland CS2000 zone 7
+  2179, // ETRS89 / Poland CS2000 zone 8
   2180, // ETRS89 / Poland CS92
   // Coordinate system EPSG:4532: northing (Y), easting (X).
   3035, // ETRS89-extended / LAEA Europe
@@ -62,6 +66,23 @@ const NORTHING_FIRST_EPSG_CODES: ReadonlySet<number> = new Set([
   31467, // DHDN / 3-degree Gauss-Kruger zone 3
   31468, // DHDN / 3-degree Gauss-Kruger zone 4
   31469 // DHDN / 3-degree Gauss-Kruger zone 5
+]);
+
+/** EPSG projected CRSs with southing (X or P) before westing (Y or M). */
+const SOUTHING_FIRST_EPSG_CODES: ReadonlySet<number> = new Set([
+  // EPSG:6501: southing (X), westing (Y).
+  2065, 5224, 5513, 5515, 8044, 8045, 8352,
+  // EPSG:6509: southing (P), westing (M).
+  2963, 5017
+]);
+
+/** EPSG projected CRSs with westing (Y) before southing (X). */
+const WESTING_FIRST_EPSG_CODES: ReadonlySet<number> = new Set([
+  // EPSG:6502: German legal metres.
+  29371, 29373, 29375, 29377, 29379, 29381, 29383, 29385,
+  // EPSG:6503: metres.
+  2046, 2047, 2048, 2049, 2050, 2051, 2052, 2053, 2054, 2055, 22275, 22277, 22279, 22281, 22283,
+  22285, 22287, 22289, 22291, 22293
 ]);
 
 /**
@@ -103,8 +124,9 @@ const MAX_CRS_WRAPPER_DEPTH = 4;
  *   SOURCECRS. A compound CRS uses its first component.
  * - Identifiers: a small built-in table. `OGC:CRS84` and its URN, URI and `CRS:84` forms give
  *   `xy`, as do EPSG:3857 and the WGS 84 UTM zones. EPSG geographic 2D CRSs such as EPSG:4326
- *   and EPSG:4258, and northing-first projected CRSs such as EPSG:3035, give `yx`. URN and URI
- *   forms are normalized with {@link normalizeCRSIdentifier}. A versioned EPSG URN or URI uses
+ *   and EPSG:4258, and northing-first projected CRSs such as EPSG:3035, give `yx`. Known westing-first
+ *   CRSs such as EPSG:2046 give `xy`, and known southing-first CRSs such as EPSG:5513 give
+ *   `yx`. URN and URI forms are normalized with {@link normalizeCRSIdentifier}. A versioned EPSG URN or URI uses
  *   the entry of its code.
  *
  * PROJJSON and WKT definitions can nest up to four bound or compound CRS wrappers.
@@ -138,8 +160,14 @@ function getIdentifierAxisOrder(identifier: string): CRSAuthorityAxisOrder | und
   if (LONGITUDE_FIRST_OGC_CRS.has(normalizeCRSIdentifier(identifier.trim()))) return 'xy';
   const code = getEPSGCode(identifier);
   if (code === undefined) return undefined;
-  if (LATITUDE_FIRST_EPSG_CODES.has(code) || NORTHING_FIRST_EPSG_CODES.has(code)) return 'yx';
-  return isEastingFirstEPSGCode(code) ? 'xy' : undefined;
+  if (
+    LATITUDE_FIRST_EPSG_CODES.has(code) ||
+    NORTHING_FIRST_EPSG_CODES.has(code) ||
+    SOUTHING_FIRST_EPSG_CODES.has(code)
+  ) {
+    return 'yx';
+  }
+  return isEastingFirstEPSGCode(code) || WESTING_FIRST_EPSG_CODES.has(code) ? 'xy' : undefined;
 }
 
 /** One axis of a definition: its direction, and whether it names a meridian (polar axes). */
