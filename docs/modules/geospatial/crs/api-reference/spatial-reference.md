@@ -147,9 +147,9 @@ type CRSAuthorityAxisOrder = 'xy' | 'yx';
 getCRSAuthorityAxisOrder(definition: ReadonlyCRSDefinition): CRSAuthorityAxisOrder | undefined
 ```
 
-- `xy`: the first axis is easting or longitude.
-- `yx`: the first axis is northing or latitude.
-- `undefined`: the function does not know the order.
+- `xy` means the first axis runs east or west.
+- `yx` means the first axis runs north or south.
+- `undefined` means the order is unknown.
 
 OGC services and formats use the authority axis order on the wire. Examples are WMS 1.3
 `BBOX`, WMTS tile matrix origins, WFS 2.0 and GML. Use this function to build a request or to
