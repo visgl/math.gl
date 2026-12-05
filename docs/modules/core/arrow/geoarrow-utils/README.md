@@ -33,6 +33,14 @@ getGeoArrowBounds(points);
 // [-122.4, 37.8, -73.9, 40.7]
 ```
 
+### Tessellate without the Apache Arrow runtime
+
+Use `@math.gl/core/geoarrow-descriptors` for an existing typed-array column descriptor. This
+entry point exposes the `GeoArrowColumn` type and the descriptor operations
+`getGeoArrowDimensionSize`, `materializeGeoArrowRows`, `assertGeoArrowResourceLimits` and
+`streamGeoArrow`. It does not load Apache Arrow. For adapters, builders and the rest of the
+GeoArrow API, use `@math.gl/core/arrow` with the Apache Arrow peer installed.
+
 ## Features
 
 | Feature | Support | Notes |

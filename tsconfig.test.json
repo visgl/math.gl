@@ -35,6 +35,9 @@
       "@math.gl/geospatial/projection": [
         "./modules/geospatial/src/projection/index.ts"
       ],
+      "@math.gl/core/geoarrow-descriptors": [
+        "./modules/core/src/geoarrow-descriptors.ts"
+      ],
       "@math.gl/core/arrow": [
         "./modules/core/src/arrow.ts"
       ],
