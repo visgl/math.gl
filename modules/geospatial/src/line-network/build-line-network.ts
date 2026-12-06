@@ -508,7 +508,8 @@ export function buildLineNetwork(
   const isSnappedNode = (c: number): boolean =>
     isEndpointCluster[c] === 1 || (split && clusterUses[c] >= 2);
   // A dangling end: one visit, or the two ends of one closed path and no other visit. A closed
-  // path needs three or more vertices: a two-vertex path that snaps onto itself stays apart.
+  // path must leave its start cluster: a path that stays in one cluster (for example a two-vertex
+  // path that snaps onto itself) counts as one visit, and it stays apart.
   const isDangling = new Uint8Array(snappedCount);
   for (let c = 0; c < snappedCount; c++) {
     if (isEndpointCluster[c] && clusterUses[c] === 1) isDangling[c] = 1;
@@ -517,8 +518,12 @@ export function buildLineNetwork(
     const first = pathIndices[path];
     const last = pathIndices[path + 1] - 1;
     const cluster = vertexCluster[first];
-    if (last - first >= 2 && cluster === vertexCluster[last] && clusterUses[cluster] === 2) {
-      isDangling[cluster] = 1;
+    if (last - first < 2 || cluster !== vertexCluster[last] || clusterUses[cluster] !== 2) continue;
+    for (let v = first + 1; v < last; v++) {
+      if (vertexCluster[v] !== cluster) {
+        isDangling[cluster] = 1;
+        break;
+      }
     }
   }
 

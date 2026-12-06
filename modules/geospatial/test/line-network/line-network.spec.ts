@@ -363,6 +363,20 @@ describe('T-junctions', () => {
     }
   });
 
+  it('does not treat a closed path inside one snap cluster as a dangling loop', () => {
+    // The closed path never leaves its node. Line 1 starts at the same node (0.6 m away, snapped)
+    // and goes east, so the node joins two paths: it is a junction, and it must not join line 2,
+    // 0.2 m west.
+    const collapsed = [0, 0, 0.3 * ONE_METRE, 0, 0, 0];
+    const line = [0, 0.6 * ONE_METRE, 0.001, 0.6 * ONE_METRE];
+    const passing = [-0.2 * ONE_METRE, -0.01, -0.2 * ONE_METRE, 0.01];
+    const input = makeLines(collapsed, line, passing);
+    for (const splitAtSharedVertices of [false, true]) {
+      const net = buildLineNetwork(input, {junctionTolerance: 20, splitAtSharedVertices});
+      expect(Array.from(net.edgeRow).filter(row => row === 2)).toHaveLength(1);
+    }
+  });
+
   it('does not join a closed loop to itself', () => {
     // The loop passes 5 m from its own start, and no other line is near.
     const loop = makeLines([0, 0, 0.001, 0, 0.001, 0.001, 0, 5 * ONE_METRE, 0, 0]);
