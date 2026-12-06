@@ -248,3 +248,18 @@ test('merge groups use the combined diff base and keep independent concurrency',
   assert.equal(selectProfile('merge_group', ['docs/README.md']).performance, false);
   assert.equal(selectProfile('merge_group', []).performance, true);
 });
+
+test('external coverage reporting does not gate required CI', () => {
+  const coverage = workflow.split('\n  coverage:\n')[1].split('\n  coveralls:\n')[0];
+  const coveralls = workflow.split('\n  coveralls:\n')[1].split('\n  website:\n')[0];
+  const gate = workflow.split('\n  test:\n')[1].split('    runs-on:')[0];
+  assert.match(coverage, /MINIMUM_LINES: 90/);
+  assert.doesNotMatch(coverage, /coverallsapp\/github-action/);
+  const upload = coverage.split('Save LCOV for external reporting')[1];
+  assert.match(upload, /steps.run-coverage.outcome == 'success'/);
+  assert.match(upload, /timeout-minutes: 1/);
+  assert.match(coveralls, /needs: coverage/);
+  assert.match(coveralls, /needs.coverage.outputs.coveralls-artifact == 'success'/);
+  assert.match(coveralls, /coverallsapp\/github-action/);
+  assert.doesNotMatch(gate, /coveralls/);
+});
