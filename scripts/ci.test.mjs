@@ -248,3 +248,12 @@ test('merge groups use the combined diff base and keep independent concurrency',
   assert.equal(selectProfile('merge_group', ['docs/README.md']).performance, false);
   assert.equal(selectProfile('merge_group', []).performance, true);
 });
+
+test('browser coverage uses Chromium from the locked Playwright image', () => {
+  const coverage = workflow.split('\n  coverage:\n')[1].split('\n  website:\n')[0];
+  const lockfile = readFileSync(new URL('../yarn.lock', import.meta.url), 'utf8');
+  const version = lockfile.match(/"playwright-core@npm:([^"]+)":/)[1];
+  assert(coverage.includes(`image: mcr.microsoft.com/playwright:v${version}-noble@sha256:`));
+  assert.match(coverage, /Verify bundled Chromium/);
+  assert.doesNotMatch(coverage, /playwright install|Cache Playwright browser/);
+});

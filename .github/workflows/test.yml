@@ -407,6 +407,10 @@ jobs:
   coverage:
     name: Browser coverage
     runs-on: ubuntu-22.04
+    # Keep the image version aligned with playwright-core in yarn.lock.
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --ipc=host
     timeout-minutes: 15
     permissions:
       checks: write
@@ -446,25 +450,9 @@ jobs:
       - name: Restore package build
         run: tar -xf /tmp/package-build/mathgl-build.tar
 
-      # Keep browser downloads across runs; --with-deps still installs OS libraries.
-      - name: Cache Playwright browser
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-ubuntu22-playwright-chromium-${{ hashFiles('node_modules/playwright-core/browsers.json') }}
-
-      # The Azure Ubuntu mirror has taken 6+ minutes to fetch browser fonts.
-      # Use Ubuntu's main archive and bound stalled network requests. OS libraries
-      # are still installed on every fresh runner; a browser cache cannot replace them.
-      # Hosted runners also use mirror+file entries backed by apt-mirrors.txt.
-      - name: Configure Ubuntu archive for browser dependencies
+      - name: Verify bundled Chromium
         run: |
-          sudo find /etc/apt -maxdepth 2 -type f \( -name '*.list' -o -name '*.sources' -o -name '*mirrors*.txt' \) \
-            -exec sed -i 's|http[s]*://azure\.archive\.ubuntu\.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' {} +
-          printf 'Acquire::Retries "2";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/80-ci-network
-
-      - name: Install Chromium for coverage
-        run: yarn playwright install --with-deps chromium
+          node --input-type=module -e 'import {accessSync} from "node:fs"; import {chromium} from "playwright"; accessSync(chromium.executablePath());'
 
       - name: Test isolated shared-memory worker state
         env:
