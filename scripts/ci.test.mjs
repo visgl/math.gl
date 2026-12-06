@@ -147,7 +147,12 @@ test('one package build feeds current-run consumers; website stays source-only',
     const section = workflow.split(`\n  ${job}:\n`)[1].split(/\n  [a-z][\w-]*:\n/)[0];
     assert.match(section, /name: Download current-run package build/);
     assert.match(section, /name: package-build/);
-    assert.match(section, /run: tar --zstd -xf \/tmp\/package-build\/mathgl-build\.tar\.zst/);
+    if (job === 'coverage') {
+      assert.match(section, /createZstdDecompress/);
+      assert.match(section, /mathgl-build\.tar\.zst \| tar -xf -/);
+    } else {
+      assert.match(section, /run: tar --zstd -xf \/tmp\/package-build\/mathgl-build\.tar\.zst/);
+    }
     assert.match(section, /needs:[\s\S]*?- build/);
   }
   const website = workflow.split('\n  website:\n')[1].split('\n  node-tests:\n')[0];
@@ -247,6 +252,15 @@ test('merge groups use the combined diff base and keep independent concurrency',
   assert.equal(selectProfile('merge_group', ['.github/workflows/test.yml']).full, true);
   assert.equal(selectProfile('merge_group', ['docs/README.md']).performance, false);
   assert.equal(selectProfile('merge_group', []).performance, true);
+});
+
+test('browser coverage uses Chromium from the locked Playwright image', () => {
+  const coverage = workflow.split('\n  coverage:\n')[1].split('\n  website:\n')[0];
+  const lockfile = readFileSync(new URL('../yarn.lock', import.meta.url), 'utf8');
+  const version = lockfile.match(/"playwright-core@npm:([^"]+)":/)[1];
+  assert(coverage.includes(`image: mcr.microsoft.com/playwright:v${version}-noble@sha256:`));
+  assert.match(coverage, /Verify bundled Chromium/);
+  assert.doesNotMatch(coverage, /playwright install|Cache Playwright browser/);
 });
 
 test('external coverage reporting does not gate required CI', () => {
