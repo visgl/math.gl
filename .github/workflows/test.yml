@@ -408,6 +408,8 @@ jobs:
     name: Browser coverage
     runs-on: ubuntu-22.04
     timeout-minutes: 15
+    outputs:
+      coveralls-artifact: ${{ steps.save-lcov.outcome }}
     permissions:
       checks: write
       contents: read
@@ -472,6 +474,7 @@ jobs:
         run: yarn vitest run --project headless modules/tasks/test/worker-utils/browser.spec.ts
 
       - name: Run headless tests with coverage
+        id: run-coverage
         env:
           VITE_MATHGL_COVERAGE_FIXTURES: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'compact' }}
         run: yarn test-coverage
@@ -526,6 +529,9 @@ jobs:
               }
             });
       - name: Save LCOV for external reporting
+        id: save-lcov
+        if: ${{ !cancelled() && steps.run-coverage.outcome == 'success' }}
+        timeout-minutes: 1
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -537,7 +543,7 @@ jobs:
   coveralls:
     name: Report coverage to Coveralls
     needs: coverage
-    if: ${{ !cancelled() && needs.coverage.result == 'success' }}
+    if: ${{ !cancelled() && needs.coverage.outputs.coveralls-artifact == 'success' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     continue-on-error: true
