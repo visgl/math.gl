@@ -338,6 +338,31 @@ describe('T-junctions', () => {
     expect(net.edgeLength[2]).toBeCloseTo(loopLength + 20, 1);
   });
 
+  it('charges the gap between a loop and an open end once, in either path order', () => {
+    // The loop starts and ends at (0, 0). The open line starts 10 m east of it.
+    const loop = [0, 0, -0.001, 0.001, -0.001, -0.001, 0, 0];
+    const line = [10 * ONE_METRE, 0, 0.002, 0];
+    const pathLength = (path: number[]) => {
+      let length = 0;
+      for (let i = 0; i < path.length - 2; i += 2) {
+        length += haversineDistance(path[i], path[i + 1], path[i + 2], path[i + 3]);
+      }
+      return length;
+    };
+    for (const [order, loopRow] of [
+      [[loop, line], 0],
+      [[line, loop], 1]
+    ] as const) {
+      const net = buildLineNetwork(makeLines(...order), {junctionTolerance: 20});
+      expect(net.nodeCount).toBe(2);
+      expect(net.edgeCount).toBe(2);
+      const loopEdge = net.edgeRow[0] === loopRow ? 0 : 1;
+      // The open end walks the gap; the loop starts and ends at the joined node.
+      expect(net.edgeLength[loopEdge]).toBeCloseTo(pathLength(loop), 1);
+      expect(net.edgeLength[1 - loopEdge]).toBeCloseTo(pathLength(line) + 10, 1);
+    }
+  });
+
   it('does not join a closed loop to itself', () => {
     // The loop passes 5 m from its own start, and no other line is near.
     const loop = makeLines([0, 0, 0.001, 0, 0.001, 0.001, 0, 5 * ONE_METRE, 0, 0]);

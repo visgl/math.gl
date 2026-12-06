@@ -847,6 +847,8 @@ class EdgeColumns {
  * For each dangling end, finds the nearest point on a segment of another path. Within the
  * tolerance it records a split there (or a union when the point is an existing node vertex).
  * A closed path whose two ends are its only visits to their node joins once, from its start.
+ * Open paths go first. So when a loop and an open end join each other, the open end always
+ * charges the gap, once, whatever the path order.
  */
 function joinDanglingEnds(
   lines: LineNetworkLines,
@@ -867,11 +869,14 @@ function joinDanglingEnds(
   const pathCount = pathIndices.length - 1;
   const joinedEndpoint = new Int32Array(isDangling.length).fill(EMPTY);
   const limitSquared = out.junctionTolerance * out.junctionTolerance;
-  for (let path = 0; path < pathCount; path++) {
+  // Two passes over the paths: the open paths, then the closed paths.
+  for (let step = 0; step < 2 * pathCount; step++) {
+    const path = step % pathCount;
     const first = pathIndices[path];
     const last = pathIndices[path + 1] - 1;
     if (last <= first) continue;
     const closed = vertexCluster[first] === vertexCluster[last];
+    if (closed !== step >= pathCount) continue;
     // A two-vertex path that snaps onto itself is not a loop: it never joins.
     if (closed && last - first < 2) continue;
     for (let end = 0; end < (closed ? 1 : 2); end++) {
