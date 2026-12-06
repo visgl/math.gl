@@ -314,6 +314,38 @@ describe('T-junctions', () => {
     expect(self.nodeCount).toBe(2);
   });
 
+  it('joins a closed loop whose start and end are near another line', () => {
+    // A loop starts and ends 10 m north of the middle of line 0 (a loop cul-de-sac).
+    const loop = [0.001, GAP, 0.0012, 0.001, 0.0008, 0.001, 0.001, GAP];
+    const input = makeLines([0, 0, 0.002, 0], loop);
+    const apart = buildLineNetwork(input);
+    expect(apart.nodeCount).toBe(3);
+    expect(apart.edgeCount).toBe(2);
+
+    const net = buildLineNetwork(input, {junctionTolerance: 20});
+    expect(net.nodeCount).toBe(3);
+    expect(net.edgeCount).toBe(3);
+    expect(Array.from(net.edgeRow)).toEqual([0, 0, 1]);
+    expect(Array.from(net.edgeStartFraction)).toEqual([0, 0.5, 0]);
+    // The loop starts and ends at the split node of line 0.
+    expect(net.edgeSource[2]).toBe(net.edgeTarget[0]);
+    expect(net.edgeTarget[2]).toBe(net.edgeTarget[0]);
+    // The 10 m gap is on the way in and on the way out.
+    let loopLength = 0;
+    for (let i = 0; i < loop.length - 2; i += 2) {
+      loopLength += haversineDistance(loop[i], loop[i + 1], loop[i + 2], loop[i + 3]);
+    }
+    expect(net.edgeLength[2]).toBeCloseTo(loopLength + 20, 1);
+  });
+
+  it('does not join a closed loop to itself', () => {
+    // The loop passes 5 m from its own start, and no other line is near.
+    const loop = makeLines([0, 0, 0.001, 0, 0.001, 0.001, 0, 5 * ONE_METRE, 0, 0]);
+    const net = buildLineNetwork(loop, {junctionTolerance: 20});
+    expect(net.nodeCount).toBe(1);
+    expect(net.edgeCount).toBe(1);
+  });
+
   it('joins the node itself when the nearest point is a node vertex', () => {
     // The west end of line 1 is 15 m east of the east end of line 0, on the same axis.
     const input = makeLines([0, 0, 0.001, 0], [0.001 + 15 * ONE_METRE, 0, 0.002, 0]);
