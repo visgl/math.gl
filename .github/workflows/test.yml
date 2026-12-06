@@ -452,7 +452,15 @@ jobs:
           name: package-build
           path: /tmp/package-build
       - name: Restore package build
-        run: tar --zstd -xf /tmp/package-build/mathgl-build.tar.zst
+        shell: bash
+        run: |
+          # The Playwright image does not ship the zstd executable.
+          node --input-type=module -e '
+            import { createReadStream } from "node:fs";
+            import { pipeline } from "node:stream/promises";
+            import { createZstdDecompress } from "node:zlib";
+            await pipeline(createReadStream(process.argv[1]), createZstdDecompress(), process.stdout);
+          ' /tmp/package-build/mathgl-build.tar.zst | tar -xf -
 
       - name: Verify bundled Chromium
         run: |
