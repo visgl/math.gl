@@ -147,7 +147,7 @@ test('one package build feeds current-run consumers; website stays source-only',
     const section = workflow.split(`\n  ${job}:\n`)[1].split(/\n  [a-z][\w-]*:\n/)[0];
     assert.match(section, /name: Download current-run package build/);
     assert.match(section, /name: package-build/);
-    assert.match(section, /run: tar -xf \/tmp\/package-build\/mathgl-build.tar/);
+    assert.match(section, /run: tar --zstd -xf \/tmp\/package-build\/mathgl-build\.tar\.zst/);
     assert.match(section, /needs:[\s\S]*?- build/);
   }
   const website = workflow.split('\n  website:\n')[1].split('\n  node-tests:\n')[0];

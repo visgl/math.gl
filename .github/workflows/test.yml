@@ -79,12 +79,16 @@ jobs:
       - name: Build code
         run: yarn build
       - name: Archive package builds
-        run: find modules -mindepth 2 -maxdepth 2 -type d -name dist -print0 | tar --null -T - -cf /tmp/mathgl-build.tar
+        shell: bash
+        run: |
+          find modules -mindepth 2 -maxdepth 2 -type d -name dist -print0 |
+            tar --null -T - -cf - |
+            zstd -T2 -6 -o /tmp/mathgl-build.tar.zst
       - name: Upload package build
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: package-build
-          path: /tmp/mathgl-build.tar
+          path: /tmp/mathgl-build.tar.zst
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -123,7 +127,7 @@ jobs:
           name: package-build
           path: /tmp/package-build
       - name: Restore package build
-        run: tar -xf /tmp/package-build/mathgl-build.tar
+        run: tar --zstd -xf /tmp/package-build/mathgl-build.tar.zst
       - name: Test CI scheduling and required gate
         run: node --test scripts/ci.test.mjs
       - name: Check projection scorecard integrity
@@ -371,7 +375,7 @@ jobs:
           name: package-build
           path: /tmp/package-build
       - name: Restore package build
-        run: tar -xf /tmp/package-build/mathgl-build.tar
+        run: tar --zstd -xf /tmp/package-build/mathgl-build.tar.zst
 
       # Keep browser downloads across runs; --with-deps still installs OS libraries.
       - name: Cache Playwright browser
@@ -446,7 +450,7 @@ jobs:
           name: package-build
           path: /tmp/package-build
       - name: Restore package build
-        run: tar -xf /tmp/package-build/mathgl-build.tar
+        run: tar --zstd -xf /tmp/package-build/mathgl-build.tar.zst
 
       # Keep browser downloads across runs; --with-deps still installs OS libraries.
       - name: Cache Playwright browser
@@ -662,7 +666,7 @@ jobs:
           name: package-build
           path: /tmp/package-build
       - name: Restore package build
-        run: tar -xf /tmp/package-build/mathgl-build.tar
+        run: tar --zstd -xf /tmp/package-build/mathgl-build.tar.zst
 
       - name: Check worker API types
         run: |
@@ -722,7 +726,7 @@ jobs:
           name: package-build
           path: /tmp/package-build
       - name: Restore package build
-        run: tar -xf /tmp/package-build/mathgl-build.tar
+        run: tar --zstd -xf /tmp/package-build/mathgl-build.tar.zst
 
       # Keep browser downloads across runs; --with-deps still installs OS libraries.
       - name: Cache Playwright browser
@@ -863,7 +867,7 @@ jobs:
           name: package-build
           path: /tmp/package-build
       - name: Restore package build
-        run: tar -xf /tmp/package-build/mathgl-build.tar
+        run: tar --zstd -xf /tmp/package-build/mathgl-build.tar.zst
 
       - name: Fetch comparison base for paired measurements
         env:
@@ -978,7 +982,7 @@ jobs:
           name: package-build
           path: /tmp/package-build
       - name: Restore package build
-        run: tar -xf /tmp/package-build/mathgl-build.tar
+        run: tar --zstd -xf /tmp/package-build/mathgl-build.tar.zst
 
       - name: Collect full Node scorecard evidence
         timeout-minutes: 10
