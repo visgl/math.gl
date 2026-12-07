@@ -173,7 +173,7 @@ The count pass skips ordinate decoding. The write pass reads XY directly into in
 Builds the graph.
 
 1. **Snap.** Path endpoints closer than `snapTolerance` metres join into one node. With `splitAtSharedVertices`, interior vertices snap too, and a path splits at an interior vertex that another vertex shares.
-2. **T-junctions.** A dangling end is an endpoint that no other vertex shares. It joins the nearest point on another path within `junctionTolerance` metres. That path splits there. The gap adds to the length of the dangling edge. A path never joins itself.
+2. **T-junctions.** A dangling end is an endpoint that no other vertex shares. It joins the nearest point on another path within `junctionTolerance` metres. That path splits there. The gap adds to the length of the dangling edge. A path never joins itself. The start of a closed path (3 or more vertices, with the last vertex on the first) is also a dangling end when no other path uses it. It joins one time, and the gap adds to both ends of the loop edge.
 3. **Crossings.** With `splitAtCrossings`, two segments that cross with no shared vertex get a new node at the crossing, and both split there.
 
 Snapping uses a grid hash in a local metric frame, with the longitude scale of each latitude row. A point joins the first node within the tolerance, so the result is deterministic for a given input order. Snapping does not join points across the antimeridian.
