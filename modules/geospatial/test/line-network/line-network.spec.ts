@@ -314,6 +314,77 @@ describe('T-junctions', () => {
     expect(self.nodeCount).toBe(2);
   });
 
+  it('joins a closed loop whose start and end are near another line', () => {
+    // A loop starts and ends 10 m north of the middle of line 0 (a loop cul-de-sac).
+    const loop = [0.001, GAP, 0.0012, 0.001, 0.0008, 0.001, 0.001, GAP];
+    const input = makeLines([0, 0, 0.002, 0], loop);
+    const apart = buildLineNetwork(input);
+    expect(apart.nodeCount).toBe(3);
+    expect(apart.edgeCount).toBe(2);
+
+    const net = buildLineNetwork(input, {junctionTolerance: 20});
+    expect(net.nodeCount).toBe(3);
+    expect(net.edgeCount).toBe(3);
+    expect(Array.from(net.edgeRow)).toEqual([0, 0, 1]);
+    expect(Array.from(net.edgeStartFraction)).toEqual([0, 0.5, 0]);
+    // The loop starts and ends at the split node of line 0.
+    expect(net.edgeSource[2]).toBe(net.edgeTarget[0]);
+    expect(net.edgeTarget[2]).toBe(net.edgeTarget[0]);
+    // The 10 m gap is on the way in and on the way out.
+    let loopLength = 0;
+    for (let i = 0; i < loop.length - 2; i += 2) {
+      loopLength += haversineDistance(loop[i], loop[i + 1], loop[i + 2], loop[i + 3]);
+    }
+    expect(net.edgeLength[2]).toBeCloseTo(loopLength + 20, 1);
+  });
+
+  it('charges the gap between a loop and an open end once, in either path order', () => {
+    // The loop starts and ends at (0, 0). The open line starts 10 m east of it.
+    const loop = [0, 0, -0.001, 0.001, -0.001, -0.001, 0, 0];
+    const line = [10 * ONE_METRE, 0, 0.002, 0];
+    const pathLength = (path: number[]) => {
+      let length = 0;
+      for (let i = 0; i < path.length - 2; i += 2) {
+        length += haversineDistance(path[i], path[i + 1], path[i + 2], path[i + 3]);
+      }
+      return length;
+    };
+    for (const [order, loopRow] of [
+      [[loop, line], 0],
+      [[line, loop], 1]
+    ] as const) {
+      const net = buildLineNetwork(makeLines(...order), {junctionTolerance: 20});
+      expect(net.nodeCount).toBe(2);
+      expect(net.edgeCount).toBe(2);
+      const loopEdge = net.edgeRow[0] === loopRow ? 0 : 1;
+      // The open end walks the gap; the loop starts and ends at the joined node.
+      expect(net.edgeLength[loopEdge]).toBeCloseTo(pathLength(loop), 1);
+      expect(net.edgeLength[1 - loopEdge]).toBeCloseTo(pathLength(line) + 10, 1);
+    }
+  });
+
+  it('does not treat a closed path inside one snap cluster as a dangling loop', () => {
+    // The closed path never leaves its node. Line 1 starts at the same node (0.6 m away, snapped)
+    // and goes east, so the node joins two paths: it is a junction, and it must not join line 2,
+    // 0.2 m west.
+    const collapsed = [0, 0, 0.3 * ONE_METRE, 0, 0, 0];
+    const line = [0, 0.6 * ONE_METRE, 0.001, 0.6 * ONE_METRE];
+    const passing = [-0.2 * ONE_METRE, -0.01, -0.2 * ONE_METRE, 0.01];
+    const input = makeLines(collapsed, line, passing);
+    for (const splitAtSharedVertices of [false, true]) {
+      const net = buildLineNetwork(input, {junctionTolerance: 20, splitAtSharedVertices});
+      expect(Array.from(net.edgeRow).filter(row => row === 2)).toHaveLength(1);
+    }
+  });
+
+  it('does not join a closed loop to itself', () => {
+    // The loop passes 5 m from its own start, and no other line is near.
+    const loop = makeLines([0, 0, 0.001, 0, 0.001, 0.001, 0, 5 * ONE_METRE, 0, 0]);
+    const net = buildLineNetwork(loop, {junctionTolerance: 20});
+    expect(net.nodeCount).toBe(1);
+    expect(net.edgeCount).toBe(1);
+  });
+
   it('joins the node itself when the nearest point is a node vertex', () => {
     // The west end of line 1 is 15 m east of the east end of line 0, on the same axis.
     const input = makeLines([0, 0, 0.001, 0], [0.001 + 15 * ONE_METRE, 0, 0.002, 0]);

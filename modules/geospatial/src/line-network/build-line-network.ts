@@ -53,7 +53,8 @@ export type BuildLineNetworkOptions = {
   /**
    * A dangling path end (an end that no other vertex shares) joins the nearest point on another
    * path within this many metres, and that path splits there. The gap adds to the length of
-   * the dangling edge. 0 turns it off. Default: `snapTolerance`.
+   * the dangling edge. The shared end of a closed path (3 or more vertices) that no other path
+   * uses is also dangling. 0 turns it off. Default: `snapTolerance`.
    */
   junctionTolerance?: number;
   /** Also split paths at interior vertices that another vertex shares. Default false. */
@@ -506,6 +507,25 @@ export function buildLineNetwork(
   }
   const isSnappedNode = (c: number): boolean =>
     isEndpointCluster[c] === 1 || (split && clusterUses[c] >= 2);
+  // A dangling end: one visit, or the two ends of one closed path and no other visit. A closed
+  // path must leave its start cluster: a path that stays in one cluster (for example a two-vertex
+  // path that snaps onto itself) counts as one visit, and it stays apart.
+  const isDangling = new Uint8Array(snappedCount);
+  for (let c = 0; c < snappedCount; c++) {
+    if (isEndpointCluster[c] && clusterUses[c] === 1) isDangling[c] = 1;
+  }
+  for (let path = 0; path < pathCount; path++) {
+    const first = pathIndices[path];
+    const last = pathIndices[path + 1] - 1;
+    const cluster = vertexCluster[first];
+    if (last - first < 2 || cluster !== vertexCluster[last] || clusterUses[cluster] !== 2) continue;
+    for (let v = first + 1; v < last; v++) {
+      if (vertexCluster[v] !== cluster) {
+        isDangling[cluster] = 1;
+        break;
+      }
+    }
+  }
 
   const splits = new SplitList();
   // Union pairs (a dangling end joins an existing node), and the positions of crossing clusters.
@@ -516,7 +536,7 @@ export function buildLineNetwork(
   let dangling = 0;
   if (clusterGap) {
     for (let c = 0; c < snappedCount; c++) {
-      if (isEndpointCluster[c] && clusterUses[c] === 1) dangling++;
+      if (isDangling[c]) dangling++;
     }
   }
   if (dangling > 0 || crossings) {
@@ -539,7 +559,7 @@ export function buildLineNetwork(
       segmentCount > 0 ? new SegmentIndex(lines, cellSize, minLatitude, maxLatitude) : null;
 
     if (index && clusterGap && dangling > 0) {
-      joinDanglingEnds(lines, vertexCluster, clusterUses, isEndpointCluster, index, {
+      joinDanglingEnds(lines, vertexCluster, isDangling, index, {
         junctionTolerance,
         distance,
         clusterGap,
@@ -831,12 +851,14 @@ class EdgeColumns {
 /**
  * For each dangling end, finds the nearest point on a segment of another path. Within the
  * tolerance it records a split there (or a union when the point is an existing node vertex).
+ * A closed path whose two ends are its only visits to their node joins once, from its start.
+ * Open paths go first. So when a loop and an open end join each other, the open end always
+ * charges the gap, once, whatever the path order.
  */
 function joinDanglingEnds(
   lines: LineNetworkLines,
   vertexCluster: Int32Array,
-  clusterUses: Uint32Array,
-  isEndpointCluster: Uint8Array,
+  isDangling: Uint8Array,
   index: SegmentIndex,
   out: {
     junctionTolerance: number;
@@ -850,16 +872,22 @@ function joinDanglingEnds(
   const {value: positions, size} = lines.positions;
   const pathIndices = lines.pathIndices.value;
   const pathCount = pathIndices.length - 1;
-  const joinedEndpoint = new Int32Array(clusterUses.length).fill(EMPTY);
+  const joinedEndpoint = new Int32Array(isDangling.length).fill(EMPTY);
   const limitSquared = out.junctionTolerance * out.junctionTolerance;
-  for (let path = 0; path < pathCount; path++) {
+  // Two passes over the paths: the open paths, then the closed paths.
+  for (let step = 0; step < 2 * pathCount; step++) {
+    const path = step % pathCount;
     const first = pathIndices[path];
     const last = pathIndices[path + 1] - 1;
-    if (last <= first || vertexCluster[first] === vertexCluster[last]) continue;
-    for (let end = 0; end < 2; end++) {
+    if (last <= first) continue;
+    const closed = vertexCluster[first] === vertexCluster[last];
+    if (closed !== step >= pathCount) continue;
+    // A two-vertex path that snaps onto itself is not a loop: it never joins.
+    if (closed && last - first < 2) continue;
+    for (let end = 0; end < (closed ? 1 : 2); end++) {
       const v = end === 0 ? first : last;
       const cluster = vertexCluster[v];
-      if (!isEndpointCluster[cluster] || clusterUses[cluster] !== 1) continue;
+      if (!isDangling[cluster]) continue;
       const lon = positions[size * v];
       const lat = positions[size * v + 1];
       const kx = METRES_PER_DEGREE * Math.cos(lat * DEGREES_TO_RADIANS);
