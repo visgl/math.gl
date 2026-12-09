@@ -110,6 +110,12 @@ Returns
 
 - `true` if left and right are equal, `false` otherwise.
 
+### `getProjectedRadius(direction): number`
+
+Returns the half-extent of the box projected onto the given direction. A unit direction measures
+the radius in world units. Other directions scale the radius by their length. The box center
+does not affect the radius.
+
 ### `intersectPlane(plane : Plane) : CullingResult`
 
 Determines which side of a plane the oriented bounding box is located.
