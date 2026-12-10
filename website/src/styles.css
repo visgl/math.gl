@@ -268,6 +268,10 @@ main:has(.theme-doc-markdown) > .container {
 }
 
 @media (max-width: 996px) {
+  /* Without the blur, a translucent navbar and drawer let page text show through. */
+  html[data-theme='dark'] {
+    --ifm-navbar-background-color: #08111f;
+  }
   /* A filtered navbar contains fixed descendants and clips the mobile drawer. */
   html[data-theme='dark'] .navbar {
     backdrop-filter: none;
