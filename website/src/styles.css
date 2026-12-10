@@ -56,6 +56,9 @@
   --docs-table-text: var(--ifm-color-gray-900);
   --docs-table-link: var(--ifm-color-primary-darkest);
   --docs-table-link-hover: var(--ifm-color-primary-dark);
+  /* The primary cyan is 2.6:1 on white; the darkest step is 4.9:1. */
+  --ifm-link-color: var(--ifm-color-primary-darkest);
+  --ifm-link-hover-color: var(--ifm-color-primary-darkest);
 }
 
 body {
@@ -493,6 +496,40 @@ html[data-theme='dark'] .openjs-logo-light {
   .footer {
     padding: 12px 20px;
   }
+}
+
+/* Infima sets the footer colour on .footer--dark itself, which hides the theme token. */
+html[data-theme='dark'] .footer--dark {
+  --ifm-footer-background-color: #070e19;
+}
+
+/* Search: map the autocomplete theme's purple defaults onto the site palette.
+ * The plugin mirrors data-theme onto body and sets its own dark values there. */
+html body {
+  --aa-primary-color-rgb: 0, 121, 161;
+  --aa-selected-color-rgb: 0, 173, 230;
+  --aa-selected-color-alpha: 0.14;
+}
+html[data-theme='dark'] body {
+  --aa-text-color-rgb: 207, 218, 232;
+  --aa-primary-color-rgb: 95, 213, 255;
+  --aa-muted-color-rgb: 159, 176, 196;
+  --aa-icon-color-rgb: 159, 176, 196;
+  --aa-input-background-color-rgb: 12, 23, 40;
+  --aa-background-color-rgb: 12, 23, 40;
+  --aa-input-border-color-rgb: 159, 176, 196;
+  --aa-input-border-color-alpha: 0.3;
+  --aa-panel-border-color-rgb: 159, 176, 196;
+  --aa-selected-color-rgb: 95, 213, 255;
+  --aa-selected-color-alpha: 0.16;
+  --aa-overlay-color-rgb: 4, 9, 17;
+  --aa-overlay-color-alpha: 0.6;
+  --aa-panel-shadow: inset 1px 1px 0 0 rgb(34, 52, 74), 0 3px 8px 0 rgb(4, 9, 17);
+  --aa-scrollbar-track-background-color-rgb: 23, 38, 58;
+}
+.navbar .aa-DetachedSearchButton,
+.aa-DetachedFormContainer .aa-Form {
+  border-radius: 8px;
 }
 
 /* Keep foundation artwork square, including inside documentation image styles. */
