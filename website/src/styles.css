@@ -178,7 +178,8 @@ main:has(.theme-doc-markdown) > .container {
   border: 1px solid var(--docs-table-border);
   border-radius: 12px;
   box-shadow: var(--docs-table-shadow);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 .theme-doc-markdown th {
   background: var(--docs-table-header-background);
