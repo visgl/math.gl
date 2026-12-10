@@ -75,7 +75,7 @@ html[data-theme='dark'] {
   --ifm-font-color-secondary: #9fb0c4;
   --ifm-heading-color: #f5f8fc;
   --ifm-link-color: #5fd5ff;
-  --ifm-link-hover-color: var(--ifm-color-primary-dark);
+  --ifm-link-hover-color: var(--ifm-link-color);
   --ifm-menu-color: #b7c5d5;
   --ifm-menu-color-active: #62d5ff;
   --ifm-color-emphasis-100: #101c2e;
