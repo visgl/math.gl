@@ -10,6 +10,7 @@ import {
 } from '@deck.gl-community/panels';
 import './example-panel.css';
 import {configureCompactPanel} from './compact-panel.js';
+import {getExamplePanelTheme} from './panel-theme.js';
 
 /** Mount themed DOM controls; the invisible variant hides chrome and stays open.
  * @param {HTMLElement | null} host
@@ -26,11 +27,12 @@ export function mountInfoBox(
   const content = document.createElement('div');
   content.className = 'example-info-content example-panel-content';
   content.append(...host.childNodes);
-  applyPanelTheme(host, {base: theme, variables: {}});
+  const panelTheme = getExamplePanelTheme(theme);
+  applyPanelTheme(host, panelTheme);
   const panel = new CustomPanel({
     id: 'info-content',
     title,
-    theme,
+    theme: panelTheme,
     onRenderHTML: root => root.append(content)
   });
   if (invisible) {
