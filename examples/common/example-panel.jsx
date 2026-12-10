@@ -12,6 +12,7 @@ import {
 } from '@deck.gl-community/panels';
 import './example-panel.css';
 import {configureCompactPanel} from './compact-panel.js';
+import {getExamplePanelTheme} from './panel-theme.js';
 
 /** Keep React controls live in a themed panel. */
 export default function ExamplePanel({
@@ -27,12 +28,13 @@ export default function ExamplePanel({
   const container = useRef(null);
   const [contentRoot, setContentRoot] = useState(null);
   useLayoutEffect(() => {
-    applyPanelTheme(host.current, {base: theme, variables: {}});
+    const panelTheme = getExamplePanelTheme(theme);
+    applyPanelTheme(host.current, panelTheme);
     const manager = new PanelManager({parentElement: host.current});
     const panel = new CustomPanel({
       id: 'example-controls',
       title: 'Controls',
-      theme,
+      theme: panelTheme,
       className: 'example-panel-content',
       onRenderHTML: root => {
         setContentRoot(root);

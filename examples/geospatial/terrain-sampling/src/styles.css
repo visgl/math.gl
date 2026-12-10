@@ -79,6 +79,10 @@
 
 /* Preserve the active controls' scroll area as the workspace gains more modes. */
 @media (max-width: 700px) and (max-height: 460px) {
+  /* The shared panel theme pads headers for form use; eleven of them must fit a short phone. */
+  .terrain-sampling .example-panel > .deck-widget-box > section > header {
+    padding: 4px 6px !important;
+  }
   .terrain-sampling .example-panel > .deck-widget-box > section > header > button {
     line-height: 1.2 !important;
     min-height: 25px !important;
