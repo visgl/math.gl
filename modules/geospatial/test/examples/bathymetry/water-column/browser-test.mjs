@@ -97,7 +97,7 @@ try {
   );
   assert.equal(requests, 2, 'Switching tabs uses the loaded profile');
   await page.setViewportSize({width: 960, height: 800});
-  assert.equal(await waterTab.evaluate(tab => getComputedStyle(tab).minHeight), '44px');
+  assert.equal(await waterTab.evaluate(tab => getComputedStyle(tab).minHeight), '36px');
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();
