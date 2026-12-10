@@ -109,7 +109,9 @@
   .frame :global(.core-camera-view),
   .frame :global(.geometry-canvas) { min-height: 100px; }
 }
-@media (max-width: 650px) {
+/* Stack wherever compact-panel.js collapses the controls, except on short landscape
+   screens wider than 650px, where stacking would shrink the canvas. */
+@media (max-width: 650px), (max-width: 767px) and (min-height: 501px) {
   .frame :global(.math-playground),
   .frame :global(.geometry-example) {
     display: flex;
