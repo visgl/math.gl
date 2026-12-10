@@ -1,6 +1,6 @@
 # @math.gl/geospatial/web-mercator
 
-:::caution Deprecated
+:::caution[Deprecated]
 
 `@math.gl/geospatial/web-mercator` is considered deprecated. Prefer [`@math.gl/geospatial/projection`](../projection/README.md) for new work.
 
