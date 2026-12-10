@@ -58,7 +58,6 @@
   --docs-table-link-hover: var(--ifm-color-primary-dark);
   /* The primary cyan is 2.6:1 on white; the darkest step is 4.9:1. */
   --ifm-link-color: var(--ifm-color-primary-darkest);
-  --ifm-link-hover-color: var(--ifm-color-primary-darkest);
 }
 
 body {
