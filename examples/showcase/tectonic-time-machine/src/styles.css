@@ -100,7 +100,8 @@ SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 .tectonic-deep-time-marker:focus-visible {outline:2px solid white;outline-offset:3px;}
 /* The site frame gives touch buttons a 44px minimum size. Keep the dot at 11px and extend its tap area instead. */
 .tectonic-deep-time-track .tectonic-deep-time-marker {min-width:0;min-height:0;}
-@media (pointer:coarse),(max-width:996px) {.tectonic-deep-time-marker::before {content:'';position:absolute;inset:-17px;border-radius:50%;}}
+/* Dots sit a few pixels apart, so the tap area grows above and below the row only and never covers another dot. */
+@media (pointer:coarse),(max-width:996px) {.tectonic-deep-time-marker::before,.tectonic-deep-time-marker::after {content:'';position:absolute;left:-1px;right:-1px;height:16px;}.tectonic-deep-time-marker::before {bottom:calc(100% + 1px);}.tectonic-deep-time-marker::after {top:calc(100% + 1px);}}
 .tectonic-deep-time-axis {display:flex;justify-content:space-between;color:#88a9b9;font:10px ui-monospace,monospace;}
 @media(max-width:650px) {.tectonic-deep-time-header {display:block;}.tectonic-deep-time-header span {display:block;}}
 .tectonic-chapter-planetary strong {font-size:clamp(22px,4.5vw,56px);}
