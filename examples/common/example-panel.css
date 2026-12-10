@@ -114,11 +114,14 @@ aside.example-panel.deck-widget-container {
   .example-panel button,
   .example-panel select,
   .example-panel input:not([type='checkbox']):not([type='radio']) {
-    min-height: 44px;
+    min-height: 36px;
     box-sizing: border-box;
   }
-  .example-panel input:not([type='range']), .example-panel select { font-size: 16px; }
   .example-panel input[type='range'] { margin-top: 0; margin-bottom: 0; }
+}
+/* iOS zooms the page when a focused control has text smaller than 16px. */
+@media (pointer: coarse) {
+  .example-panel input:not([type='range']), .example-panel select { font-size: 16px; }
 }
 /* Reserve room for the canvas using the container's height, including short embeds. */
 aside.example-panel[data-compact-panel='true'] {
@@ -133,7 +136,7 @@ aside.example-panel[data-compact-panel='true'] {
 
 
 /* Keep labels beside their controls while letting long values shrink. */
-.example-panel .example-panel-content :is(label:has(> select, > input[type='range'], > input[type='date'], > input[type='time']), .example-control-row) {
+.example-panel .example-panel-content :is(label:has(> select, > input[type='range'], > input[type='date'], > input[type='time'], > input[type='number']), .example-control-row) {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -151,7 +154,7 @@ aside.example-panel[data-compact-panel='true'] {
   margin: 0;
   white-space: normal;
 }
-.example-panel .example-panel-content :is(select, button, input[type='date'], input[type='time']) {
+.example-panel .example-panel-content :is(select, button, input[type='date'], input[type='time'], input[type='number']) {
   box-sizing: border-box;
   min-width: 0;
   min-height: var(--panel-control-height);
@@ -169,7 +172,9 @@ aside.example-panel[data-compact-panel='true'] {
   outline-offset: -2px;
 }
 @media (pointer: coarse), (max-width: 996px) {
-  .example-panel .example-panel-content :is(select, button, input[type='date'], input[type='time']) { min-height: 44px; }
-  .example-panel .example-panel-content :is(select, input:not([type='range'])) { font-size: 16px; }
+  .example-panel .example-panel-content :is(select, button, input[type='date'], input[type='time'], input[type='number']) { min-height: 36px; }
   .example-panel > .deck-widget-box > section > header > button { min-height: 44px; }
+}
+@media (pointer: coarse) {
+  .example-panel .example-panel-content :is(select, input:not([type='range'])) { font-size: 16px; }
 }
