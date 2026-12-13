@@ -45,6 +45,11 @@
       "import": "./dist/parser/index.js",
       "require": "./dist/parser/index.cjs"
     },
+    "./columnar-predicate": {
+      "types": "./dist/columnar-predicate.d.ts",
+      "import": "./dist/columnar-predicate.js",
+      "require": "./dist/columnar-predicate.cjs"
+    },
     "./expressions": {
       "types": "./dist/expressions/index.d.ts",
       "import": "./dist/expressions/index.js",

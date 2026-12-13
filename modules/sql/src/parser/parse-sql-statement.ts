@@ -42,11 +42,18 @@ export type SQLSort = Readonly<{
 /** Relational SELECT syntax for callers that implement their own query planner. */
 export type SQLSelectStatement = Readonly<{
   /** Omission represents SELECT *. */
-  select?: readonly Readonly<{expression: Expression; alias?: string}>[];
+  select?: readonly Readonly<{
+    expression: Expression;
+    alias?: string;
+    /** Whole-result window on a SELECT-list aggregate. */
+    over?: true;
+  }>[];
   from: SQLTableBinding;
   joins: readonly SQLJoin[];
   where?: Expression;
   groupBy?: readonly Expression[];
+  /** Filters the grouped result before ordering and pagination. */
+  having?: Expression;
   orderBy?: readonly SQLSort[];
   limit?: number;
   offset?: number;
@@ -96,8 +103,19 @@ function readSelect(reader: RelationalQueryReader): SQLSelectStatement {
     ? undefined
     : readList(reader, () => {
         const expression = reader.selectionExpression();
+        const over = reader.takeKeyword('OVER');
+        if (over) {
+          if (expression.type !== 'CallExpression')
+            throw reader.error('OVER requires an aggregate call');
+          reader.expectSymbol('(');
+          reader.expectSymbol(')');
+        }
         const alias = reader.takeKeyword('AS') ? reader.identifier() : undefined;
-        return {expression, ...(alias === undefined ? {} : {alias})};
+        return {
+          expression,
+          ...(alias === undefined ? {} : {alias}),
+          ...(over ? {over: true as const} : {})
+        };
       });
   reader.expectKeyword('FROM');
   const from = readTable(reader);
@@ -136,12 +154,15 @@ function readSelect(reader: RelationalQueryReader): SQLSelectStatement {
   }
   const where = reader.takeKeyword('WHERE') ? reader.selectionExpression() : undefined;
   const groupBy = readBy(reader, 'GROUP', () => reader.selectionExpression());
+  /** Optional post-aggregation predicate. */
+  const having = reader.takeKeyword('HAVING') ? reader.selectionExpression() : undefined;
   return {
     from,
     joins,
     ...(select ? {select} : {}),
     ...(where ? {where} : {}),
-    ...(groupBy ? {groupBy} : {})
+    ...(groupBy ? {groupBy} : {}),
+    ...(having ? {having} : {})
   };
 }
 

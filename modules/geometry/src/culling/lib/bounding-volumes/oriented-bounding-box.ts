@@ -20,8 +20,6 @@ const scratchOffset = new Vector3();
 const scratchVectorU = new Vector3();
 const scratchVectorV = new Vector3();
 const scratchVectorW = new Vector3();
-const scratchCorner = new Vector3();
-const scratchToCenter = new Vector3();
 
 const MATRIX3 = {
   COLUMN0ROW0: 0,
@@ -95,39 +93,47 @@ export class OrientedBoundingBox implements BoundingVolume {
     return result;
   }
 
+  /**
+   * Returns half the range of dot products between the box and a direction.
+   * A unit direction gives the half-extent in world units. A non-unit direction
+   * scales the result by its length. The box center does not affect the radius.
+   */
+  getProjectedRadius(direction: Readonly<NumericArray>): number {
+    const halfAxes = this.halfAxes;
+    const directionX = direction[0];
+    const directionY = direction[1];
+    const directionZ = direction[2];
+
+    return (
+      Math.abs(
+        directionX * halfAxes[MATRIX3.COLUMN0ROW0] +
+          directionY * halfAxes[MATRIX3.COLUMN0ROW1] +
+          directionZ * halfAxes[MATRIX3.COLUMN0ROW2]
+      ) +
+      Math.abs(
+        directionX * halfAxes[MATRIX3.COLUMN1ROW0] +
+          directionY * halfAxes[MATRIX3.COLUMN1ROW1] +
+          directionZ * halfAxes[MATRIX3.COLUMN1ROW2]
+      ) +
+      Math.abs(
+        directionX * halfAxes[MATRIX3.COLUMN2ROW0] +
+          directionY * halfAxes[MATRIX3.COLUMN2ROW1] +
+          directionZ * halfAxes[MATRIX3.COLUMN2ROW2]
+      )
+    );
+  }
+
   /** Determines which side of a plane the oriented bounding box is located. */
   intersectPlane(plane: Plane): CullingResult {
     const center = this.center;
     const normal = plane.normal;
-    const halfAxes = this.halfAxes;
-
-    const normalX = normal.x;
-    const normalY = normal.y;
-    const normalZ = normal.z;
-
-    // Plane is used as if it is its normal; the first three components are assumed to be normalized
-    const radEffective =
-      Math.abs(
-        normalX * halfAxes[MATRIX3.COLUMN0ROW0] +
-          normalY * halfAxes[MATRIX3.COLUMN0ROW1] +
-          normalZ * halfAxes[MATRIX3.COLUMN0ROW2]
-      ) +
-      Math.abs(
-        normalX * halfAxes[MATRIX3.COLUMN1ROW0] +
-          normalY * halfAxes[MATRIX3.COLUMN1ROW1] +
-          normalZ * halfAxes[MATRIX3.COLUMN1ROW2]
-      ) +
-      Math.abs(
-        normalX * halfAxes[MATRIX3.COLUMN2ROW0] +
-          normalY * halfAxes[MATRIX3.COLUMN2ROW1] +
-          normalZ * halfAxes[MATRIX3.COLUMN2ROW2]
-      );
+    const radius = this.getProjectedRadius(normal);
     const distanceToPlane = normal.dot(center) + plane.distance;
 
-    if (distanceToPlane <= -radEffective) {
+    if (distanceToPlane <= -radius) {
       // The entire box is on the negative side of the plane normal
       return 'outside';
-    } else if (distanceToPlane >= radEffective) {
+    } else if (distanceToPlane >= radius) {
       // The entire box is on the positive side of the plane normal
       return 'inside';
     }
@@ -198,96 +204,15 @@ export class OrientedBoundingBox implements BoundingVolume {
    * @returns Interval (array of length 2) with nearest and farthest distances
    *   on the bounding box from position in direction.
    */
-  // eslint-disable-next-line max-statements
   computePlaneDistances(
     position: readonly number[],
     direction: Vector3,
     result: number[] = [-0, -0]
   ): number[] {
-    let minDist = Number.POSITIVE_INFINITY;
-    let maxDist = Number.NEGATIVE_INFINITY;
-
-    const center = this.center;
-    const halfAxes = this.halfAxes;
-
-    const u = halfAxes.getColumn(0, scratchVectorU);
-    const v = halfAxes.getColumn(1, scratchVectorV);
-    const w = halfAxes.getColumn(2, scratchVectorW);
-
-    // project first corner
-    const corner = scratchCorner.copy(u).add(v).add(w).add(center);
-
-    const toCenter = scratchToCenter.copy(corner).subtract(position);
-    let mag = direction.dot(toCenter);
-
-    minDist = Math.min(mag, minDist);
-    maxDist = Math.max(mag, maxDist);
-
-    // project second corner
-    corner.copy(center).add(u).add(v).subtract(w);
-
-    toCenter.copy(corner).subtract(position);
-    mag = direction.dot(toCenter);
-
-    minDist = Math.min(mag, minDist);
-    maxDist = Math.max(mag, maxDist);
-
-    // project third corner
-    corner.copy(center).add(u).subtract(v).add(w);
-
-    toCenter.copy(corner).subtract(position);
-    mag = direction.dot(toCenter);
-
-    minDist = Math.min(mag, minDist);
-    maxDist = Math.max(mag, maxDist);
-
-    // project fourth corner
-    corner.copy(center).add(u).subtract(v).subtract(w);
-
-    toCenter.copy(corner).subtract(position);
-    mag = direction.dot(toCenter);
-
-    minDist = Math.min(mag, minDist);
-    maxDist = Math.max(mag, maxDist);
-
-    // project fifth corner
-    center.copy(corner).subtract(u).add(v).add(w);
-
-    toCenter.copy(corner).subtract(position);
-    mag = direction.dot(toCenter);
-
-    minDist = Math.min(mag, minDist);
-    maxDist = Math.max(mag, maxDist);
-
-    // project sixth corner
-    center.copy(corner).subtract(u).add(v).subtract(w);
-
-    toCenter.copy(corner).subtract(position);
-    mag = direction.dot(toCenter);
-
-    minDist = Math.min(mag, minDist);
-    maxDist = Math.max(mag, maxDist);
-
-    // project seventh corner
-    center.copy(corner).subtract(u).subtract(v).add(w);
-
-    toCenter.copy(corner).subtract(position);
-    mag = direction.dot(toCenter);
-
-    minDist = Math.min(mag, minDist);
-    maxDist = Math.max(mag, maxDist);
-
-    // project eighth corner
-    center.copy(corner).subtract(u).subtract(v).subtract(w);
-
-    toCenter.copy(corner).subtract(position);
-    mag = direction.dot(toCenter);
-
-    minDist = Math.min(mag, minDist);
-    maxDist = Math.max(mag, maxDist);
-
-    result[0] = minDist;
-    result[1] = maxDist;
+    const centerDistance = direction.dot(scratchOffset.copy(this.center).subtract(position));
+    const radius = this.getProjectedRadius(direction);
+    result[0] = centerDistance - radius;
+    result[1] = centerDistance + radius;
     return result;
   }
 

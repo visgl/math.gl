@@ -163,6 +163,11 @@
           },
           {
             "type": "doc",
+            "id": "modules/core/twkb/README",
+            "label": "@math.gl/core/twkb"
+          },
+          {
+            "type": "doc",
             "id": "modules/core/utf8/README",
             "label": "@math.gl/core/utf8"
           },
@@ -633,6 +638,12 @@
           },
           {
             "type": "category",
+            "label": "@math.gl/earth/celestial",
+            "link": {"type": "doc", "id": "modules/earth/celestial/README"},
+            "items": ["modules/earth/celestial/solar-system-bodies", "modules/earth/celestial/arrow-time-mapping", "modules/earth/celestial/eclipses", "modules/earth/celestial/solar-coordinates"]
+          },
+          {
+            "type": "category",
             "label": "@math.gl/earth/sun",
             "items": [
               "modules/earth/sun/api-reference/sun",
@@ -656,7 +667,9 @@
             "label": "@math.gl/earth/ocean",
             "items": [
               "modules/earth/ocean/api-reference/seawater",
-              "modules/earth/ocean/api-reference/sound"
+              "modules/earth/ocean/api-reference/ctd",
+              "modules/earth/ocean/api-reference/sound",
+              "modules/earth/ocean/api-reference/tide"
             ],
             "link": {
               "type": "doc",
@@ -759,6 +772,11 @@
             "items": [
               "modules/sql/api-reference/parse-expression-string"
             ]
+          },
+          {
+            "type": "doc",
+            "label": "@math.gl/sql/columnar-predicate",
+            "id": "modules/sql/columnar-predicate"
           },
           {
             "type": "category",

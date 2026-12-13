@@ -52,10 +52,10 @@ Sorting is stable, and nulls sort last by default. Counts and sums of integer co
 use Arrow Int64. Supply these relational operations through query options.
 
 Use `queryArrowSQL(sql, tables)` to run relational SQL directly against a map of named
-Arrow tables. Each SELECT supports one `INNER JOIN` or `LEFT JOIN` with an equality
-condition or indexed spatial predicate. SQL also supports column-based grouping,
-top-level aggregate calls, ordering by output columns, and UNION ALL with matching
-output schemas. Trailing ORDER BY, OFFSET, and LIMIT apply to the combined result.
+Arrow tables. Each SELECT supports one `INNER`, `LEFT`, `SEMI`, or `ANTI JOIN` with one or more AND-connected equality
+conditions. INNER and LEFT also accept indexed spatial predicates. SQL supports
+grouped aggregation with HAVING, expression-based ordering, and UNION ALL with
+matching output schemas. Trailing ORDER BY, OFFSET, and LIMIT apply to the combined result.
 Arrow timestamp columns can be used as ordering and grouping keys. Comparisons
 retain the precision of the stored timestamp unit.
 
@@ -67,6 +67,67 @@ const totals = queryArrowSQL(
   new Map([['orders', orders]])
 );
 ```
+
+### Whole-result window aggregates
+
+Use `COUNT(*) OVER ()`, `SUM(amount) OVER ()`, or another built-in aggregate
+directly in the SELECT list to repeat the result across all rows that survive
+the joins and WHERE clause. ORDER BY and LIMIT run afterward. This form uses
+an empty window specification. Partitioning, ordered frames, and grouped
+windows are outside this initial support.
+
+Two sibling `CROSS JOIN UNNEST` or `LEFT JOIN UNNEST` clauses can expand columns
+of the same parent. Their children combine within each parent row. A LEFT
+expansion retains a null row for an empty collection.
+
+### Filter and sort grouped results
+
+`WHERE` selects input rows before aggregation. `HAVING` selects groups after aggregation.
+Only true predicates retain a group. False and null predicates both discard it.
+
+```sql
+SELECT FLOOR(amount) AS bucket, SUM(amount) AS total
+FROM orders
+WHERE amount IS NOT NULL
+GROUP BY bucket
+HAVING COUNT(*) >= 2 AND total > 100
+ORDER BY MAX(amount) DESC NULLS LAST, 1
+LIMIT 10 OFFSET 2
+```
+
+Register `FLOOR` from `@math.gl/sql/math-functions` in the query's `functions` option.
+The query groups by the computed bucket, filters groups with a hidden `COUNT(*)` and
+the projected `total`, then sorts by a hidden `MAX(amount)` and the first SELECT item.
+The returned table contains only `bucket` and `total`.
+
+- `GROUP BY` accepts a source column, a scalar expression, an unambiguous SELECT alias,
+  or a one-based position in an explicit SELECT list. A source column takes precedence
+  over a SELECT alias of the same name.
+- `HAVING` can use projected aliases, group keys, and aggregate calls. Without
+  `GROUP BY`, it can filter a global aggregate. Referencing a source column that is
+  neither grouped nor aggregated is an error.
+- `ORDER BY` accepts source or output expressions and one-based SELECT positions.
+  For grouped results, its source references must be grouped or aggregated.
+  Keys need not be projected. Ties retain input order and nulls sort last by default.
+  On `UNION ALL`, the trailing order refers to combined output column names or positions.
+- `OFFSET` and `LIMIT` apply last. Without `ORDER BY`, pagination uses result order.
+
+### Match or exclude rows with existence joins
+
+Use a `SEMI JOIN` to keep left rows that have a matching right key. Use an
+`ANTI JOIN` to keep the rest.
+
+```sql
+SELECT o.order_id, o.amount
+FROM orders AS o
+SEMI JOIN approved_accounts AS a ON o.account_id = a.account_id
+ORDER BY o.order_id
+```
+
+Both join types retain left row order before ordering and expose only left fields.
+Duplicate right keys do not multiply rows. Null keys do not match, so a left row with
+a null key is omitted by SEMI and retained by ANTI. Qualify the operands when a key
+name appears on both sides. INNER and LEFT continue to emit every matching row pair.
 
 ### Indexed spatial joins
 
@@ -108,18 +169,42 @@ references and returns the assembled trip rows.
 
 For worker execution, see [Workers](worker.md).
 
+### Preparing a projection for multiple inputs
+
+Use `getProjectionColumns` from `@math.gl/sql/expressions` to identify the source
+columns required by a SELECT list before opening the data source. Use
+`prepareArrowProjection` from `@math.gl/sql/query` to bind that SELECT list to
+the source schema once and inspect the output schema before reading any batches.
+
+```ts
+import {getProjectionColumns} from '@math.gl/sql/expressions';
+import {prepareArrowProjection} from '@math.gl/sql/query';
+
+const selections = [{column: 'temperature', as: 'value'}];
+const dependencies = getProjectionColumns(selections); // ['temperature']
+const projection = prepareArrowProjection(inputSchema, selections);
+const output = projection.projectTable(inputTable);
+```
+
+`projection.projectBatch(batch)` returns the output batches for a single input
+batch. Computed vectors can introduce additional chunk boundaries. Uncomputed
+columns share the input buffers.
+
 ### Querying a stream of record batches
 
 `queryArrowTableInBatches(batches, schema, query)` applies the same schema-bound
 WHERE and SELECT as `queryArrowTable` to an iterable or async iterable of
 Arrow record batches. OFFSET and LIMIT apply across the stream, and reaching
-the limit closes the input iterator. Supply the schema up front, including
-for empty inputs. Grouping, sorting, joins and unions use the table engine.
+the limit closes the input iterator. Call `queryArrowTableInBatches(batches, query)`
+to infer the schema from the first batch. In this mode, empty input produces no
+batches and schema-dependent validation starts when the first batch arrives.
+Pass the schema explicitly to validate the query even when the input is empty.
+Grouping, sorting, joins and unions use the table engine.
 
 ```ts
 import {queryArrowTableInBatches} from '@math.gl/sql/query';
 
-for await (const batch of queryArrowTableInBatches(inputBatches, schema, {
+for await (const batch of queryArrowTableInBatches(inputBatches, {
   select: [{column: 'value', as: 'measurement'}],
   limit: 1000
 })) {

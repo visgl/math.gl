@@ -151,14 +151,23 @@ projection algorithm; an alias does not load it.
 
 | Coordinate system                           | Aliases                                                          | Algorithm                     |
 | ------------------------------------------- | ---------------------------------------------------------------- | ----------------------------- |
-| WGS84 longitude/latitude                    | `EPSG:4326`, `WGS84`                                             | Core geographic coordinates   |
+| WGS84 longitude/latitude                    | `EPSG:4326`, `WGS84`, `OGC:CRS84`, `CRS:84`                      | Core geographic coordinates   |
 | NAD83 longitude/latitude                    | `EPSG:4269`                                                      | Core geographic coordinates   |
-| WGS84 longitude/latitude/ellipsoidal height | `EPSG:4979`                                                      | Core geographic coordinates   |
+| WGS84 longitude/latitude/ellipsoidal height | `EPSG:4979`, `OGC:CRS84h`                                        | Core geographic coordinates   |
 | WGS84 geocentric                            | `EPSG:4978`                                                      | `geocentric`                  |
 | Web Mercator                                | `EPSG:3857`, `EPSG:3785`, `GOOGLE`, `EPSG:900913`, `EPSG:102113` | `mercator`                    |
 | WGS84 UTM north                             | `EPSG:32601` through `EPSG:32660`                                | `universalTransverseMercator` |
 | WGS84 UTM south                             | `EPSG:32701` through `EPSG:32760`                                | `universalTransverseMercator` |
 | WGS84 UPS north/south                       | `EPSG:5041`, `EPSG:5042`                                         | `stereographic`               |
+
+The engine also accepts the OGC URN and URI forms of these identifiers, such as
+`urn:ogc:def:crs:EPSG::32631` and `http://www.opengis.net/def/crs/OGC/1.3/CRS84`. It
+normalizes them with [`normalizeCRSIdentifier()`](../crs/api-reference/spatial-reference.md#normalizecrsidentifier)
+before the alias lookup. An application alias for the written spelling takes precedence. A
+versioned EPSG URN or URI, such as `urn:ogc:def:crs:EPSG:9.9:3857`, uses the built-in
+definition of its code. The engine uses longitude/latitude order for `EPSG:4326` and for
+`OGC:CRS84` unless you set `enforceAxis`. To get the authority axis order of a CRS, use
+[`getCRSAuthorityAxisOrder()`](../crs/api-reference/spatial-reference.md#getcrsauthorityaxisorder).
 
 There is no automatic EPSG database lookup or network access. Supply other named
 definitions through aliases or pass an explicit PROJ string, WKT or supported

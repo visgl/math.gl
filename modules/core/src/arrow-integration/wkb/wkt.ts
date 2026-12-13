@@ -9,6 +9,10 @@ import {getWellKnownDimensionSize, inferWellKnownGeometryDimension} from './type
 export type WKTParseOptions = Readonly<{
   /** Infer unmarked coordinate dimensions for legacy WKT such as POINT (1 2 3). */
   inferDimensions?: boolean;
+  /** Allow unmarked collection children to omit inherited trailing ordinates in metadata parsing. */
+  allowMissingInheritedOrdinates?: boolean;
+  /** Maximum number of enclosing collections. Defaults to 64. */
+  maximumDepth?: number;
 }>;
 
 /** One parsed WKT geometry and its semantic dimension, including collection children. */
@@ -16,22 +20,70 @@ export type WKTParseResult = Readonly<{
   geometry: WellKnownGeometry;
   dimension: WellKnownDimension;
   children?: readonly WKTParseResult[];
+  /** Root EWKT SRID, when the input declares one. */
+  srid?: number;
 }>;
 
 /** Parses one WKT geometry, including Z/M/ZM, collections, alternate MultiPoint, and empties. */
 export function parseWKT(text: string, options?: WKTParseOptions): WellKnownGeometry {
-  const parser = new WKTParser(text);
-  const result = parser.parseGeometry('xy', options ?? {}, false);
-  parser.assertComplete();
-  return result.geometry;
+  return parseWKTText(text, options ?? {}, false).geometry;
 }
 
-/** Parses WKT while preserving each geometry's declared or inferred semantic dimension. */
+/** Parses WKT while preserving geometry dimensions and the optional root EWKT SRID. */
 export function parseWKTWithMetadata(text: string, options: WKTParseOptions = {}): WKTParseResult {
-  const parser = new WKTParser(text);
-  const result = parser.parseGeometry('xy', options, true);
+  return parseWKTText(text, options, true);
+}
+
+/** Reads the optional EWKT prefix and parses exactly one geometry. */
+function parseWKTText(
+  text: string,
+  options: WKTParseOptions,
+  validateInheritedDimensions: boolean
+): WKTParseResult {
+  const {parser, srid} = createWKTParser(text, options);
+  const result = parser.parseGeometry('xy', options, validateInheritedDimensions);
   parser.assertComplete();
-  return result;
+  return srid === undefined ? result : {...result, srid};
+}
+
+/** Validates the nesting limit and reads the EWKT prefix shared by both WKT entry points. */
+function createWKTParser(text: string, options: WKTParseOptions) {
+  const maximumDepth = options.maximumDepth ?? 64;
+  if (!Number.isSafeInteger(maximumDepth) || maximumDepth < 0) {
+    throw new Error('WKT maximumDepth must be a non-negative safe integer');
+  }
+  const prefix = /^\s*SRID\s*=\s*(\d+)\s*;/i.exec(text);
+  const srid = prefix ? Number(prefix[1]) : undefined;
+  if (srid !== undefined && (!Number.isSafeInteger(srid) || srid > 0xffffffff)) {
+    throw new Error('WKT SRID must be an unsigned 32-bit integer');
+  }
+  const parser = new WKTParser(prefix ? text.slice(prefix[0].length) : text, maximumDepth);
+  return {parser, srid};
+}
+
+/** Options for counting WKT vertices without materializing geometry. */
+export type WKTScanOptions = WKTParseOptions &
+  Readonly<{
+    /** Stops scanning as soon as this number of vertices is exceeded. */
+    maximumVertices?: number;
+  }>;
+
+/** Counts validated WKT coordinate tuples without building geometry or coordinate arrays. */
+export function countWKTVertices(text: string, options: WKTScanOptions = {}): number {
+  const maximumVertices = options.maximumVertices ?? Infinity;
+  if (
+    maximumVertices !== Infinity &&
+    (!Number.isSafeInteger(maximumVertices) || maximumVertices < 0)
+  ) {
+    throw new Error('WKT maximumVertices must be a non-negative safe integer');
+  }
+  const {parser} = createWKTParser(text, options);
+  let count = 0;
+  parser.scanGeometry('xy', options, () => {
+    if (++count > maximumVertices) throw new Error('WKT vertex count exceeds maximumVertices');
+  });
+  parser.assertComplete();
+  return count;
 }
 
 /** Formats one geometry as WKT using an explicit or tuple-inferred semantic dimension. */
@@ -87,26 +139,85 @@ function isWKTParseResult(value: WellKnownGeometry | WKTParseResult): value is W
 }
 
 class WKTParser {
-  private readonly tokens: string[];
-  private index = 0;
+  /** Sticky grammar with only one token of lookahead. */
+  private readonly tokenPattern =
+    /[A-Za-z_]+|[(),]|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/gy;
+  /** Offset immediately after the most recently read token. */
+  private offset = 0;
+  /** Buffered unread token, or an empty string at end of input. */
+  private lookahead?: string;
 
-  constructor(text: string) {
-    this.tokens = tokenizeWKT(text);
+  /** Initializes the cursor over the geometry body with its nesting limit. */
+  constructor(
+    private readonly text: string,
+    private readonly maximumDepth: number
+  ) {}
+
+  /** Reads a type and its optional dimension marker. */
+  private readHeader(inheritedDimension: WellKnownDimension) {
+    const type = this.takeWord().toUpperCase();
+    const token = this.peek().toUpperCase();
+    const hasExplicitDimension = token === 'Z' || token === 'M' || token === 'ZM';
+    if (hasExplicitDimension) this.take();
+    const dimension: WellKnownDimension =
+      token === 'Z' ? 'xyz' : token === 'M' ? 'xym' : token === 'ZM' ? 'xyzm' : inheritedDimension;
+    return {type, dimension, hasExplicitDimension};
   }
 
+  /** Visits vertex tuples without retaining their ordinates. */
+  scanGeometry(
+    inheritedDimension: WellKnownDimension,
+    options: WKTParseOptions,
+    visitVertex: () => void,
+    depth = 0
+  ): void {
+    if (depth > this.maximumDepth) throw new Error('WKT maximumDepth exceeded');
+    const {type, dimension, hasExplicitDimension} = this.readHeader(inheritedDimension);
+    const coordinateDepth = type === 'GEOMETRYCOLLECTION' ? null : getWKTDepth(type);
+    if (this.peek().toUpperCase() === 'EMPTY') {
+      this.take();
+      return;
+    }
+    if (coordinateDepth === null) {
+      this.expect('(');
+      if (this.peek() !== ')') {
+        do this.scanGeometry(dimension, options, visitVertex, depth + 1);
+        while (this.takeIf(','));
+      }
+      this.expect(')');
+      return;
+    }
+    const infer = options.inferDimensions && !hasExplicitDimension && inheritedDimension === 'xy';
+    let coordinateSize: number | undefined = infer
+      ? undefined
+      : getWellKnownDimensionSize(dimension);
+    this.parseCoordinateNesting(
+      coordinateDepth,
+      coordinateSize ?? null,
+      type === 'MULTIPOINT',
+      size => {
+        coordinateSize ??= size;
+        if (size !== coordinateSize)
+          throw new Error('WKT geometry contains inconsistent coordinate dimensions');
+        visitVertex();
+      }
+    );
+  }
+
+  /** Parses one geometry and checks depth before descending into its children. */
   parseGeometry(
     inheritedDimension: WellKnownDimension,
     options: WKTParseOptions,
-    validateInheritedDimensions: boolean
+    validateInheritedDimensions: boolean,
+    depth = 0
   ): WKTParseResult {
-    const type = this.takeWord().toUpperCase();
-    let dimension = inheritedDimension;
-    let hasExplicitDimension = false;
-    if (['Z', 'M', 'ZM'].includes(this.peek().toUpperCase())) {
-      const token = this.take().toUpperCase();
-      dimension = token === 'Z' ? 'xyz' : token === 'M' ? 'xym' : 'xyzm';
-      hasExplicitDimension = true;
-    }
+    if (depth > this.maximumDepth) throw new Error('WKT maximumDepth exceeded');
+    const {
+      type,
+      dimension: declaredDimension,
+      hasExplicitDimension
+    } = this.readHeader(inheritedDimension);
+    let dimension = declaredDimension;
     const dimensionSize = getWellKnownDimensionSize(dimension);
     if (this.peek().toUpperCase() === 'EMPTY') {
       this.take();
@@ -116,8 +227,11 @@ class WKTParser {
       this.expect('(');
       const children: WKTParseResult[] = [];
       if (this.peek() !== ')') {
-        do children.push(this.parseGeometry(dimension, options, validateInheritedDimensions));
-        while (this.takeIf(','));
+        do {
+          children.push(
+            this.parseGeometry(dimension, options, validateInheritedDimensions, depth + 1)
+          );
+        } while (this.takeIf(','));
       }
       this.expect(')');
       return {
@@ -138,37 +252,48 @@ class WKTParser {
     if (inferDimension) {
       const inferredSize = inferCoordinateSize(coordinateValues);
       if (inferredSize !== null) dimension = getDimensionForSize(inferredSize);
-    } else if (hasExplicitDimension || validateInheritedDimensions) {
+    } else if (
+      hasExplicitDimension ||
+      (validateInheritedDimensions && !options.allowMissingInheritedOrdinates)
+    ) {
       assertCoordinateSize(coordinateValues, dimensionSize);
     }
     return {geometry: makeGeometry(type, coordinates), dimension};
   }
 
   assertComplete(): void {
-    if (this.index !== this.tokens.length) throw new Error(`Unexpected WKT token ${this.peek()}`);
+    if (this.peek()) throw new Error(`Unexpected WKT token ${this.peek()}`);
   }
 
   private parseCoordinateNesting(
     depth: number,
     dimensionSize: number | null,
-    allowEmptyPoints = false
+    allowEmptyPoints = false,
+    visitCoordinate?: (size: number) => void
   ): unknown {
     this.expect('(');
     if (depth === 0) {
-      const coordinate = this.readCoordinate(dimensionSize);
+      const coordinate = this.readCoordinate(dimensionSize, visitCoordinate);
       this.expect(')');
       return coordinate;
     }
-    const values: unknown[] = [];
+    const values: unknown[] | undefined = visitCoordinate ? undefined : [];
     if (this.peek() !== ')') {
       do {
         if (allowEmptyPoints && depth === 1 && this.peek().toUpperCase() === 'EMPTY') {
           this.take();
-          values.push([]);
+          values?.push([]);
         } else if (depth === 1 && this.peek() !== '(') {
-          values.push(this.readCoordinate(dimensionSize));
+          const coordinate = this.readCoordinate(dimensionSize, visitCoordinate);
+          values?.push(coordinate);
         } else {
-          values.push(this.parseCoordinateNesting(depth - 1, dimensionSize));
+          const child = this.parseCoordinateNesting(
+            depth - 1,
+            dimensionSize,
+            false,
+            visitCoordinate
+          );
+          values?.push(child);
         }
       } while (this.takeIf(','));
     }
@@ -176,26 +301,48 @@ class WKTParser {
     return values;
   }
 
-  private readCoordinate(dimensionSize: number | null): number[] {
-    const values: number[] = [];
-    while (
-      (dimensionSize === null || values.length < dimensionSize) &&
-      isNumberToken(this.peek())
-    ) {
-      values.push(Number(this.take()));
+  /** Consumes one tuple, retaining ordinates only when parsing geometry. */
+  private readCoordinate(
+    dimensionSize: number | null,
+    visit?: (size: number) => void
+  ): number[] | undefined {
+    const values: number[] | undefined = visit ? undefined : [];
+    let size = 0;
+    while ((dimensionSize === null || size < dimensionSize) && isNumberToken(this.peek())) {
+      const token = this.take();
+      values?.push(Number(token));
+      size++;
     }
-    if (values.length < 2) throw new Error('WKT coordinate requires at least two numbers');
-    if (values.length > 4) throw new Error('WKT coordinates cannot contain more than four numbers');
+    if (size < 2) throw new Error('WKT coordinate requires at least two numbers');
+    if (size > 4) throw new Error('WKT coordinates cannot contain more than four numbers');
+    visit?.(size);
     return values;
   }
 
   private peek(): string {
-    return this.tokens[this.index] || '';
+    if (this.lookahead !== undefined) return this.lookahead;
+    while (this.offset < this.text.length && /\s/.test(this.text[this.offset]!)) this.offset++;
+    if (this.offset === this.text.length) {
+      this.lookahead = '';
+      return this.lookahead;
+    }
+    this.tokenPattern.lastIndex = this.offset;
+    const match = this.tokenPattern.exec(this.text);
+    if (!match) {
+      throw new Error(
+        `Unexpected WKT character ${JSON.stringify(this.text[this.offset])} at ${this.offset}`
+      );
+    }
+    this.offset = this.tokenPattern.lastIndex;
+    this.lookahead = match[0];
+    return this.lookahead;
   }
 
   private take(): string {
-    if (this.index >= this.tokens.length) throw new Error('Unexpected end of WKT');
-    return this.tokens[this.index++];
+    const token = this.peek();
+    if (!token) throw new Error('Unexpected end of WKT');
+    this.lookahead = undefined;
+    return token;
   }
 
   private takeWord(): string {
@@ -206,7 +353,7 @@ class WKTParser {
 
   private takeIf(token: string): boolean {
     if (this.peek() !== token) return false;
-    this.index++;
+    this.take();
     return true;
   }
 
@@ -254,24 +401,6 @@ function getDimensionForSize(size: number): WellKnownDimension {
     default:
       throw new Error('Unsupported WKT coordinate dimension ' + size);
   }
-}
-
-function tokenizeWKT(text: string): string[] {
-  const tokens: string[] = [];
-  const tokenPattern = /[A-Za-z_]+|[(),]|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/gy;
-  let index = 0;
-  while (index < text.length) {
-    while (index < text.length && /\s/.test(text[index])) index++;
-    if (index === text.length) break;
-    tokenPattern.lastIndex = index;
-    const match = tokenPattern.exec(text);
-    if (!match) {
-      throw new Error(`Unexpected WKT character ${JSON.stringify(text[index])} at ${index}`);
-    }
-    tokens.push(match[0]);
-    index = tokenPattern.lastIndex;
-  }
-  return tokens;
 }
 
 function formatCoordinateNesting(

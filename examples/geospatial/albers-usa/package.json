@@ -10,7 +10,7 @@
     "start-local": "vite --config ../../vite.config.local.mjs"
   },
   "dependencies": {
-    "@deck.gl-community/panels": "10.0.0-alpha.1",
+    "@deck.gl-community/panels": "10.0.0-alpha.4",
     "@math.gl/geospatial": "workspace:*",
     "d3-geo": "^2.0.2"
   },

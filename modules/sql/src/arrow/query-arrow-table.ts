@@ -16,13 +16,13 @@ import {
   getRecordBatchMetadata,
   createRecordBatchWithMetadata,
   validateArrowTableSchema,
-  takeArrowTableRows
+  selectArrowBatchRows
 } from '@math.gl/core/arrow';
 import type {
   ColumnarPredicateParameterValues,
   ParameterizedColumnarPredicate
 } from '../expressions';
-import type {TableQuery} from '../parser/query-types';
+import type {TableQuery, TableSelection} from '../parser/query-types';
 import {compileArrowArray, compileArrowExpression} from './compiler';
 import {compileArrowPredicate} from './predicate';
 import {nullVectorData} from './vector-mask';
@@ -107,23 +107,49 @@ export function executeArrowTableQuery(
   return executeArrowProjection(source, query, undefined, bindPredicate);
 }
 
-/** Selects increasing, unique batch-relative row indices and borrows contiguous runs. */
-export function selectArrowBatchRows(
-  batch: RecordBatch,
-  indexes: readonly number[],
-  schema: Schema
-): RecordBatch | undefined {
-  if (!indexes.length) return undefined;
-  if (indexes.length === batch.numRows) return batch;
-  const start = indexes[0]!;
-  if (indexes[indexes.length - 1]! - start + 1 === indexes.length) {
-    return createRecordBatchWithMetadata(
-      batch.schema,
-      batch.data.slice(start, indexes.length),
-      getRecordBatchMetadata(batch)
-    );
-  }
-  return takeArrowTableRows(new Table(schema, [batch]), Int32Array.from(indexes)).batches[0];
+/** A reusable SELECT projection bound to one Arrow input schema. */
+export interface PreparedArrowProjection {
+  /** Output fields in selection order, available before any rows arrive. */
+  readonly schema: Schema;
+  /** Projects one batch, preserving batch metadata and sharing uncomputed buffers. */
+  projectBatch(batch: RecordBatch): RecordBatch[];
+  /** Projects all batches of a schema-compatible table. */
+  projectTable(table: Table): Table;
+}
+
+/** Prepares plain, computed, and fixed-size array projections for compatible Arrow inputs. */
+export function prepareArrowProjection(
+  inputSchema: Schema,
+  select: readonly TableSelection[],
+  {functions, signal}: Pick<ArrowBatchQuery, 'functions' | 'signal'> = {}
+): PreparedArrowProjection {
+  const plan = compileArrowQuery(inputSchema, {functions, signal, select});
+  return {
+    schema: plan.schema,
+    projectBatch(batch) {
+      signal?.throwIfAborted();
+      if (batch.schema !== inputSchema) {
+        validateArrowTableSchema(new Table(batch.schema, []), inputSchema, {
+          rejectExtraFields: true,
+          schemaName: 'projection input schema'
+        });
+      }
+      return Array.from(plan.execute(batch, true));
+    },
+    projectTable(table) {
+      signal?.throwIfAborted();
+      if (table.schema !== inputSchema) {
+        validateArrowTableSchema(table, inputSchema, {
+          rejectExtraFields: true,
+          schemaName: 'projection input schema'
+        });
+      }
+      return new Table(
+        plan.schema,
+        table.batches.flatMap(batch => Array.from(plan.execute(batch, true)))
+      );
+    }
+  };
 }
 
 /** Executes an already filtered input, optionally binding prepared projection calls. */
@@ -142,18 +168,38 @@ export function executeArrowProjection(
   return new Table(plan.schema, result);
 }
 
-/** Streams a linear Arrow query with global pagination and source backpressure. */
-export async function* queryArrowTableInBatches(
+/** Streams a linear Arrow query using the supplied schema, even for empty input. */
+export function queryArrowTableInBatches(
   input: AsyncIterable<RecordBatch> | Iterable<RecordBatch>,
   inputSchema: Schema,
-  query: ArrowStreamingQuery = {}
+  query?: ArrowStreamingQuery
+): AsyncIterable<RecordBatch>;
+
+/** Streams a linear Arrow query using the first batch's schema. */
+export function queryArrowTableInBatches(
+  input: AsyncIterable<RecordBatch> | Iterable<RecordBatch>,
+  query?: ArrowStreamingQuery
+): AsyncIterable<RecordBatch>;
+
+/** Compiles against the explicit or inferred schema and preserves input backpressure. */
+export async function* queryArrowTableInBatches(
+  input: AsyncIterable<RecordBatch> | Iterable<RecordBatch>,
+  schemaOrQuery: Schema | ArrowStreamingQuery = {},
+  explicitQuery: ArrowStreamingQuery = {}
 ): AsyncIterable<RecordBatch> {
+  const hasExplicitSchema = 'fields' in schemaOrQuery;
+  let inputSchema = hasExplicitSchema ? schemaOrQuery : undefined;
+  const query = hasExplicitSchema ? explicitQuery : schemaOrQuery;
   query.signal?.throwIfAborted();
   validatePagination(query.offset ?? 0, query.limit);
-  const plan = compileArrowQuery(inputSchema, query, undefined, compileArrowPredicate);
-  if (plan.done()) return;
+  let plan = inputSchema
+    ? compileArrowQuery(inputSchema, query, undefined, compileArrowPredicate)
+    : undefined;
+  if (plan?.done() || query.limit === 0) return;
   for await (const batch of input) {
     query.signal?.throwIfAborted();
+    inputSchema ??= batch.schema;
+    plan ??= compileArrowQuery(inputSchema, query, undefined, compileArrowPredicate);
     if (batch.schema !== inputSchema) {
       validateArrowTableSchema(new Table(batch.schema, []), inputSchema, {
         rejectExtraFields: true,

@@ -13,9 +13,28 @@ import {bundleRuntime} from '../modules/geospatial/scripts/projection/benchmark-
 const root = fileURLToPath(new URL('../', import.meta.url));
 const directory = mkdtempSync(join(tmpdir(), 'mathgl-tree-shaking-'));
 const probes = [
+  ...['parseTWKB', 'writeTWKB'].map(symbol => ({
+    symbol,
+    packages: ['@math.gl/core/twkb'],
+    forbidden: [/apache-arrow/, /arrow-integration/, /\/sql\//, /\/tasks\//],
+    budget: 3200
+  })),
+  {
+    symbol: 'projectArrowTable',
+    packages: ['@math.gl/core/arrow'],
+    forbidden: [/@math\.gl\/sql/, /sql\/(src|dist)\//, /arrow-integration\/geoarrow-utils\//, /vendor\/jsep/],
+    budget: 240000
+  },
+  {
+    symbol: 'bindColumnarPredicateParameters',
+    packages: ['@math.gl/sql/columnar-predicate'],
+    forbidden: [/apache-arrow/, /vendor\/jsep/, /predicate-expression/, /expressions\/ast\./],
+    budget: 4000
+  },
   {symbol: "createArrowColumns", packages: ["@math.gl/sql/arrow"], forbidden: [/sql\/(src|dist)\/scales\//], budget: 307000},
   // SQL text includes indexed spatial joins and excludes the portable predicate normalizer.
-  {symbol:'queryArrowSQL', packages:['@math.gl/sql/query'], forbidden:[/predicate-expression/,/arrow\/(query-worker|worker)/,/sql\/src\/(math|color)\//,/geoarrow-functions\./,/loaders.gl/,/geospatial\//], budget:356000},
+  // The SQL entry point includes fixed-width casts and relational clause binding.
+  {symbol:'queryArrowSQL', packages:['@math.gl/sql/query'], forbidden:[/parse-utf8-number-exact\./,/decimal-to-binary\./,/predicate-expression/,/arrow\/(query-worker|worker)/,/sql\/src\/(math|color)\//,/geoarrow-functions\./,/loaders.gl/,/geospatial\//], budget:364500},
 
   ...['sweepTerrainRotatingCapsule', 'sweepTerrainRotatingSphere'].map(symbol => ({
     symbol, packages: ['@math.gl/geospatial/terrain'],
@@ -77,10 +96,11 @@ const probes = [
 
   // Measured with explicit numeric, dictionary, binary and temporal CAST targets and SQL pattern operators.
   // Named scalar/binary parameter binding and expression IN syntax are part of each parser.
-  // Published consumers with snapshot binding measure 17,588 / approximately 19,702 with UNNEST / 28,441 bytes; keep dependency exclusions intact.
-  {symbol: 'parseSQLSelect', packages: ['@math.gl/sql/parser'], forbidden: [/parse-sql-predicate/, /sql-predicate-schema/, /bind-sql-predicate/, /apache-arrow/, /loaders.gl/, /zod/], budget: 17850},
-  {symbol: 'parseSQLSelectStatement', packages: ['@math.gl/sql/parser'], forbidden: [/parse-sql-predicate/, /sql-predicate-schema/, /bind-sql-predicate/, /apache-arrow/, /loaders.gl/, /zod/], budget: 20100},
-  {symbol: 'parseSQLQuery', packages: ['@math.gl/sql/parser'], forbidden: [/apache-arrow/, /loaders.gl/, /zod/], budget: 28750},
+  // Published consumers with fixed-width list casts measure 17,927 / 20,428 / 28,797 bytes.
+  {symbol: 'parseSQLSelect', packages: ['@math.gl/sql/parser'], forbidden: [/parse-sql-predicate/, /sql-predicate-schema/, /bind-sql-predicate/, /apache-arrow/, /loaders.gl/, /zod/], budget: 17950},
+  // HAVING adds a predicate to the shared SELECT grammar.
+  {symbol: 'parseSQLSelectStatement', packages: ['@math.gl/sql/parser'], forbidden: [/parse-sql-predicate/, /sql-predicate-schema/, /bind-sql-predicate/, /apache-arrow/, /loaders.gl/, /zod/], budget: 20700},
+  {symbol: 'parseSQLQuery', packages: ['@math.gl/sql/parser'], forbidden: [/apache-arrow/, /loaders.gl/, /zod/], budget: 28850},
 
   {symbol: 'bindColumnarPredicateParameters', packages: ['@math.gl/sql/expressions'], forbidden: [/apache-arrow/, /arrow\//], budget: 4000},
   {symbol:'spheroidToCartesian', packages:['@math.gl/core/matrix'], forbidden:[/mat4/, /vec[234]/, /expressions/, /\/sql\//], budget:1000},
@@ -116,6 +136,13 @@ const probes = [
     packages: ['@math.gl/geospatial/crs'],
     forbidden: [/\/resolver\./, /\/projection\//, /\/wkt-crs\./],
     budget: 6000
+  },
+  {
+    // Reads WKT axes, so it may include the WKT syntax reader, but no projection engine.
+    symbol: 'getCRSAuthorityAxisOrder',
+    packages: ['@math.gl/geospatial/crs'],
+    forbidden: [/\/resolver\./, /\/projection\//, /\/proj-string\./, /proj-wasm/, /proj4/, /\/core\//],
+    budget: 14000
   },
   {
     symbol: 'createCRSResolver',
