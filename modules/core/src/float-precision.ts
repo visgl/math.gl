@@ -5,9 +5,10 @@
 /**
  * Float64 to float32 helpers for large-coordinate rendering.
  *
- * Applications keep positions in float64 (JavaScript numbers). The GPU gets float32 values,
- * either as a high/low pair or relative to an origin that follows the viewer. Each function
- * rounds with `Math.fround` (IEEE 754 round to nearest, ties to even).
+ * Applications keep positions in float64 (JavaScript numbers). The GPU gets float32 values
+ * relative to an origin that follows the viewer. Each function rounds with `Math.fround`
+ * (IEEE 754 round to nearest, ties to even). For the high/low split, use `fp64ify` and
+ * `fp64LowPart` from `@luma.gl/shaders`.
  */
 import type {NumericArray} from './types';
 
@@ -64,53 +65,6 @@ export function getFloat32Spacing(value: number): number {
   const exponent = ((float64View.getUint16(0) >> 4) & 0x7ff) - 1023;
   // Below 2^-126 (float32 subnormal values, and zero) the spacing stays 2^-149.
   return 2 ** (Math.max(exponent, FLOAT32_MIN_EXPONENT) - 23);
-}
-
-/**
- * Splits a float64 value into a float32 pair, `high = fround(value)` and
- * `low = fround(value - high)`. This is the "fp64" split of the luma.gl and deck.gl shaders
- * (`fp64ify`, the `positions64Low` attribute).
- *
- * The subtraction `value - high` is exact. For `|value| >= 2^-101`, `high + low` differs from
- * `value` by at most `getFloat32Spacing(value) / 2^26`, a relative error of at most 2^-49.
- * Below `2^-101`, the error is at most 2^-150.
- *
- * @param value - A number that rounds to a finite float32 value.
- * @returns `[high, low]`, two float32 values.
- * @throws RangeError if `value` is not finite or is outside the float32 range.
- */
-export function splitFloat64(value: number): [high: number, low: number] {
-  const high = roundToFloat32(value, 'value');
-  return [high, Math.fround(value - high)];
-}
-
-/**
- * Splits each value of an array with {@link splitFloat64}. The high parts go into `high`, the
- * low parts into `low`, at the same index. These are the two attribute buffers that deck.gl
- * reads for a 64-bit position (`positions` and `positions64Low`).
- *
- * @param values - Numbers that round to finite float32 values.
- * @param high - Optional storage for the high parts, at least `values.length` long.
- * @param low - Optional storage for the low parts, at least `values.length` long.
- * @returns The `high` and `low` arrays.
- * @throws RangeError if a value is not finite or is outside the float32 range, or if a
- *   storage array is too short. A thrown error can leave the earlier values written.
- */
-export function splitFloat64Array(
-  values: ArrayLike<number>,
-  high: Float32Array = new Float32Array(values.length),
-  low: Float32Array = new Float32Array(values.length)
-): {high: Float32Array; low: Float32Array} {
-  if (high.length < values.length || low.length < values.length) {
-    throw new RangeError(`high and low must have at least ${values.length} elements`);
-  }
-  for (let i = 0; i < values.length; i++) {
-    const value = values[i];
-    const highPart = roundToFloat32(value, `values[${i}]`);
-    high[i] = highPart;
-    low[i] = value - highPart;
-  }
-  return {high, low};
 }
 
 /** Options of {@link subtractOrigin}. */
@@ -180,47 +134,8 @@ export function subtractOrigin(
 }
 
 /**
- * Moves a column-major 4x4 matrix into a frame whose origin is at `origin`:
- * `out = translation(-origin) * matrix`, in float64.
- *
- * For an affine matrix (last row `0, 0, 0, 1`), such as a model matrix, the rotation and scale
- * part does not change and the translation becomes `translation - origin`, with one float64
- * rounding. Round `out` to float32 after this call, not before. For a view matrix, which goes
- * from world to eye, use `mat4.translate(out, view, origin)` instead.
- *
- * @param out - The result. It can be the same array as `matrix`.
- * @param matrix - A column-major 4x4 matrix of finite values.
- * @param origin - The new origin `[x, y, z]`, finite, in the frame of the matrix result.
- * @returns `out`.
- * @throws RangeError if `matrix` does not have 16 finite values or `origin` does not have 3
- *   finite values.
- */
-export function subtractOriginFromMatrix4<T extends NumericArray>(
-  out: T,
-  matrix: ArrayLike<number>,
-  origin: ArrayLike<number>
-): T {
-  if (matrix.length !== 16) {
-    throw new RangeError(`matrix must have 16 elements, got ${matrix.length}`);
-  }
-  if (origin.length !== 3) {
-    throw new RangeError(`origin must have 3 components, got ${origin.length}`);
-  }
-  checkFinite(matrix, 'matrix');
-  checkFinite(origin, 'origin');
-  for (let column = 0; column < 4; column++) {
-    const w = matrix[column * 4 + 3];
-    for (let row = 0; row < 3; row++) {
-      out[column * 4 + row] = matrix[column * 4 + row] - origin[row] * w;
-    }
-    out[column * 4 + 3] = w;
-  }
-  return out;
-}
-
-/**
- * Converts an origin move into a float32 shift, and carries the part that float32 cannot hold
- * into the next move.
+ * Converts an origin move into a float32 shift, and updates `remainder` with the part that
+ * float32 cannot hold, for the next move.
  *
  * Use it for float32 state that you cannot compute again from float64 values after the origin
  * moves, for example particle or trail positions that stay on the GPU. Subtract `out` from that
@@ -247,7 +162,7 @@ export function subtractOriginFromMatrix4<T extends NumericArray>(
  *   `Float32Array`, or if the shift is outside the float32 range. A thrown error leaves `out`
  *   and `remainder` unchanged.
  */
-export function getOriginShift<T extends NumericArray>(
+export function updateOriginShift<T extends NumericArray>(
   out: T,
   previousOrigin: ArrayLike<number>,
   nextOrigin: ArrayLike<number>,

@@ -1,7 +1,7 @@
 # Float precision
 
 <p class="badges">
-  <img src="https://img.shields.io/badge/From-v5.0-blue.svg?style=flat-square" alt="From v5.0" />
+  <img src="https://img.shields.io/badge/From-v5.1-blue.svg?style=flat-square" alt="From v5.1" />
 </p>
 
 Use these `@math.gl/core` functions to send float64 positions to a GPU that reads float32.
@@ -15,18 +15,13 @@ There are two methods:
   viewer moves far from it. deck.gl `coordinateOrigin` and its offset coordinate systems use
   this method.
 - **High/low split.** Store each value as two float32 values, `high + low`. The shader adds
-  the two parts with float64-like arithmetic. luma.gl `fp64ify` and the deck.gl
-  `positions64Low` attribute use this split.
+  the two parts with float64-like arithmetic. Use `fp64ify` and `fp64LowPart` from
+  `@luma.gl/shaders` for this split. The deck.gl `positions64Low` attribute uses it.
+
+The functions on this page are for origin subtraction.
 
 ```typescript
-import {
-  getFloat32Spacing,
-  splitFloat64,
-  splitFloat64Array,
-  subtractOrigin,
-  subtractOriginFromMatrix4,
-  getOriginShift
-} from '@math.gl/core/matrix';
+import {getFloat32Spacing, subtractOrigin, updateOriginShift} from '@math.gl/core/matrix';
 
 const positions = new Float64Array([4462401221997.05, 229825307562.78, -107360971771.64]);
 getFloat32Spacing(positions[0]); // 524288: float32 values near Neptune are 524 km apart.
@@ -34,9 +29,6 @@ getFloat32Spacing(positions[0]); // 524288: float32 values near Neptune are 524 
 // Floating origin: subtract in float64, round once.
 const origin = [4462400000000, 229825000000, -107360000000];
 const relative = subtractOrigin(positions, origin); // Float32Array [1221997, 307562.78125, -971771.625]
-
-// High/low split for a float64 shader.
-const {high, low} = splitFloat64Array(positions);
 ```
 
 All functions round with `Math.fround`: IEEE 754 round to nearest, ties to even. Non-finite
@@ -45,13 +37,14 @@ input throws `RangeError`, and so does a value that rounds to an infinite float3
 
 ## Precision
 
-The table gives the error of a body centre in the tangram.gl solar-system example. The unit is
-1e6 km, the Sun is at the origin, and the time is 2026-11-19T00:00:00Z.
+The table gives the float32 error of each component of the Neptune position in the example
+above, in metres.
 
-| Body    | float32 error of the centre | Bound from `getFloat32Spacing` | Limb point, origin at the centre |
-| ------- | --------------------------- | ------------------------------ | -------------------------------- |
-| Earth   | 4.4 km                      | 5.4 km                         | below 0.3 m                      |
-| Neptune | 145.3 km                    | 244.3 km                       | below 1 m                        |
+| Component | Rounded directly | Bound from `getFloat32Spacing` | After `subtractOrigin` | Bound |
+| --------- | ---------------- | ------------------------------ | ---------------------- | ----- |
+| x         | 68,243 m         | 262,144 m                      | 0.050 m                | 0.063 m |
+| y         | 7,253 m          | 8,192 m                        | 0.001 m                | 0.016 m |
+| z         | 3,068 m          | 4,096 m                        | 0.015 m                | 0.031 m |
 
 The error of a float32 value changes from one position to the next. The bound does not.
 
@@ -63,20 +56,6 @@ Returns the distance between adjacent float32 values at the magnitude of `value`
 `2^e <= |value| < 2^(e+1)` the spacing is `2^(e-23)`. Below `2^-126` it is `2^-149`. Rounding to
 float32 moves a value by at most half the spacing. Use it to state the precision of a buffer,
 or to find the distance at which to move a floating origin.
-
-#### `splitFloat64(value: number): [high: number, low: number]`
-
-Returns `high = Math.fround(value)` and `low = Math.fround(value - high)`. The subtraction is
-exact. For `|value| >= 2^-101`, `high + low` differs from `value` by at most
-`getFloat32Spacing(value) / 2^26`, a relative error of at most 2^-49. Below `2^-101` the error is
-at most 2^-150. The worst case is just below the midpoint of two float32 values, for example
-`2^e * (1 + 2^-24 - 2^-49)`.
-
-#### `splitFloat64Array(values, high?, low?): {high: Float32Array, low: Float32Array}`
-
-Applies `splitFloat64` to each value. The high parts go into `high` and the low parts into
-`low`, at the same index. This is the layout of the deck.gl `positions` and `positions64Low`
-attributes. The two optional arrays must have at least `values.length` elements.
 
 #### `subtractOrigin(positions, origin, options?): Float32Array`
 
@@ -94,20 +73,26 @@ half of `getFloat32Spacing(position - origin)`, plus one float64 rounding. If yo
 position and the origin to float32 first, the error is up to half of
 `getFloat32Spacing(position)`. The gain is about `|position| / |position - origin|`.
 
-#### `subtractOriginFromMatrix4(out, matrix, origin): out`
+#### Matrices in an origin frame
 
-Sets `out = translation(-origin) * matrix` for a column-major 4x4 matrix, in float64. For an
-affine matrix such as a model matrix, the rotation and scale do not change, and the
-translation becomes `translation - origin` with one float64 rounding. Round `out` to float32
-after the call. `out` can be `matrix`.
+To move a model matrix into the frame of an origin, multiply it by `translation(-origin)` on
+the left in float64, then round the result to float32:
 
-A view matrix goes from world to eye. To use it with origin-relative positions, multiply it by
-`translation(origin)` on the right: `mat4.translate(out, view, origin)`.
+```typescript
+import {mat4} from '@math.gl/core/matrix';
 
-#### `getOriginShift(out, previousOrigin, nextOrigin, remainder): out`
+const translation = mat4.fromTranslation([], [-origin[0], -origin[1], -origin[2]]);
+const modelInOriginFrame = mat4.multiply([], translation, modelMatrix);
+```
 
-Converts an origin move into a float32 shift, and carries the part that float32 cannot hold
-into the next move. Use it only for float32 state that you cannot compute again from float64
+For an affine matrix the rotation and scale do not change, and the translation becomes
+`translation - origin`. A view matrix goes from world to eye. To use it with origin-relative
+positions, multiply it by `translation(origin)` on the right: `mat4.translate(out, view, origin)`.
+
+#### `updateOriginShift(out, previousOrigin, nextOrigin, remainder): out`
+
+Converts an origin move into a float32 shift, and updates `remainder` with the part that
+float32 cannot hold, for the next move. Use it only for float32 state that you cannot compute again from float64
 values, for example particle or trail positions that stay on the GPU. Subtract `out` from that
 state at each move.
 
@@ -124,7 +109,7 @@ shifts plus `remainder` equals the total move, apart from one float64 rounding p
 ```typescript
 const remainder = [0, 0, 0];
 const shift = new Float32Array(3);
-getOriginShift(shift, previousOrigin, nextOrigin, remainder);
+updateOriginShift(shift, previousOrigin, nextOrigin, remainder);
 // Upload `shift`; a shader or compute pass subtracts it from each stored position.
 ```
 
@@ -145,5 +130,5 @@ better than 1 mm.
 
 After the origin moves, compute the positions and the matrices again from the float64 values.
 Do not add the origin change to float32 values: that adds a float32 rounding at each move. If
-the float32 values cannot be computed again, use `getOriginShift`, so that the shifts do not
+the float32 values cannot be computed again, use `updateOriginShift`, so that the shifts do not
 drift.

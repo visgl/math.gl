@@ -3,14 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Original float32 rounding checks. Planet positions are Astronomy Engine (MIT) values, stored as numbers; no upstream code.
 import {expect, test} from 'vitest';
-import {
-  getFloat32Spacing,
-  splitFloat64,
-  splitFloat64Array,
-  subtractOrigin,
-  subtractOriginFromMatrix4,
-  getOriginShift
-} from '@math.gl/core/matrix';
+import {getFloat32Spacing, mat4, subtractOrigin, updateOriginShift} from '@math.gl/core/matrix';
 
 /** Seeded uniform random numbers in [0, 1) (mulberry32), so that each run checks the same values. */
 function createRandom(seed: number): () => number {
@@ -35,11 +28,6 @@ function getNextFloat32(value: number): number {
 function getMedian(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[sorted.length >> 1];
-}
-
-/** Ignores the sign of a zero, so that `toEqual` compares numbers only. */
-function withoutNegativeZero(values: ArrayLike<number>): number[] {
-  return Array.from(values, value => value + 0);
 }
 
 /** Numbers that are not finite. */
@@ -89,91 +77,6 @@ test('getFloat32Spacing#matches the bit-level distance to the next float32', () 
 test('getFloat32Spacing#throws RangeError outside the domain', () => {
   for (const value of [...NON_FINITE, ...OUTSIDE_FLOAT32]) {
     expect(() => getFloat32Spacing(value)).toThrow(RangeError);
-  }
-});
-
-test('splitFloat64#exact values', () => {
-  expect(splitFloat64(2 ** 30 + 0.75)).toEqual([2 ** 30, 0.75]);
-  // One astronomical unit in metres.
-  expect(splitFloat64(149597870700)).toEqual([149597863936, 6764]);
-  expect(splitFloat64(-1.5)).toEqual([-1.5, 0]);
-  expect(withoutNegativeZero(splitFloat64(0))).toEqual([0, 0]);
-  // A tie rounds to the even float32 value: down here, and up in the next case.
-  expect(splitFloat64(1 + 2 ** -24)).toEqual([1, 2 ** -24]);
-  expect(splitFloat64(1 + 3 * 2 ** -24)).toEqual([1 + 2 ** -22, -(2 ** -24)]);
-  // The high part rounds up to the next power of two.
-  expect(splitFloat64(2 - 2 ** -30)).toEqual([2, -(2 ** -30)]);
-});
-
-test('splitFloat64#high + low keeps the float64 value for values from 1e-3 to 1e12', () => {
-  const random = createRandom(2);
-  let worst = 0;
-  for (let i = 0; i < 20000; i++) {
-    const value = (random() < 0.5 ? -1 : 1) * 10 ** (-3 + 15 * random());
-    const [high, low] = splitFloat64(value);
-    expect(Math.fround(high)).toBe(high);
-    expect(Math.fround(low)).toBe(low);
-    const error = Math.abs(value - (high + low));
-    const bound = getFloat32Spacing(value) * 2 ** -26;
-    expect(error).toBeLessThanOrEqual(bound);
-    worst = Math.max(worst, error / bound);
-  }
-  // The bound is not loose: random values come near it.
-  expect(worst).toBeGreaterThan(0.9);
-});
-
-test('splitFloat64#worst case after each power of two', () => {
-  for (let exponent = -101; exponent <= 127; exponent++) {
-    // Just below the midpoint of two float32 values: high rounds down, and value - high is a
-    // tie on the float32 grid of the low part, which rounds up to 2^(e-24).
-    const value = 2 ** exponent * (1 + 2 ** -24 - 2 ** -49);
-    const [high, low] = splitFloat64(value);
-    expect(high).toBe(2 ** exponent);
-    expect(low).toBe(2 ** (exponent - 24));
-    expect(value - (high + low)).toBe(-(2 ** (exponent - 49)));
-    expect(Math.abs(value - (high + low))).toBe(getFloat32Spacing(value) * 2 ** -26);
-  }
-  // Below 2^-101 the low part is subnormal: the error is at most 2^-150.
-  for (let exponent = -149; exponent < -101; exponent++) {
-    const value = 2 ** exponent * (1 + 2 ** -24 - 2 ** -49);
-    const [high, low] = splitFloat64(value);
-    expect(Math.abs(value - (high + low))).toBeLessThanOrEqual(2 ** -150);
-  }
-});
-
-test('splitFloat64#throws RangeError outside the domain', () => {
-  for (const value of [...NON_FINITE, ...OUTSIDE_FLOAT32]) {
-    expect(() => splitFloat64(value)).toThrow(RangeError);
-  }
-});
-
-test('splitFloat64Array#writes the high and low buffers', () => {
-  const values = new Float64Array([149597870700, -(2 ** 30 + 0.75), 1 + 3 * 2 ** -24]);
-  const {high, low} = splitFloat64Array(values);
-  expect(Array.from(high)).toEqual([149597863936, -(2 ** 30), 1 + 2 ** -22]);
-  expect(Array.from(low)).toEqual([6764, -0.75, -(2 ** -24)]);
-  expect(high).toBeInstanceOf(Float32Array);
-
-  const random = createRandom(3);
-  const many = Array.from({length: 1000}, () => (random() - 0.5) * 1e12);
-  const highTarget = new Float32Array(1001);
-  const lowTarget = new Float32Array(1001);
-  const result = splitFloat64Array(many, highTarget, lowTarget);
-  expect(result.high).toBe(highTarget);
-  expect(result.low).toBe(lowTarget);
-  for (let i = 0; i < many.length; i++) {
-    expect([highTarget[i], lowTarget[i]]).toEqual(splitFloat64(many[i]));
-  }
-  expect(highTarget[1000]).toBe(0);
-});
-
-test('splitFloat64Array#throws RangeError for bad input', () => {
-  expect(() => splitFloat64Array([1, 2], new Float32Array(1))).toThrow(RangeError);
-  expect(() => splitFloat64Array([1, 2], new Float32Array(2), new Float32Array(1))).toThrow(
-    RangeError
-  );
-  for (const value of [...NON_FINITE, ...OUTSIDE_FLOAT32]) {
-    expect(() => splitFloat64Array([1, value])).toThrow(RangeError);
   }
 });
 
@@ -321,62 +224,20 @@ test('subtractOrigin#beats naive float32 by the expected factor', () => {
   expect(getMedian(gainOverExpected)).toBeLessThan(1.5);
 });
 
-test('subtractOriginFromMatrix4#affine matrix', () => {
+test('float precision#the mat4 form of a model matrix in an origin frame', () => {
   // Column-major: a rotation of 90 degrees about z, a scale of 2, and a translation at 1 AU.
   const matrix = [0, 2, 0, 0, -2, 0, 0, 0, 0, 0, 2, 0, 149597870700.25, -3e11, 12.5, 1];
   const origin = [149597870000, -3e11 + 0.5, 10];
-  const out = subtractOriginFromMatrix4(new Float64Array(16), matrix, origin);
+  const translation = mat4.fromTranslation([], [-origin[0], -origin[1], -origin[2]]);
+  const out = mat4.multiply([], translation, matrix);
   expect(Array.from(out)).toEqual([0, 2, 0, 0, -2, 0, 0, 0, 0, 0, 2, 0, 700.25, -0.5, 2.5, 1]);
-  // After the call, float32 keeps the translation.
+  // After the subtraction, float32 keeps the translation.
   expect(Array.from(new Float32Array(out)).slice(12)).toEqual([700.25, -0.5, 2.5, 1]);
-
-  // The output can be the input.
-  const inPlace = matrix.slice();
-  expect(subtractOriginFromMatrix4(inPlace, inPlace, origin)).toBe(inPlace);
-  expect(inPlace).toEqual(Array.from(out));
 });
 
-test('subtractOriginFromMatrix4#is translation(-origin) * matrix for any matrix', () => {
-  const random = createRandom(5);
-  for (let i = 0; i < 100; i++) {
-    // Small integers keep every product and sum exact.
-    const matrix = Array.from({length: 16}, () => Math.floor(random() * 21) - 10);
-    const origin = Array.from({length: 3}, () => Math.floor(random() * 21) - 10);
-    const translation = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -origin[0], -origin[1], -origin[2], 1];
-    const expected = new Array(16).fill(0);
-    for (let column = 0; column < 4; column++) {
-      for (let row = 0; row < 4; row++) {
-        for (let k = 0; k < 4; k++) {
-          expected[column * 4 + row] += translation[k * 4 + row] * matrix[column * 4 + k];
-        }
-      }
-    }
-    const out = subtractOriginFromMatrix4(new Array(16), matrix, origin);
-    expect(withoutNegativeZero(out)).toEqual(withoutNegativeZero(expected));
-  }
-});
-
-test('subtractOriginFromMatrix4#throws RangeError for bad input', () => {
-  const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-  expect(() => subtractOriginFromMatrix4([], identity.slice(0, 15), [0, 0, 0])).toThrow(RangeError);
-  expect(() => subtractOriginFromMatrix4([], identity, [0, 0])).toThrow(RangeError);
-  for (const value of NON_FINITE) {
-    for (let i = 0; i < 16; i++) {
-      const matrix = identity.slice();
-      matrix[i] = value;
-      expect(() => subtractOriginFromMatrix4([], matrix, [0, 0, 0])).toThrow(RangeError);
-    }
-    for (let i = 0; i < 3; i++) {
-      const origin = [0, 0, 0];
-      origin[i] = value;
-      expect(() => subtractOriginFromMatrix4([], identity, origin)).toThrow(RangeError);
-    }
-  }
-});
-
-test('getOriginShift#exact values', () => {
+test('updateOriginShift#exact values', () => {
   const remainder = [0, 0, 0];
-  const out = getOriginShift(
+  const out = updateOriginShift(
     new Float32Array(3),
     [0, 0, 0],
     [16777217, 0.1, -1000000.3],
@@ -390,14 +251,14 @@ test('getOriginShift#exact values', () => {
   expect(out[2] + remainder[2]).toBe(-1000000.3);
 
   // The next move of 1 adds the carried 1: the shift is 2, and nothing is left to carry.
-  getOriginShift(out, [16777217, 0.1, -1000000.3], [16777218, 0.1, -1000000.3], remainder);
+  updateOriginShift(out, [16777217, 0.1, -1000000.3], [16777218, 0.1, -1000000.3], remainder);
   expect(out[0]).toBe(2);
   expect(remainder[0]).toBe(0);
   // A component that does not move releases its carried part.
   expect(out[1]).toBe(Math.fround(0.1 - Math.fround(0.1)));
 });
 
-test('getOriginShift#shifts do not drift over many moves', () => {
+test('updateOriginShift#shifts do not drift over many moves', () => {
   const step = 1000000.3; // fround(step) = 1000000.3125: 12.5 mm too far at each move.
   const moves = 1000;
   const remainder = [0];
@@ -405,7 +266,7 @@ test('getOriginShift#shifts do not drift over many moves', () => {
   let sumOfShifts = 0;
   let naiveSum = 0;
   for (let k = 0; k < moves; k++) {
-    getOriginShift(out, [k * step], [(k + 1) * step], remainder);
+    updateOriginShift(out, [k * step], [(k + 1) * step], remainder);
     expect(out[0]).toBe(Math.fround(out[0]));
     sumOfShifts += out[0];
     naiveSum += Math.fround(step);
@@ -422,21 +283,21 @@ test('getOriginShift#shifts do not drift over many moves', () => {
   expect(naiveDrift / drift).toBeGreaterThan(100);
 });
 
-test('getOriginShift#out can be an origin, and 1 to 4 components work', () => {
+test('updateOriginShift#out can be an origin, and 1 to 4 components work', () => {
   const previous = [1e9 + 0.25, 2, 3, 4];
   const remainder = new Float64Array(4);
-  getOriginShift(previous, previous, [2e9 + 0.75, 3, 5, 8], remainder);
+  updateOriginShift(previous, previous, [2e9 + 0.75, 3, 5, 8], remainder);
   expect(previous).toEqual([Math.fround(1e9 + 0.5), 1, 2, 4]);
   expect(remainder[0]).toBe(1e9 + 0.5 - Math.fround(1e9 + 0.5));
 
   const next = [7.1];
   const one = [0];
-  getOriginShift(next, [0], next, one);
+  updateOriginShift(next, [0], next, one);
   expect(next[0]).toBe(Math.fround(7.1));
   expect(next[0] + one[0]).toBe(7.1);
 });
 
-test('getOriginShift#throws RangeError and changes nothing for bad input', () => {
+test('updateOriginShift#throws RangeError and changes nothing for bad input', () => {
   const out = [9, 9, 9];
   const remainder = [0.5, 0.5, 0.5];
   const check = (call: () => unknown) => {
@@ -444,15 +305,15 @@ test('getOriginShift#throws RangeError and changes nothing for bad input', () =>
     expect(out).toEqual([9, 9, 9]);
     expect(remainder).toEqual([0.5, 0.5, 0.5]);
   };
-  check(() => getOriginShift(out, [], [], []));
-  check(() => getOriginShift(out, [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]));
-  check(() => getOriginShift(out, [0, 0], [0, 0, 0], remainder));
-  check(() => getOriginShift(out, [0, 0, 0], [0, 0, 0], [0, 0]));
-  check(() => getOriginShift([0, 0], [0, 0, 0], [0, 0, 0], remainder));
-  check(() => getOriginShift(out, [0, 0, 0], [0, 0, 0], new Float32Array(3)));
-  check(() => getOriginShift(out, [0, NaN, 0], [0, 0, 0], remainder));
-  check(() => getOriginShift(out, [0, 0, 0], [0, 0, Infinity], remainder));
-  check(() => getOriginShift(out, [0, 0, 0], [0, 0, 0], [0, NaN, 0]));
+  check(() => updateOriginShift(out, [], [], []));
+  check(() => updateOriginShift(out, [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]));
+  check(() => updateOriginShift(out, [0, 0], [0, 0, 0], remainder));
+  check(() => updateOriginShift(out, [0, 0, 0], [0, 0, 0], [0, 0]));
+  check(() => updateOriginShift([0, 0], [0, 0, 0], [0, 0, 0], remainder));
+  check(() => updateOriginShift(out, [0, 0, 0], [0, 0, 0], new Float32Array(3)));
+  check(() => updateOriginShift(out, [0, NaN, 0], [0, 0, 0], remainder));
+  check(() => updateOriginShift(out, [0, 0, 0], [0, 0, Infinity], remainder));
+  check(() => updateOriginShift(out, [0, 0, 0], [0, 0, 0], [0, NaN, 0]));
   // The second component overflows float32; the first must not be written.
-  check(() => getOriginShift(out, [0, 0, 0], [1, 1e39, 0], remainder));
+  check(() => updateOriginShift(out, [0, 0, 0], [1, 1e39, 0], remainder));
 });
