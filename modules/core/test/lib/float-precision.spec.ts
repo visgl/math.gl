@@ -121,8 +121,15 @@ test('subtractOrigin#throws RangeError for bad input', () => {
     /must be a multiple of the stride/
   );
   expect(() =>
-    subtractOrigin([1, 2, 3, 4, 5, 6], [0, 0, 0], {target: new Float32Array(5)})
+    subtractOrigin([1, 2, 3, 4, 5, 6], [0, 0, 0], {
+      target: new Float32Array(5)
+    })
   ).toThrow(/target must have at least 6 elements/);
+  // A target that starts inside positions after its first element would overwrite unread input.
+  const shared = new Float32Array([10, 20, 30, 40]);
+  expect(() => subtractOrigin(shared.subarray(0, 3), [1], {target: shared.subarray(1)})).toThrow(
+    /target must not start inside positions/
+  );
   for (const value of [...NON_FINITE, ...OUTSIDE_FLOAT32]) {
     expect(() => subtractOrigin([1, 2, value], [0, 0, 0])).toThrow(RangeError);
   }
@@ -153,7 +160,7 @@ function getErrorKm(actual: ArrayLike<number>, expected: ArrayLike<number>): num
 
 /** The largest float32 rounding error of a 3D point, in km. */
 function getFloat32BoundKm(point: number[]): number {
-  return Math.hypot(...point.map(value => getFloat32Spacing(value) / 2)) * UNIT_KM;
+  return Math.hypot(...point.map((value) => getFloat32Spacing(value) / 2)) * UNIT_KM;
 }
 
 test('subtractOrigin#body centres at solar-system scale', () => {
@@ -297,6 +304,13 @@ test('updateOriginShift#out can be an origin, and 1 to 4 components work', () =>
   expect(next[0] + one[0]).toBe(7.1);
 });
 
+test('subtractOrigin#packs in place from the same start', () => {
+  // Writes stay behind reads, so the same array with a wider stride packs correctly.
+  const buffer = new Float32Array([11, 12, 99, 21, 22, 99]);
+  const result = subtractOrigin(buffer, [1, 2], {stride: 3, target: buffer});
+  expect(Array.from(result.subarray(0, 4))).toEqual([10, 10, 20, 20]);
+});
+
 test('updateOriginShift#throws RangeError and changes nothing for bad input', () => {
   const out = [9, 9, 9];
   const remainder = [0.5, 0.5, 0.5];
@@ -311,6 +325,8 @@ test('updateOriginShift#throws RangeError and changes nothing for bad input', ()
   check(() => updateOriginShift(out, [0, 0, 0], [0, 0, 0], [0, 0]));
   check(() => updateOriginShift([0, 0], [0, 0, 0], [0, 0, 0], remainder));
   check(() => updateOriginShift(out, [0, 0, 0], [0, 0, 0], new Float32Array(3)));
+  check(() => updateOriginShift(out, [0, 0, 0], [0, 0, 0], new Int32Array(3)));
+  check(() => updateOriginShift(new Int32Array(3), [0, 0, 0], [0.5, 0, 0], remainder));
   check(() => updateOriginShift(out, [0, NaN, 0], [0, 0, 0], remainder));
   check(() => updateOriginShift(out, [0, 0, 0], [0, 0, Infinity], remainder));
   check(() => updateOriginShift(out, [0, 0, 0], [0, 0, 0], [0, NaN, 0]));

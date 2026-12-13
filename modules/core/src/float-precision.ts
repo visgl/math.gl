@@ -47,6 +47,26 @@ function checkFinite(values: ArrayLike<number>, name: string): void {
 }
 
 /**
+ * Checks that an array can hold any number with no rounding to an integer or to float16.
+ * @param values - The array to check.
+ * @param name - The name of the array in the error message.
+ * @param allowFloat32 - Whether a `Float32Array` is accepted.
+ * @throws RangeError if `values` is a typed array of another element type.
+ */
+function checkFloatStorage(values: ArrayLike<number>, name: string, allowFloat32: boolean): void {
+  if (
+    ArrayBuffer.isView(values) &&
+    !(values instanceof Float64Array) &&
+    !(allowFloat32 && values instanceof Float32Array)
+  ) {
+    const accepted = allowFloat32
+      ? 'an array, a Float32Array or a Float64Array'
+      : 'an array or a Float64Array';
+    throw new RangeError(`${name} must be ${accepted}`);
+  }
+}
+
+/**
  * Returns the spacing of the float32 values at the magnitude of `value`: the distance from
  * `|value|` to the next larger float32 value when `|value|` is a float32 value.
  *
@@ -76,7 +96,10 @@ export type SubtractOriginOptions = {
   stride?: number;
   /**
    * Storage for the result, at least `count * origin.length` long, where `count` is
-   * `positions.length / stride`. The default is a new `Float32Array`.
+   * `positions.length / stride`. The default is a new `Float32Array`. It can be the same array as
+   * `positions`, or start at the same element, to pack the result in place. It must not start
+   * inside `positions` after its first element, because then a write can change a position that
+   * is not read yet.
    */
   target?: Float32Array;
 };
@@ -86,7 +109,8 @@ export type SubtractOriginOptions = {
  *
  * Each result component has an error of at most half of `getFloat32Spacing(position - origin)`,
  * plus one float64 rounding. Rounding the position and the origin to float32 first (the naive
- * way) gives an error of up to half of `getFloat32Spacing(position)` per value. The gain is about
+ * way) moves each of them by up to half of `getFloat32Spacing(position)`, so their difference can
+ * be off by a full spacing, plus a rounding of the difference. The gain is about
  * `|position| / |position - origin|`.
  *
  * @param positions - Positions, `stride` elements per position. The length must be a multiple
@@ -96,7 +120,8 @@ export type SubtractOriginOptions = {
  * @returns `count * origin.length` float32 values, packed with no gaps.
  * @throws RangeError if the origin is not finite or has a length outside 1 to 4, if the stride
  *   is not an integer of at least `origin.length`, if the length of `positions` is not a
- *   multiple of the stride, if `target` is too short, or if a position is not finite or its
+ *   multiple of the stride, if `target` is too short or starts inside `positions` after its first
+ *   element, or if a position is not finite or its
  *   difference from the origin is outside the float32 range. A thrown error can leave the
  *   earlier values written.
  */
@@ -124,6 +149,15 @@ export function subtractOrigin(
   if (target.length < count * size) {
     throw new RangeError(`target must have at least ${count * size} elements`);
   }
+  // Writes never pass reads when target starts at or before positions in the same buffer.
+  if (
+    ArrayBuffer.isView(positions) &&
+    positions.buffer === target.buffer &&
+    target.byteOffset > positions.byteOffset &&
+    target.byteOffset < positions.byteOffset + positions.byteLength
+  ) {
+    throw new RangeError('target must not start inside positions after its first element');
+  }
   for (let i = 0; i < count; i++) {
     for (let j = 0; j < size; j++) {
       const index = i * stride + j;
@@ -150,16 +184,17 @@ export function subtractOrigin(
  *
  * Start with a remainder of zeros. Keep the same remainder array for all moves of one origin.
  *
- * @param out - Storage for the shift, at least `nextOrigin.length` long. It can be the same
- *   array as `previousOrigin` or `nextOrigin`.
+ * @param out - Storage for the shift, at least `nextOrigin.length` long: an array, a
+ *   `Float32Array` or a `Float64Array`. It can be the same array as `previousOrigin` or
+ *   `nextOrigin`.
  * @param previousOrigin - The origin before the move, 1 to 4 finite components.
  * @param nextOrigin - The origin after the move, with the same number of components.
  * @param remainder - The carried part, with the same number of components, in float64. The
- *   function reads it and writes the new value into it. A `Float32Array` is not accepted,
- *   because it cannot hold the remainder.
+ *   function reads it and writes the new value into it. Use an array or a `Float64Array`: other
+ *   typed arrays cannot hold the remainder.
  * @returns `out`.
- * @throws RangeError if a length is wrong, if an input value is not finite, if `remainder` is a
- *   `Float32Array`, or if the shift is outside the float32 range. A thrown error leaves `out`
+ * @throws RangeError if a length is wrong, if an input value is not finite, if `out` or
+ *   `remainder` is a typed array that cannot hold its values, or if the shift is outside the float32 range. A thrown error leaves `out`
  *   and `remainder` unchanged.
  */
 export function updateOriginShift<T extends NumericArray>(
@@ -178,9 +213,8 @@ export function updateOriginShift<T extends NumericArray>(
   if (out.length < size) {
     throw new RangeError(`out must have at least ${size} elements`);
   }
-  if (remainder instanceof Float32Array) {
-    throw new RangeError('remainder must hold float64 values: use an array or a Float64Array');
-  }
+  checkFloatStorage(out, 'out', true);
+  checkFloatStorage(remainder, 'remainder', false);
   checkFinite(previousOrigin, 'previousOrigin');
   checkFinite(nextOrigin, 'nextOrigin');
   checkFinite(remainder, 'remainder');

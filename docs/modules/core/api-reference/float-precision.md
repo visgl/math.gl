@@ -67,11 +67,14 @@ Returns `fround(position - origin)` for each position, with the subtraction in f
 - `options.stride`: elements from one position to the next. The default is `origin.length`.
   Elements after the first `origin.length` of each position are not read.
 - `options.target`: a `Float32Array` for the result, at least `count * origin.length` long.
+  It can be `positions` itself, or start at the same element, to pack the result in place. It
+  must not start inside `positions` after its first element.
 
 The result is packed: `origin.length` values per position. Each value has an error of at most
 half of `getFloat32Spacing(position - origin)`, plus one float64 rounding. If you round the
-position and the origin to float32 first, the error is up to half of
-`getFloat32Spacing(position)`. The gain is about `|position| / |position - origin|`.
+position and the origin to float32 first, each of them moves by up to half of
+`getFloat32Spacing(position)`, so their difference can be off by a full spacing. The gain is
+about `|position| / |position - origin|`.
 
 #### Matrices in an origin frame
 
@@ -96,10 +99,11 @@ float32 cannot hold, for the next move. Use it only for float32 state that you c
 values, for example particle or trail positions that stay on the GPU. Subtract `out` from that
 state at each move.
 
-- `out`: storage for the shift, at least `nextOrigin.length` long. It can be one of the origins.
+- `out`: storage for the shift, at least `nextOrigin.length` long: an array, a `Float32Array`
+  or a `Float64Array`. It can be one of the origins.
 - `previousOrigin`, `nextOrigin`: 1 to 4 finite components, the same number in each.
-- `remainder`: the carried part, in float64 (an array or a `Float64Array`, not a
-  `Float32Array`). Start with zeros, and keep the same array for all moves of one origin. The
+- `remainder`: the carried part, in float64: an array or a `Float64Array`. Other typed arrays
+  cannot hold it. Start with zeros, and keep the same array for all moves of one origin. The
   function reads it and writes the new value into it.
 
 The function computes `delta = nextOrigin - previousOrigin + remainder` in float64, then sets
