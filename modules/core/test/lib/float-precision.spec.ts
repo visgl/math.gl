@@ -160,7 +160,7 @@ function getErrorKm(actual: ArrayLike<number>, expected: ArrayLike<number>): num
 
 /** The largest float32 rounding error of a 3D point, in km. */
 function getFloat32BoundKm(point: number[]): number {
-  return Math.hypot(...point.map((value) => getFloat32Spacing(value) / 2)) * UNIT_KM;
+  return Math.hypot(...point.map(value => getFloat32Spacing(value) / 2)) * UNIT_KM;
 }
 
 test('subtractOrigin#body centres at solar-system scale', () => {
