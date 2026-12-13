@@ -258,7 +258,9 @@ export class SimulationClock {
       if (this.catchUpPolicy === 'skip') {
         // Past 2^53 ticks, `passedTicks - ticks` would round. 'lag' never adds passedTicks.
         if (!Number.isSafeInteger(passedTicks)) {
-          throw new RangeError('SimulationClock skip passed more ticks than the safe integer range');
+          throw new RangeError(
+            'SimulationClock skip passed more ticks than the safe integer range'
+          );
         }
         skippedTicks = passedTicks - ticks;
       } else {

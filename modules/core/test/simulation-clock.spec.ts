@@ -978,7 +978,7 @@ it('SimulationClock keeps the error of a seek until the remainder is exact', () 
 });
 
 it('SimulationClock matches exact tick arithmetic over mixed seeks, rates and advances', () => {
-  const milliseconds = [1, 7, 10, 16, 33, 40, 50, 100, 250, 1000].map((ms) => nominal(ms));
+  const milliseconds = [1, 7, 10, 16, 33, 40, 50, 100, 250, 1000].map(ms => nominal(ms));
   milliseconds.push(nominal(1000, 60));
   const rates = [1, 2, 3, 0.5, -1, -3, 60, 1000, YEAR, -YEAR];
   const seeks = [
