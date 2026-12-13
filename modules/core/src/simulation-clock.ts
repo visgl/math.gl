@@ -1,7 +1,6 @@
 // math.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import type {NumericArray} from './types';
 
 /**
  * What the clock does when one advance passes more ticks than `maxTicksPerAdvance`.
@@ -468,7 +467,7 @@ export class SimulationClock {
    * exact solution, use {@link SimulationClock.evaluate}.
    * @param previous State at tick `getRenderTickIndex()`.
    * @param next State at tick `getRenderTickIndex() + 1`.
-   * @param interpolator Function that blends two states, for example {@link interpolateTickState} or a quaternion slerp.
+   * @param interpolator Function that blends two states, for example `lerp` or a quaternion slerp.
    * @returns The value that `interpolator` returns.
    */
   interpolate<StateT>(
@@ -478,65 +477,6 @@ export class SimulationClock {
   ): StateT {
     return interpolator(previous, next, this.getTickAlpha());
   }
-}
-
-/**
- * Linearly interpolates between the states at two adjacent ticks.
- * @param previous State at the earlier tick.
- * @param next State at the later tick.
- * @param alpha Fraction of the tick interval after `previous`. Finite.
- * @returns `previous + alpha * (next - previous)`.
- * @throws RangeError if `alpha` is not finite.
- */
-export function interpolateTickState(previous: number, next: number, alpha: number): number;
-/**
- * Linearly interpolates each component of two vector states at adjacent ticks.
- * @param previous State at the earlier tick.
- * @param next State at the later tick, with the same length as `previous`.
- * @param alpha Fraction of the tick interval after `previous`. Finite.
- * @param out Optional output with at least the length of `previous`. It can be `previous` or `next`.
- * @returns `out`, or a new number array.
- * @throws RangeError if `alpha` is not finite or if a length does not match.
- */
-export function interpolateTickState<OutT extends NumericArray = number[]>(
-  previous: Readonly<NumericArray>,
-  next: Readonly<NumericArray>,
-  alpha: number,
-  out?: OutT
-): OutT;
-/**
- * Implementation of the {@link interpolateTickState} overloads.
- * @param previous State at the earlier tick.
- * @param next State at the later tick.
- * @param alpha Fraction of the tick interval after `previous`.
- * @param out Optional vector output.
- * @returns The interpolated number or vector.
- */
-export function interpolateTickState(
-  previous: number | Readonly<NumericArray>,
-  next: number | Readonly<NumericArray>,
-  alpha: number,
-  out?: NumericArray
-): number | NumericArray {
-  if (!Number.isFinite(alpha)) {
-    throw new RangeError('interpolateTickState alpha must be finite');
-  }
-  if (typeof previous === 'number' && typeof next === 'number') {
-    return previous + alpha * (next - previous);
-  }
-  if (typeof previous === 'number' || typeof next === 'number' || previous.length !== next.length) {
-    throw new RangeError(
-      'interpolateTickState states must both be numbers or have the same length'
-    );
-  }
-  const result = out ?? new Array<number>(previous.length);
-  if (result.length < previous.length) {
-    throw new RangeError('interpolateTickState output is shorter than the state');
-  }
-  for (let i = 0; i < previous.length; i++) {
-    result[i] = previous[i] + alpha * (next[i] - previous[i]);
-  }
-  return result;
 }
 
 /**

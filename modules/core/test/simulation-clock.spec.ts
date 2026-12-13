@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {expect, it} from 'vitest';
-import {SimulationClock, interpolateTickState, quat} from '@math.gl/core/matrix';
-import type {SimulationClockAdvance} from '@math.gl/core/matrix';
+import {SimulationClock, lerp, quat} from '@math.gl/core/matrix';
+import type {NumericArray, SimulationClockAdvance} from '@math.gl/core/matrix';
 
 const YEAR = 365.25 * 86400;
 
@@ -43,10 +43,6 @@ it('SimulationClock rejects invalid options and input with RangeError', () => {
   expect(() => clock.seek(NaN)).toThrow(RangeError);
   expect(() => clock.seek(1e300)).toThrow(RangeError);
   expect(clock.getTime()).toBe(0);
-
-  expect(() => interpolateTickState(0, 1, NaN)).toThrow(RangeError);
-  expect(() => interpolateTickState([0, 1], [0], 0.5)).toThrow(RangeError);
-  expect(() => interpolateTickState([0, 1], [0, 1], 0.5, [0])).toThrow(RangeError);
 });
 
 it('SimulationClock keeps the defaults and reuses the result object', () => {
@@ -262,17 +258,11 @@ it('SimulationClock seeks to a time and reports tick times', () => {
   expect(clock.getTime()).toBe(99.75);
 });
 
-it('interpolateTickState blends numbers and vectors, and the clock accepts other interpolators', () => {
-  expect(interpolateTickState(2, 4, 0.25)).toBe(2.5);
-  expect(interpolateTickState([0, 10, -2], [4, 20, 2], 0.5)).toEqual([2, 15, 0]);
-  const previous = new Float64Array([1, 2]);
-  expect(interpolateTickState(previous, [3, 6], 0.5, previous)).toBe(previous);
-  expect(Array.from(previous)).toEqual([2, 4]);
-
+it('SimulationClock interpolates numbers and vectors with lerp, and accepts other interpolators', () => {
   const clock = new SimulationClock({tickInterval: 0.2});
   clock.advance(250);
-  expect(clock.interpolate<number>(10, 20, interpolateTickState)).toBeCloseTo(12.5, 12);
-  const blended = clock.interpolate([0, 0], [8, -8], interpolateTickState);
+  expect(clock.interpolate<number>(10, 20, lerp)).toBeCloseTo(12.5, 12);
+  const blended = clock.interpolate<NumericArray>([0, 0], [8, -8], lerp);
   expect(blended[0]).toBeCloseTo(2, 12);
   expect(blended[1]).toBeCloseTo(-2, 12);
 
@@ -348,10 +338,10 @@ it('SimulationClock evaluates the exact motion between ticks, where a blend cuts
   expect(exact[1]).toBeCloseTo(expected[1], 14);
   expect(Math.hypot(exact[0], exact[1])).toBeCloseTo(1, 14);
 
-  const blended = clock.interpolate(
+  const blended = clock.interpolate<NumericArray>(
     positionAt(renderTick),
     positionAt(renderTick + 1),
-    interpolateTickState
+    lerp
   );
   // The chord at mid-tick is inside the circle by 1 - cos(pi / 8).
   expect(1 - Math.hypot(blended[0], blended[1])).toBeCloseTo(1 - Math.cos(Math.PI / 8), 12);
