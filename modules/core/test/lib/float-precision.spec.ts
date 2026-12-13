@@ -311,6 +311,18 @@ test('subtractOrigin#packs in place from the same start', () => {
   expect(Array.from(result.subarray(0, 4))).toEqual([10, 10, 20, 20]);
 });
 
+// node:vm exists only in Node; the browser project skips this test.
+const isNode = typeof process !== 'undefined' && Boolean(process.versions?.node);
+test.skipIf(!isNode)('updateOriginShift#accepts float arrays from another realm', async () => {
+  const {runInNewContext} = await import('node:vm');
+  const out = runInNewContext('new Float32Array(1)') as Float32Array;
+  const remainder = runInNewContext('new Float64Array(1)') as Float64Array;
+  expect(out instanceof Float32Array).toBe(false);
+  updateOriginShift(out, [0], [0.1], remainder);
+  expect(out[0]).toBe(Math.fround(0.1));
+  expect(out[0] + remainder[0]).toBe(0.1);
+});
+
 test('updateOriginShift#throws RangeError and changes nothing for bad input', () => {
   const out = [9, 9, 9];
   const remainder = [0.5, 0.5, 0.5];

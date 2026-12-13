@@ -54,11 +54,13 @@ function checkFinite(values: ArrayLike<number>, name: string): void {
  * @throws RangeError if `values` is a typed array of another element type.
  */
 function checkFloatStorage(values: ArrayLike<number>, name: string, allowFloat32: boolean): void {
-  if (
-    ArrayBuffer.isView(values) &&
-    !(values instanceof Float64Array) &&
-    !(allowFloat32 && values instanceof Float32Array)
-  ) {
+  if (!ArrayBuffer.isView(values)) {
+    return;
+  }
+  // Read the type tag, not instanceof, so that arrays from another realm (an iframe or a Node VM)
+  // are accepted.
+  const type = Object.prototype.toString.call(values).slice(8, -1);
+  if (type !== 'Float64Array' && !(allowFloat32 && type === 'Float32Array')) {
     const accepted = allowFloat32
       ? 'an array, a Float32Array or a Float64Array'
       : 'an array or a Float64Array';
