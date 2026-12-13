@@ -4,8 +4,10 @@
 
 import {expect, test} from 'vitest';
 import {
+  countWKTVertices,
   inspectWKBHeader,
   parseWKB,
+  parseWKTWithMetadata,
   scanWKB,
   visitWKB,
   WKBBuilder,
@@ -69,6 +71,29 @@ test('visitWKB traverses nested mixed-endian geometry without row objects', () =
   ).toBe(collection.length);
   expect(geometryTypes).toEqual(['GeometryCollection', 'Point', 'Point']);
   expect(coordinates).toEqual([1, 2, 3, 4]);
+});
+
+test('visitWKB exposes ring coordinate offsets relative to the input view', () => {
+  const polygon = writePolygonWithBuilder({dimension: 'xyzm', byteOrder: 'big-endian'});
+  const padded = new Uint8Array(12 + polygon.length);
+  const input = padded.subarray(3);
+  const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
+  view.setUint8(0, 1);
+  view.setUint32(1, 6, true);
+  view.setUint32(5, 1, true);
+  input.set(polygon, 9);
+
+  const rings: number[][] = [];
+  expect(
+    visitWKB(input, {
+      ring: (pointCount, ringIndex, depth, byteOffset) => {
+        rings.push([pointCount, ringIndex, depth, byteOffset]);
+      }
+    })
+  ).toBe(input.length);
+  expect(rings).toEqual([[5, 0, 1, 22]]);
+  expect(view.getFloat64(rings[0][3] + 16, false)).toBe(10);
+  expect(() => visitWKB(input.subarray(0, -1), {})).toThrow(/Unexpected end of WKB/);
 });
 
 test('scanWKB combines family counts, nesting, rings, coordinates, and XYZM bounds', () => {
@@ -386,4 +411,75 @@ test('Every WKB array offset is validated before writing, including null rows', 
     expect(() => WKBBuilder.writeGeometryArray(writers, new Int32Array(offsets), values)).toThrow();
     expect(values.every(value => value === 0xaa)).toBe(true);
   }
+});
+
+test('writes nested WKT collection members with their own WKB dimensions', () => {
+  const parsed = parseWKTWithMetadata(
+    'GEOMETRYCOLLECTION (POINT Z (1 2 3), GEOMETRYCOLLECTION (POINT M (4 5 6), POINT (7 8)))'
+  );
+  const bytes = writeWKB(parsed);
+  const result = parseWKB(bytes, {captureMembers: true});
+  expect(result.geometry).toEqual(parsed.geometry);
+  expect(result.dimension).toBe('xy');
+  expect(result.members?.map(member => inspectWKBHeader(member).dimension)).toEqual(['xyz', 'xy']);
+  const nested = parseWKB(result.members![1]!, {captureMembers: true});
+  expect(nested.members?.map(member => inspectWKBHeader(member).dimension)).toEqual(['xym', 'xy']);
+
+  const overridden = parseWKB(writeWKB(parsed, 'xy'), {captureMembers: true});
+  expect(overridden.members?.map(member => inspectWKBHeader(member).dimension)).toEqual([
+    'xy',
+    'xy'
+  ]);
+});
+
+test('counts WKT vertices through nested collections, respecting empties and limits', () => {
+  const text =
+    'GEOMETRYCOLLECTION (MULTIPOINT (EMPTY, (0 1), 2 3), LINESTRING Z (0 0 0, 1 1 1), POINT EMPTY)';
+  expect(countWKTVertices(text)).toBe(4);
+  expect(countWKTVertices(text, {maximumVertices: 4})).toBe(4);
+  expect(() => countWKTVertices(text, {maximumVertices: 3})).toThrow(/exceeds maximumVertices/);
+  expect(countWKTVertices('LINESTRING (0 0 0, 1 1 1)', {inferDimensions: true})).toBe(2);
+  expect(() => countWKTVertices('LINESTRING (0 0 0, 1 1)', {inferDimensions: true})).toThrow(
+    /inconsistent coordinate dimensions/
+  );
+});
+
+test('normalizes only all-NaN WKB points when requested, including collection members', () => {
+  const bytes = writeWKB(
+    {
+      type: 'GeometryCollection',
+      geometries: [
+        {type: 'Point', coordinates: []},
+        {type: 'MultiPoint', coordinates: [[], [1, NaN], [2, 3]]}
+      ]
+    },
+    'xy'
+  );
+  expect(parseWKB(bytes).geometry).toEqual({
+    type: 'GeometryCollection',
+    geometries: [
+      {type: 'Point', coordinates: [NaN, NaN]},
+      {
+        type: 'MultiPoint',
+        coordinates: [
+          [NaN, NaN],
+          [1, NaN],
+          [2, 3]
+        ]
+      }
+    ]
+  });
+  expect(parseWKB(bytes, {normalizeEmptyPoints: true}).geometry).toEqual({
+    type: 'GeometryCollection',
+    geometries: [
+      {type: 'Point', coordinates: []},
+      {type: 'MultiPoint', coordinates: [[], [1, NaN], [2, 3]]}
+    ]
+  });
+});
+
+test('countWKTVertices accepts EWKT and respects the collection nesting limit', () => {
+  const text = 'SRID=4326;GEOMETRYCOLLECTION (POINT (1 2))';
+  expect(countWKTVertices(text, {maximumDepth: 1})).toBe(1);
+  expect(() => countWKTVertices(text, {maximumDepth: 0})).toThrow(/maximumDepth exceeded/);
 });

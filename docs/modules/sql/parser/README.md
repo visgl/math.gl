@@ -49,7 +49,7 @@ An injected WHERE parser can define a different predicate language.
 | Aggregation and distinct rows         | ❌      | No aggregate functions, `GROUP BY`, `HAVING`, or `DISTINCT`.                                                                                      |
 | Joins and nested queries              | ❌      | No joins, subqueries, CTEs (`WITH`), or set operations such as `UNION`.                                                                           |
 | Table aliases and qualified wildcards | ❌      | No `FROM cities AS c` or `SELECT c.*`.                                                                                                            |
-| Window functions                      | ❌      | No `OVER` or window definitions.                                                                                                                  |
+| Window functions                      | ❌      | Use the relational parser for whole-result aggregate windows. |
 | Data and schema changes               | ❌      | No `INSERT`, `UPDATE`, `DELETE`, `CREATE`, or other mutation statements.                                                                          |
 | Comments and scripts                  | ❌      | No SQL comments or multiple statements.                                                                                                           |
 
@@ -85,6 +85,11 @@ Without `parseWhere`, this function rejects statements containing WHERE.
 ## Relational SELECT
 
 Use `parseSQLSelectStatement()` when your application owns the query planner.
+
+`parseSQLSelectStatement()` and `parseSQLSelectCompound()` recognize direct
+SELECT-list aggregate calls with empty `OVER ()`. The select item has
+`over: true` so executors can apply window semantics. Partitioned, ordered,
+and named windows are outside this grammar.
 It returns projection, source, join, filter, grouping, sorting, and pagination clauses
 without resolving names or executing the query.
 
@@ -99,7 +104,7 @@ const statement = parseSQLSelectStatement(
 ```
 
 The parser supports table aliases, qualified column references, INNER, LEFT,
-SEMI, and ANTI joins with ON conditions, GROUP BY, ORDER BY with optional null
+SEMI, and ANTI joins with ON conditions, GROUP BY, HAVING, ORDER BY with optional null
 placement, LIMIT, OFFSET, and SQL line comments. Aggregate calls are expression nodes. COUNT(*)
 is a call with a wildcard identifier argument marked `sqlWildcard: true`. The caller validates the supported
 join conditions and aggregate functions and binds parameters. Use
@@ -119,8 +124,14 @@ retain their exact case. Use `POWER(x, y)` and `MOD(x, y)`; SQL does not accept 
 `ARRAY[x + 1, SIN(angle), 0]` has a fixed width known at compilation. Arrow evaluation
 infers the widest floating component type; integer-only arrays use Float64. Explicit casts
 such as `ARRAY[x, y]::REAL[2]` select Float16/32/64 precision and check finite overflow.
+
+Cast an existing numeric Arrow list with `coordinates::ARRAY[3]` to preserve
+its component type, or use `coordinates::FLOAT32[3]` to set component precision.
+The result is an Arrow FixedSizeList. Every non-null list must already have the
+specified width. A null list or a null component produces a null tuple.
+
 Any null component produces a null tuple with zero-filled numeric padding. Variable-length
-result lists are deferred. SQL parsing and Arrow evaluation remain separate optional imports.
+result lists are unsupported. SQL parsing and Arrow evaluation remain separate optional imports.
 
 ## Parameters and validation
 

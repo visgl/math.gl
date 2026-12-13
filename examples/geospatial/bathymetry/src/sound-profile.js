@@ -1,13 +1,8 @@
 // math.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {
-  getAbsoluteSalinity,
-  getConservativeTemperature,
-  getSeaPressureFromHeight,
-  getSeawaterSoundSpeed,
-  getSoundAbsorptionFrancoisGarrison
-} from '@math.gl/earth/ocean';
+import {getSeawaterSoundSpeed, getSoundAbsorptionFrancoisGarrison} from '@math.gl/earth/ocean';
+import {getProfileLevel, sampleProfileLevels} from './profile-levels.js';
 import {geographicLatitude, mapLatitude, normalizeLongitude} from './refinement.js';
 
 /** Radius of the sea-level sphere in display units; `mesh.js` uses the same globe radius. */
@@ -102,37 +97,19 @@ export function isInAbsorptionDomain(level) {
  *   Seafloor depth is positive down, in meters; frequency is in Hz.
  */
 export function computeSoundProfile(profile, {latitude, seafloorDepth, frequency}) {
-  const {depths, temperature, practicalSalinity} = profile;
-  const deepest = Math.min(seafloorDepth, depths.at(-1));
-  const samples = [];
-  for (let i = 0; i < depths.length && depths[i] <= deepest; i++)
-    samples.push([depths[i], temperature[i], practicalSalinity[i]]);
-  if (samples.length && samples.at(-1)[0] < deepest) {
-    const i = samples.length;
-    const t = (deepest - depths[i - 1]) / (depths[i] - depths[i - 1]);
-    /** Linear interpolation of a profile variable at the seafloor depth. */
-    const mix = values => values[i - 1] + t * (values[i] - values[i - 1]);
-    samples.push([deepest, mix(temperature), mix(practicalSalinity)]);
-  }
-  const levels = samples.map(([depth, insituTemperature, salinity]) => {
-    const seaPressure = getSeaPressureFromHeight(-depth, latitude);
-    const absoluteSalinity = getAbsoluteSalinity(salinity);
-    const conservativeTemperature = getConservativeTemperature(
-      absoluteSalinity,
-      insituTemperature,
-      seaPressure
+  const samples = sampleProfileLevels(profile, seafloorDepth);
+  const levels = samples.map(sample => {
+    const [, temperature, salinity] = sample;
+    const {depth, seaPressure, absoluteSalinity, conservativeTemperature} = getProfileLevel(
+      sample,
+      latitude
     );
     return {
       depth,
       seaPressure,
       soundSpeed: getSeawaterSoundSpeed(absoluteSalinity, conservativeTemperature, seaPressure),
-      absorption: isInAbsorptionDomain({temperature: insituTemperature, salinity, depth})
-        ? getSoundAbsorptionFrancoisGarrison({
-            frequency,
-            temperature: insituTemperature,
-            salinity,
-            depth
-          })
+      absorption: isInAbsorptionDomain({temperature, salinity, depth})
+        ? getSoundAbsorptionFrancoisGarrison({frequency, temperature, salinity, depth})
         : null
     };
   });
@@ -155,6 +132,6 @@ export function computeSoundProfile(profile, {latitude, seafloorDepth, frequency
     minimum,
     verticalLoss,
     levelsWithoutAbsorption,
-    truncated: seafloorDepth > depths.at(-1)
+    truncated: seafloorDepth > profile.depths.at(-1)
   };
 }

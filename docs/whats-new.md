@@ -2,11 +2,32 @@
 
 ## v5.1 (in development)
 
+- **OGC CRS identifiers and authority axis order.** `getCRS()` and `createProjection()` accept
+  the OGC URN and URI forms of the built-in identifiers, such as `urn:ogc:def:crs:EPSG::32631`,
+  and `OGC:CRS84` (also `CRS:84` and the CRS84 URN and URI). The new
+  [`getCRSAuthorityAxisOrder()`](./modules/geospatial/crs/api-reference/spatial-reference.md#getcrsauthorityaxisorder)
+  in `@math.gl/geospatial/crs` gives the axis order that the CRS authority defines (`xy` or `yx`).
+  It reads PROJJSON and WKT axes, and it has a small table of EPSG and OGC identifiers. Use it to
+  build OGC service requests.
+
 - **Line networks.** [`@math.gl/geospatial/line-network`](./modules/geospatial/api-reference/line-network.md)
   builds a graph from longitude, latitude lines in typed-array columns. It snaps endpoints,
   joins dangling ends to nearby lines (T-junctions), and can split lines at shared vertices
   and at crossings. Helpers build a CSR adjacency and turn a predecessor array into route
   edges and route geometry. Uses include road, river, rail, utility and track-line networks.
+
+- **Solar image coordinates.** The Thompson (2006) transforms between heliographic, heliocentric
+  and helioprojective coordinates convert the points of a solar image. `isOnVisibleSide` tests the
+  exact limb. `getSolarObserver(tt)` in
+  [`@math.gl/earth/celestial`](./modules/earth/celestial/solar-coordinates.md#earth-observer-ephemeris)
+  gives the distance, B0, L0, P and the Carrington rotation number of the Sun as the Earth sees
+  it. It uses the IAU Sun model and the approximate position of the Earth.
+
+- **CTD casts.** [`@math.gl/earth/ocean`](./modules/earth/ocean/api-reference/ctd.md) converts
+  conductivity to Practical Salinity (PSS-78 with the Hill low-salinity extension) and back. It
+  computes potential temperature, potential density and the buoyancy frequency squared N² of a
+  cast. It also computes the dynamic height anomaly of a cast and the geostrophic velocity
+  between two casts. Each function matches its reference within the gates on the CTD page.
 
 ## v5.0
 

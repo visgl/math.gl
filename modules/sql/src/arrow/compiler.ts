@@ -32,7 +32,14 @@ import {
 } from 'apache-arrow';
 import {compareUTF8, parseUTF8Number, parseUTF8BigInt, parseUTF8Boolean} from '@math.gl/core/utf8';
 import {parse, validateExpressionAST, type Expression} from '../expressions';
-import {ColumnReader, typeKey, valueType, validateValue, createValueValidator} from './buffers';
+import {
+  ColumnReader,
+  typeKey,
+  isVariableBinary,
+  valueType,
+  validateValue,
+  createValueValidator
+} from './buffers';
 import {bindCast} from './cast';
 import {compileUTF8Like} from './like';
 import {float16Values, roundFloat16} from './float16';
@@ -227,7 +234,7 @@ function output(
 ): Vector {
   const type = valueType(field.type);
   const validate = createValueValidator(type);
-  if (DataType.isUtf8(type) || DataType.isBinary(type) || DataType.isFixedSizeBinary(type)) {
+  if (typeKey(type) === 'utf8' || isVariableBinary(type) || DataType.isFixedSizeBinary(type)) {
     const values: ArrowExpressionValue[] = new Array(active.length).fill(null);
     for (let row = 0; row < active.length; row++)
       if (active[row]) {
@@ -565,7 +572,10 @@ function bindNode(
       DataType.isTimestamp(type) &&
       type.unit === TimeUnit.SECOND &&
       typeof value === 'number';
-    if (!portableNumber && !fractionalTimestampSecond) validateValue(value, type);
+    const portableBinary =
+      options.portablePredicate && DataType.isFixedSizeBinary(type) && value instanceof Uint8Array;
+    if (!portableNumber && !portableBinary && !fractionalTimestampSecond)
+      validateValue(value, type);
     const rounded = portableNumber ? value : roundToType(type)(value);
     if (typeof value === 'number' && Number.isFinite(value) && !Number.isFinite(rounded))
       throw new Error(`Numeric literal overflow for ${type}`);
@@ -777,10 +787,10 @@ function bindBinary(ast: any, options: BindingOptions): Node {
   }
   const type = left.field.type,
     utf8 = typeKey(type) === 'utf8',
-    binary = DataType.isBinary(type) || DataType.isFixedSizeBinary(type),
+    binary = isVariableBinary(type) || DataType.isFixedSizeBinary(type),
     integer = DataType.isInt(type);
   const validate = createValueValidator(type);
-  const round = roundToType(type);
+  const round = comparison ? undefined : roundToType(type);
   const field = new Field(
     'expression',
     logical || comparison ? bool : type,
@@ -855,7 +865,7 @@ function bindBinary(ast: any, options: BindingOptions): Node {
                       : x / y
                     : x % y;
           validate(result);
-          const rounded = round(result);
+          const rounded = round!(result);
           if (!integer && Number.isFinite(x) && Number.isFinite(y) && !Number.isFinite(rounded))
             throw new ExpressionEvaluationError('overflow', 'Floating expression overflow');
           return rounded;
@@ -1067,7 +1077,7 @@ function bindMembership(arguments_: any[], options: BindingOptions): Node {
     return makeUnknownPredicate();
   const utf8 = typeKey(argument.field.type) === 'utf8';
   const binary =
-    DataType.isBinary(argument.field.type) || DataType.isFixedSizeBinary(argument.field.type);
+    isVariableBinary(argument.field.type) || DataType.isFixedSizeBinary(argument.field.type);
   const literals = arguments_.slice(1).map(value => bind(value, options, argument.field.type));
   // Every membership item is a scalar literal: convert and index once at compilation.
   const prepared = literals.map(value => value.constant!);
@@ -1387,6 +1397,120 @@ function bindNestedExtract(
   };
 }
 
+/** Converts a numeric list to an exact-width tuple, retaining component precision by default. */
+function bindArrayCast(args: readonly Expression[], options: BindingOptions): Node {
+  const [, widthArg, typeArg] = args;
+  if (args.length !== 3 || widthArg?.type !== 'Literal' || typeArg?.type !== 'Literal') {
+    throw new Error('ARRAY cast requires a list, a width and a component type');
+  }
+  const width = widthArg.value;
+  if (typeof width !== 'number' || !Number.isInteger(width) || width < 1 || width > 4096) {
+    throw new Error('ARRAY cast length must be between 1 and 4096');
+  }
+  const argument = bind(args[0], options, undefined, true);
+  const list = argument.field.type;
+  if (!DataType.isList(list) && !DataType.isFixedSizeList(list)) {
+    throw new Error('ARRAY cast requires an Arrow List or FixedSizeList');
+  }
+  const child = list.children[0]!;
+  if (!DataType.isInt(child.type) && !DataType.isFloat(child.type)) {
+    throw new Error('ARRAY cast requires numeric components');
+  }
+  const target = typeArg.value;
+  const component =
+    target === 'array'
+      ? child.type
+      : target === 'float16'
+        ? new Float16()
+        : target === 'float32'
+          ? new Float32()
+          : target === 'float64'
+            ? new Float64()
+            : target === 'uint8'
+              ? new Uint8()
+              : undefined;
+  if (!component) {
+    throw new Error('Unsupported ARRAY cast type');
+  }
+  const type = new FixedSizeList(width, new Field(child.name, component, false));
+  const zero = DataType.isInt(component) && component.bitWidth === 64 ? 0n : 0;
+  return {
+    field: new Field('array', type, argument.field.nullable || child.nullable),
+    hasKernel: true,
+    prepare(batch, active, context) {
+      const input = argument.prepare(batch, active, context).vector!;
+      const result = nullTupleVector(type, active.length);
+      const data = result.data[0]!;
+      const storage = data.children[0]!.values;
+      const output =
+        DataType.isFloat(component) && component.precision === Precision.HALF
+          ? float16Values(storage as Uint16Array)
+          : storage;
+      let row = 0;
+      for (const chunk of input.data) {
+        const children = new Vector([chunk.children[0]!]);
+        const values = new ColumnReader(children);
+        for (let local = 0; local < chunk.length; local++, row++) {
+          if (!active[row] || context.failed?.[row] || !chunk.getValid(local)) {
+            continue;
+          }
+          const start = DataType.isFixedSizeList(list)
+            ? local * list.listSize
+            : chunk.valueOffsets[local]!;
+          const end = DataType.isFixedSizeList(list)
+            ? start + list.listSize
+            : chunk.valueOffsets[local + 1]!;
+          try {
+            if (end - start !== width) {
+              throw new ExpressionEvaluationError(
+                'domain',
+                'ARRAY cast length does not match list width'
+              );
+            }
+            if (child.nullable) {
+              let valid = true;
+              for (let index = start; index < end && valid; index++) {
+                valid = values.isValid(index);
+              }
+              if (!valid) {
+                continue;
+              }
+            }
+            for (let index = 0; index < width; index++) {
+              const value = values.get(start + index) as number | bigint;
+              const offset = row * width + index;
+              const numeric = Number(value);
+              output[offset] =
+                target === 'array'
+                  ? value
+                  : target === 'uint8'
+                    ? convertByte(numeric, false)
+                    : numeric;
+              if (
+                target !== 'array' &&
+                Number.isFinite(numeric) &&
+                !Number.isFinite(output[offset])
+              ) {
+                throw new ExpressionEvaluationError('overflow', 'ARRAY cast overflow');
+              }
+            }
+            data.setValid(row, true);
+          } catch (error) {
+            if (!context.failed || !isExpressionEvaluationError(error)) {
+              throw error;
+            }
+            context.failed[row] = 1;
+          }
+          if (!data.getValid(row)) {
+            output.fill(zero, row * width, (row + 1) * width);
+          }
+        }
+      }
+      return vectorReader(result);
+    }
+  };
+}
+
 /** Binds built-ins and custom functions, materializing arguments only for vector kernels. */
 function bindCall(ast: any, options: BindingOptions, expected?: DataType): Node {
   if (ast.callee.type !== 'Identifier')
@@ -1428,6 +1552,7 @@ function bindCall(ast: any, options: BindingOptions, expected?: DataType): Node 
   }
   if (name === 'LIST_EXTRACT' || name === 'STRUCT_EXTRACT')
     return bindNestedExtract(name, ast.arguments, options);
+  if (name === 'cast_array') return bindArrayCast(ast.arguments, options);
   if (name === 'PACK_UNORM8') return bindPackUnorm8(ast.arguments, options);
   if (['array', 'array_float16', 'array_float32', 'array_float64', 'array_uint8'].includes(name)) {
     if (!ast.arguments.length || ast.arguments.length > 4096)

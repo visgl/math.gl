@@ -9,9 +9,12 @@ import {
   Dictionary,
   Field,
   FixedSizeBinary,
+  Float16,
   Float64,
   Int32,
   Int64,
+  LargeBinary,
+  LargeUtf8,
   RecordBatch,
   Schema,
   Table,
@@ -25,7 +28,14 @@ import {
   vectorFromArray
 } from 'apache-arrow';
 import {expect, test} from 'vitest';
-import {queryArrowTable, queryArrowTableInBatches, queryArrowSQL} from '@math.gl/sql/query';
+import {getProjectionColumns} from '@math.gl/sql/expressions';
+import type {TableSelection} from '@math.gl/sql/parser';
+import {
+  prepareArrowProjection,
+  queryArrowTable,
+  queryArrowTableInBatches,
+  queryArrowSQL
+} from '@math.gl/sql/query';
 import {parseSQLQuery} from '@math.gl/sql/parser';
 import {groupArrowTable} from '../src/arrow/relational-query';
 
@@ -35,6 +45,40 @@ function select(sql: string) {
   if ('command' in query) throw new Error('Expected SELECT');
   return query;
 }
+
+test('prepared projections reuse bindings and share uncomputed Arrow buffers', () => {
+  const source = new Table({
+    x: vectorFromArray([1, 2, 3], new Float64()),
+    y: vectorFromArray([5, 6, 7], new Float64())
+  });
+  const selections = select('SELECT y AS original, x + y AS sum FROM input').select!;
+  const options = {signal: new AbortController().signal, limit: 1, offset: 1};
+  const plan = prepareArrowProjection(source.schema, selections, options);
+  expect(plan.schema.fields.map(field => field.name)).toEqual(['original', 'sum']);
+  expect(getProjectionColumns(selections)).toEqual(['y', 'x']);
+  const first = plan.projectTable(source.slice(0, 1));
+  const [second] = plan.projectBatch(source.batches[0]!.slice(1));
+  expect(Array.from(first.getChild('sum')!)).toEqual([6]);
+  expect(Array.from(second.getChild('sum')!)).toEqual([8, 10]);
+  expect(second.getChild('original')!.data[0]!.values.buffer).toBe(
+    source.getChild('y')!.data[0]!.values.buffer
+  );
+  expect(plan.projectTable(new Table(source.schema)).schema).toBe(plan.schema);
+  const incompatible = new Table({x: vectorFromArray([0], new Float64())});
+  expect(() => plan.projectBatch(incompatible.batches[0]!)).toThrow(/projection input schema/);
+});
+
+test('projection dependencies handle plain, aliased, and packed ARRAY columns', () => {
+  const selections: TableSelection[] = [
+    'id',
+    {column: 'id', as: 'key'},
+    {array: ['x', 'y'], as: 'position'}
+  ];
+  expect(getProjectionColumns(selections)).toEqual(['id', 'x', 'y']);
+  expect(() => getProjectionColumns([{column: 'x', array: ['y'], as: 'invalid'}])).toThrow(
+    /Unsupported SQL projection field/
+  );
+});
 
 test('SELECT preserves column order and aliases and applies WHERE before computing and limiting', () => {
   const batch = new Table({
@@ -204,30 +248,37 @@ test('executes UNION ALL branches before applying global ordering and pagination
   expect(Array.from(result.getChild('result')!)).toEqual([3, 2]);
 });
 
-test('streaming query matches the table plan and closes the input at its global limit', async () => {
-  const first = new Table({x: vectorFromArray([0, 1, 2], new Int32())});
-  const second = new Table({x: vectorFromArray([3, 0, 4, 5], new Int32())});
-  const source = first.concat(second);
-  const query = select('SELECT x AS value WHERE x > 0 LIMIT 3 OFFSET 1');
-  let pulls = 0;
-  let closed = false;
-  async function* batches() {
-    try {
-      for (const batch of [...source.batches, ...source.batches]) {
-        pulls++;
-        yield batch;
+test.each(['explicit', 'inferred'])(
+  'streaming query with %s schema matches the table plan and closes input at its global limit',
+  async schemaMode => {
+    const first = new Table({x: vectorFromArray([0, 1, 2], new Int32())});
+    const second = new Table({x: vectorFromArray([3, 0, 4, 5], new Int32())});
+    const source = first.concat(second);
+    const query = select('SELECT x AS value WHERE x > 0 LIMIT 3 OFFSET 1');
+    let pulls = 0;
+    let closed = false;
+    async function* batches() {
+      try {
+        for (const batch of [...source.batches, ...source.batches]) {
+          pulls++;
+          yield batch;
+        }
+      } finally {
+        closed = true;
       }
-    } finally {
-      closed = true;
     }
+    const output =
+      schemaMode === 'explicit'
+        ? queryArrowTableInBatches(batches(), source.schema, query)
+        : queryArrowTableInBatches(batches(), query);
+    const result = await Array.fromAsync(output);
+    expect(result.flatMap(batch => Array.from(batch.getChild('value')!))).toEqual(
+      Array.from(queryArrowTable(source, query).getChild('value')!)
+    );
+    expect(pulls).toBe(2);
+    expect(closed).toBe(true);
   }
-  const result = await Array.fromAsync(queryArrowTableInBatches(batches(), source.schema, query));
-  expect(result.flatMap(batch => Array.from(batch.getChild('value')!))).toEqual(
-    Array.from(queryArrowTable(source, query).getChild('value')!)
-  );
-  expect(pulls).toBe(2);
-  expect(closed).toBe(true);
-});
+);
 
 test('streaming LIMIT 0 leaves input unopened and schema mismatches fail before output', async () => {
   const source = new Table({x: vectorFromArray([1], new Int32())});
@@ -250,6 +301,46 @@ test('streaming LIMIT 0 leaves input unopened and schema mismatches fail before 
   await expect(
     Array.fromAsync(queryArrowTableInBatches(incompatible.batches, source.schema))
   ).rejects.toThrow(/input schema/);
+});
+
+test('inferred streaming queries handle empty inputs and avoid opening a canceled input', async () => {
+  const source = new Table({x: vectorFromArray([1], new Int32())});
+  let opened = false;
+  function* batches() {
+    opened = true;
+    yield* source.batches;
+  }
+  expect(await Array.fromAsync(queryArrowTableInBatches([]))).toEqual([]);
+  expect(await Array.fromAsync(queryArrowTableInBatches(batches(), {limit: 0}))).toEqual([]);
+  const controller = new AbortController();
+  controller.abort();
+  await expect(
+    Array.fromAsync(queryArrowTableInBatches(batches(), {signal: controller.signal}))
+  ).rejects.toHaveProperty('name', 'AbortError');
+  expect(opened).toBe(false);
+});
+
+test('inferred streaming queries validate later schemas and close input on query errors', async () => {
+  const first = new Table({x: vectorFromArray([1], new Int32())});
+  const second = new Table({y: vectorFromArray([2], new Int32())});
+  let closed = false;
+  function* batches() {
+    try {
+      yield* first.batches;
+      yield* second.batches;
+    } finally {
+      closed = true;
+    }
+  }
+  await expect(Array.fromAsync(queryArrowTableInBatches(batches()))).rejects.toThrow(
+    /input schema/
+  );
+  expect(closed).toBe(true);
+  closed = false;
+  await expect(
+    Array.fromAsync(queryArrowTableInBatches(batches(), {select: ['missing']}))
+  ).rejects.toThrow(/Arrow query column not found/);
+  expect(closed).toBe(true);
 });
 
 test('contiguous filtered matches share source values', () => {
@@ -506,4 +597,159 @@ test('LEFT JOIN gathers two real chunks together with missing lookup rows', () =
   expect([...result.getChild('right.value')!]).toEqual([null, 10, 11, 12, 13, null]);
   expect(String(result.getChild('right.value')!.type)).toBe('Int16');
   expect(result.schema.fields[2]!.nullable).toBe(true);
+});
+
+test('portable predicates read Float16 storage, including sliced chunks', () => {
+  const values = makeVector(
+    makeData({type: new Float16(), length: 4, data: Uint16Array.of(0, 0x3c00, 0xc000, 0x4000)})
+  );
+  const table = new Table({value: values, id: vectorFromArray([0, 1, 2, 3], new Int32())}).slice(1);
+  const result = queryArrowTable(table, {
+    where: {op: '>', args: [{property: 'value'}, 1]},
+    select: ['id']
+  });
+  expect([...result.getChild('id')!]).toEqual([3]);
+});
+
+test('portable predicates compare strings and bytes with wide offsets', () => {
+  const table = new Table({
+    text: vectorFromArray(['skip', 'ést', null, 'test'], new LargeUtf8()),
+    bytes: vectorFromArray(
+      [Uint8Array.of(0), Uint8Array.of(2), null, Uint8Array.of(3)],
+      new LargeBinary()
+    ),
+    id: vectorFromArray([0, 1, 2, 3], new Int32())
+  }).slice(1);
+  const result = queryArrowTable(table, {
+    where: {
+      op: 'and',
+      args: [
+        {op: '=', args: [{property: 'text'}, 'ést']},
+        {op: 'in', args: [{property: 'bytes'}, [Uint8Array.of(2)]]}
+      ]
+    },
+    select: ['id']
+  });
+  expect([...result.getChild('id')!]).toEqual([1]);
+});
+
+test('portable predicates compare fixed-size binary values with literals of any width', () => {
+  const table = new Table({
+    bytes: vectorFromArray(
+      [Uint8Array.of(1, 2), Uint8Array.of(2, 1), null],
+      new FixedSizeBinary(2)
+    ),
+    id: vectorFromArray([0, 1, 2], new Int32())
+  });
+  const result = queryArrowTable(table, {
+    where: {
+      op: 'and',
+      args: [
+        {op: '<>', args: [{property: 'bytes'}, Uint8Array.of(1)]},
+        {op: 'in', args: [{property: 'bytes'}, [Uint8Array.of(1), Uint8Array.of(2, 1)]]}
+      ]
+    },
+    select: ['id']
+  });
+  expect([...result.getChild('id')!]).toEqual([1]);
+});
+
+test('executes HAVING with a SELECT alias and an unprojected aggregate before pagination', () => {
+  const source = tableFromArrays({key: [1, 1, 2, 3, 3, 3, 4], amount: [4, 5, 20, 2, 2, 2, 1]});
+  const result = queryArrowSQL(
+    'SELECT key, SUM(amount) AS total FROM input GROUP BY key ' +
+      'HAVING total > 5 AND COUNT(*) > 1 ORDER BY total DESC LIMIT 1 OFFSET 1',
+    new Map([['input', source]])
+  );
+  expect(Array.from(result.getChild('key')!)).toEqual([3]);
+  expect(Array.from(result.getChild('total')!)).toEqual([6]);
+});
+
+test('preserves left order and schema for existence joins with duplicate and null keys', () => {
+  const left = tableFromArrays({key: [2, null, 1, 2, 4], row: [10, 11, 12, 13, 14]});
+  const right = tableFromArrays({lookup: [2, 2, null, 3]});
+  const tables = new Map([
+    ['input', left],
+    ['lookup', right]
+  ]);
+  for (const [kind, expected] of [
+    ['SEMI', [10, 13]],
+    ['ANTI', [11, 12, 14]]
+  ] as const) {
+    const result = queryArrowSQL(
+      `SELECT * FROM input l ${kind} JOIN lookup r ON key = lookup`,
+      tables
+    );
+    expect(result.schema.fields.map(field => field.name)).toEqual(['key', 'row']);
+    expect(Array.from(result.getChild('row')!)).toEqual(expected);
+  }
+});
+
+test('orders by hidden computed source keys, aliases, and SELECT positions', () => {
+  const source = tableFromArrays({id: [1, 2, 3, 4], score: [2, -2, 2, null]});
+  const result = queryArrowSQL(
+    'SELECT id AS visible FROM input ORDER BY score * score DESC NULLS LAST, 1 DESC LIMIT 2',
+    new Map([['input', source]])
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['visible']);
+  expect(Array.from(result.getChild('visible')!)).toEqual([3, 2]);
+});
+
+test('groups by computed keys, aliases, and positions and orders by hidden aggregates', () => {
+  const source = tableFromArrays({score: [2, 2, -2, -3, -3], weight: [1, 2, 7, 1, 2]});
+  const tables = new Map([['input', source]]);
+  for (const key of ['bucket', '1', 'score * score']) {
+    const result = queryArrowSQL(
+      `SELECT score * score AS bucket FROM input GROUP BY ${key} ORDER BY SUM(weight) DESC, 1`,
+      tables
+    );
+    expect(result.schema.fields.map(field => field.name)).toEqual(['bucket']);
+    expect(Array.from(result.getChild('bucket')!)).toEqual([4, 9]);
+  }
+});
+
+test('supports bigint parameters in projections and computed group keys', () => {
+  const source = tableFromArrays({units: makeVector(new BigInt64Array([1n, 1n, 3n]))});
+  const tables = new Map([['input', source]]);
+  const options = {parameters: {increment: 1n}};
+  const projected = queryArrowSQL('SELECT :increment AS value FROM input', tables, options);
+  expect(Array.from(projected.getChild('value')!)).toEqual([1n, 1n, 1n]);
+  const grouped = queryArrowSQL(
+    'SELECT units + :increment AS amount FROM input GROUP BY amount ORDER BY amount',
+    tables,
+    options
+  );
+  expect(Array.from(grouped.getChild('amount')!)).toEqual([2n, 4n]);
+});
+
+test('orders by generated projection names after resolving explicit name collisions', () => {
+  const source = tableFromArrays({score: [3, 1, 2]});
+  const tables = new Map([['input', source]]);
+  const result = queryArrowSQL(
+    'SELECT score + 1, score AS expression_1 FROM input ORDER BY expression_1_ DESC',
+    tables
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['expression_1_', 'expression_1']);
+  expect(Array.from(result.getChild('expression_1_')!)).toEqual([4, 3, 2]);
+});
+
+test('sorts a grouped wildcard by a hidden aggregate without publishing it', () => {
+  const source = tableFromArrays({key: [2, 1, 1, 3, 3, 3]});
+  const result = queryArrowSQL(
+    'SELECT * FROM input GROUP BY key ORDER BY COUNT(*) DESC',
+    new Map([['input', source]])
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['key']);
+  expect(Array.from(result.getChild('key')!)).toEqual([3, 1, 2]);
+});
+
+test('deduplicates group keys resolved from expressions, aliases, and positions', () => {
+  const source = tableFromArrays({score: [-1, 1, 2]});
+  const result = queryArrowSQL(
+    'SELECT score * score AS bucket, COUNT(*) AS count FROM input ' +
+      'GROUP BY bucket, 1, score * score ORDER BY bucket',
+    new Map([['input', source]])
+  );
+  expect(Array.from(result.getChild('bucket')!)).toEqual([1, 4]);
+  expect(Array.from(result.getChild('count')!)).toEqual([2n, 1n]);
 });

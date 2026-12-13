@@ -23,6 +23,7 @@ points can be used without Arrow; it is an optional peer dependency for those us
 | `@math.gl/sql/query` | Run [queries over Arrow tables](query.md), compute columns, or aggregate record batches. |
 | `@math.gl/sql/dataframe` | Wrap Arrow tables with the experimental DataFrame API and select an active GeoArrow field. |
 | `@math.gl/sql/parser` | [Parse SQL](parser/README.md) into expressions, predicates, or queries without executing it. |
+| `@math.gl/sql/columnar-predicate` | [Validate and bind portable predicates](columnar-predicate.md) without parsing or execution. |
 | `@math.gl/sql/expressions` | [Evaluate portable expressions](expressions.md) against JavaScript objects. |
 | `@math.gl/sql/arrow` | [Compile expressions and predicates](arrow/README.md) against an Arrow schema for reuse across batches. |
 | `@math.gl/sql/worker` | Run structured queries and expressions [off the calling thread](worker.md). |
@@ -82,16 +83,16 @@ This table describes the SQL that `queryArrowSQL` executes.
 | Capability | Support and limits |
 | --- | --- |
 | Projection and filtering | Columns, aliases, computed expressions, and Boolean `WHERE` expressions. |
-| Joins | One inner equality join per SELECT; qualify both join keys with table names or aliases. |
+| Joins | One INNER, LEFT, SEMI, or ANTI equality join per SELECT. Qualify ambiguous keys. SEMI and ANTI return left fields only. |
 | Table functions | Standalone `FROM function(...)` and correlated `CROSS JOIN LATERAL` or `LEFT JOIN LATERAL … ON TRUE`. See [table functions](query.md#table-function-declarations). |
-| Aggregation | Column-based `GROUP BY` and top-level aggregate calls such as `SUM(quantity)` and `COUNT(*)`. |
-| Sorting | `ORDER BY` output columns or aliases; stable ordering with nulls last by default. |
+| Aggregation | `GROUP BY` accepts source columns, computed keys, SELECT aliases, and SELECT positions. `HAVING` filters groups or a global aggregate, including by aliases and unprojected aggregates. |
+| Sorting | For one SELECT, `ORDER BY` accepts expressions, output aliases, and SELECT positions, including hidden keys. UNION ALL sorts by output names or positions. Ordering is stable with nulls last by default. |
 | Pagination | Nonnegative integer `OFFSET` and `LIMIT`. |
 | Set operations | `UNION ALL` with compatible output schemas; trailing sorting and pagination apply to the combined result. |
 | Typed expressions | Explicit casts, arithmetic, supported scalar functions, searched CASE, and fixed-size arrays. See [expression conformance](arrow/sql-conformance.md). |
 
-The executor does not support writes or schema changes, CTEs, subqueries, window functions,
-`DISTINCT`, `HAVING`, or general SQL dialect compatibility. Catalog commands accepted by
+The executor does not support writes or schema changes, CTEs, subqueries, partitioned or ordered windows,
+`DISTINCT`, or general SQL dialect compatibility. Catalog commands accepted by
 `parseSQLQuery`, such as `SHOW SOURCES`, are for applications to handle; they are not executable
 by `queryArrowSQL`. See [the parser reference](parser/README.md) for each parser's contract.
 

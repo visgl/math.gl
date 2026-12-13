@@ -76,6 +76,22 @@ The table views are read-only APIs, not deeply immutable snapshots. Treat their
 backing tables, index arrays, and maps as immutable while views are in use.
 Transport payloads are a math.gl protocol, not loaders.gl table wrappers.
 
+### Column projection
+
+Use `projectArrowTable(table, selections)` to select and reorder top-level
+columns, with optional aliases. The returned table shares the original column
+buffers and retains field, schema, and batch metadata. Passing an empty
+selection keeps the original row count.
+
+```typescript
+import {projectArrowTable} from '@math.gl/core/arrow';
+
+const projected = projectArrowTable(arrowTable, [
+  {column: 'score', as: 'value'},
+  'name'
+]);
+```
+
 ### Column inspection
 
 Use `isArrowTable(value)` and `isArrowRecordBatch(value)` to narrow an unknown
@@ -85,3 +101,27 @@ Arrow values from different package copies.
 returns `null` if the path is missing. Pass a single segment to look up a
 literal field name that contains a dot. `isNumericArrowType` and
 `isFixedSizeListArrowType` inspect schema types without reading column values.
+
+### WKT header inspection
+
+Use `inspectWKTHeader(text)` to read the root geometry type, declared Z/M
+dimension, and optional EWKT SRID. It returns `null` for unrecognized headers and
+does not parse coordinates or infer the dimensions of unmarked tuples.
+
+### Reading UTF-8 without decoding
+
+`createArrowUtf8Reader(vector)` reads Utf8, LargeUtf8 and dictionary-encoded text
+across chunk boundaries. A null value or invalid row index returns `null`. An
+empty string returns a range with equal start and end offsets. The reader
+reuses its result tuple. Destructure it before reading another row.
+
+```ts
+import {createArrowUtf8Reader} from '@math.gl/core/arrow';
+
+const readLabel = createArrowUtf8Reader(labels);
+const range = readLabel(0);
+if (range) {
+  const [bytes, start, end] = range;
+  console.log(bytes.subarray(start, end));
+}
+```

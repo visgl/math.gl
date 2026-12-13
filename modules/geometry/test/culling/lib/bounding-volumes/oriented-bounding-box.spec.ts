@@ -485,7 +485,54 @@ test('OrientedBoundingBox#distanceSquaredTo throws without cartesian', () => {
 });
 
 // eslint-disable-next-line max-statements
-test('OrientedBoundingBox#computePlaneDistances', () => {});
+test('OrientedBoundingBox projects rotated, flat, and reflected boxes as tightly as their corners', () => {
+  const center = new Vector3(11, -7, 5);
+  const position = new Vector3(-3, 2, 1);
+  const direction = new Vector3(2, -3, 1);
+  const halfAxis = Math.SQRT1_2;
+  const scales = [4, 0, -4];
+
+  for (const scale of scales) {
+    const box = new OrientedBoundingBox(center, [
+      2 * halfAxis,
+      2 * halfAxis,
+      0,
+      -3 * halfAxis,
+      3 * halfAxis,
+      0,
+      0,
+      0,
+      scale
+    ]);
+    const firstAxis = box.halfAxes.getColumn(0) as number[];
+    const secondAxis = box.halfAxes.getColumn(1) as number[];
+    const thirdAxis = box.halfAxes.getColumn(2) as number[];
+    const cornerDistances = [-1, 1].flatMap(first =>
+      [-1, 1].flatMap(second =>
+        [-1, 1].map(third => {
+          const corner = center.map(
+            (component, axis) =>
+              component +
+              first * firstAxis[axis] +
+              second * secondAxis[axis] +
+              third * thirdAxis[axis]
+          );
+          return direction.dot(new Vector3(corner).subtract(position));
+        })
+      )
+    );
+
+    const minimum = Math.min(...cornerDistances);
+    const maximum = Math.max(...cornerDistances);
+    expect(box.getProjectedRadius(direction)).toBeCloseTo((maximum - minimum) / 2, 12);
+    expect(box.getProjectedRadius([0, 0, 0])).toBe(0);
+    const interval = [0, 0];
+    expect(box.computePlaneDistances(position, direction, interval)).toBe(interval);
+    expect(interval[0]).toBeCloseTo(minimum, 12);
+    expect(interval[1]).toBeCloseTo(maximum, 12);
+    expect(box.center).toEqual(center);
+  }
+});
 
 test('OrientedBoundingBox#computePlaneDistances throws without a box', () => {
   expect(() =>

@@ -15,21 +15,9 @@ for (const [, name, locator] of lock.matchAll(/^  resolution: "((?:@(?:deck\.gl(
   packages.set(name, versions);
 }
 assert.ok(packages.size > 20, 'Expected the complete vis.gl dependency graph');
-/**
- * Published versions consumed by pinned deck.gl, luma.gl and loaders.gl packages.
- * Their old imports resolve through their own dependency tree.
- */
-const publishedVersions = new Map([
-  ['@math.gl/core', ['5.0.0-beta.8', '5.0.0-beta.10', '5.0.0-beta.11', '5.0.0']],
-  ['@math.gl/dggs', ['5.0.0-beta.8']],
-  ['@math.gl/earth', ['5.0.0-beta.8']],
-  ['@math.gl/geospatial', ['5.0.0-beta.8', '5.0.0']],
-  ['@math.gl/geometry', ['5.0.0-beta.8', '5.0.0-beta.10', '5.0.0-beta.11', '5.0.0']],
-  ['@math.gl/sql', ['5.0.0']],
-  ['@math.gl/expressions', ['5.0.0-beta.10']],
-  ['@math.gl/arrow', ['5.0.0-beta.11']],
-  ['@math.gl/web-mercator', ['5.0.0-beta.8']]
-]);
+/** Published math.gl packages consumed alongside their workspace counterparts. */
+const publishedPackages = new Set(['core', 'dggs', 'earth', 'geometry', 'geospatial', 'sql']);
+const publishedVersion = '5.0.5';
 const workspacePackages = new Set(['core', 'dggs', 'earth', 'geospatial', 'geometry', 'sql', 'tasks']);
 for (const [name, versions] of packages) {
   if (!name.startsWith('@math.gl/')) {
@@ -37,7 +25,7 @@ for (const [name, versions] of packages) {
     continue;
   }
   const module = name.split('/')[1];
-  const expected = (publishedVersions.get(name) || []).map(version => 'npm:' + version);
+  const expected = publishedPackages.has(module) ? ['npm:' + publishedVersion] : [];
   if (workspacePackages.has(module)) expected.push('workspace:modules/' + module);
   assert.deepEqual(versions, new Set(expected), `${name} has unexpected resolutions`);
 }
@@ -88,4 +76,4 @@ for (const group of ['modules', 'dev-modules', 'examples']) {
   }
 }
 checkInstall(resolve(root, 'website/node_modules'));
-console.log(`Verified ${packages.size} vis.gl packages and pinned legacy dependencies.`);
+console.log(`Verified ${packages.size} vis.gl packages and pinned published dependencies.`);

@@ -17,7 +17,7 @@ rendering derivatives. The backend must supply those decisions before constructi
 
 | Option | Contract |
 | --- | --- |
-| `metadata` | Shared `CRSMetadata` from `@math.gl/geospatial/crs`: frame, backend projection name/parameters, ellipsoid, effective axes and component units, lossiness and optional area of use. |
+| `metadata` | Shared `CRSMetadata` from `@math.gl/geospatial/crs`: frame, backend projection name/parameters, ellipsoid, effective axes and component units, lossiness and optional area of use. The effective `axis` is not the authority axis order: use [`getCRSAuthorityAxisOrder()`](./spatial-reference.md#getcrsauthorityaxisorder) for that. |
 | `converter` | Map of prepared `CRSConverter` objects. An own `WGS84` entry is required. Additional source keys are exact strings. |
 | `renderingBounds` | Finite ordered XYZ envelope in target units and axis order. Zero width on an axis is allowed. This is a rendering policy, not an operation validity test. |
 | `renderingScale` | Three positive finite factors, or a synchronous callback returning those factors or `null` when unavailable. Uses the existing [descriptor scale conventions](../../projection/api-reference/projection-engine.md). |

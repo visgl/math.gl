@@ -1,0 +1,7172 @@
+{
+  "source": {
+    "harcon": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/<id>/harcon.json?units=metric",
+    "datums": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/<id>/datums.json?units=metric",
+    "retrieved": "2026-11-29"
+  },
+  "stations": [
+    {
+      "id": "9410170",
+      "name": "San Diego",
+      "longitude": -117.17667,
+      "latitude": 32.715557,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.542,
+          "phase": 143.3,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.225,
+          "phase": 140.4,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.126,
+          "phase": 123.1,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.337,
+          "phase": 208.4,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.003,
+          "phase": 255.5,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.214,
+          "phase": 192.6,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.004,
+          "phase": 62.2,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.002,
+          "phase": 215.5,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.001,
+          "phase": 230.2,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.002,
+          "phase": 213.1,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.025,
+          "phase": 129.7,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0.001,
+          "phase": 68.1,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.015,
+          "phase": 92,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.016,
+          "phase": 95.4,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.011,
+          "phase": 241.9,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.003,
+          "phase": 134,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.005,
+          "phase": 329,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.013,
+          "phase": 225.1,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.019,
+          "phase": 220.9,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.076,
+          "phase": 180.5,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.008,
+          "phase": 184.9,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.039,
+          "phase": 185.4,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.014,
+          "phase": 128.1,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.002,
+          "phase": 155.6,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 186.1,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.106,
+          "phase": 205.9,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.002,
+          "phase": 312.3,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.003,
+          "phase": 356.5,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.012,
+          "phase": 124.5,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.003,
+          "phase": 192.8,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.066,
+          "phase": 134.5,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.002,
+          "phase": 203.2,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 2.9,
+        "MHW": 2.675,
+        "MSL": 2.052,
+        "MLW": 1.441,
+        "MLLW": 1.155,
+        "NAVD88": 1.287
+      }
+    },
+    {
+      "id": "9410230",
+      "name": "La Jolla",
+      "longitude": -117.25714,
+      "latitude": 32.86689,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.5,
+          "phase": 142,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.204,
+          "phase": 138.6,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.117,
+          "phase": 121.7,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.332,
+          "phase": 207,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.213,
+          "phase": 191.8,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.023,
+          "phase": 126.5,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.017,
+          "phase": 85.4,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.015,
+          "phase": 94.2,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.01,
+          "phase": 244.2,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.003,
+          "phase": 141.5,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.011,
+          "phase": 221,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.02,
+          "phase": 221,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.016,
+          "phase": 261,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.079,
+          "phase": 175.7,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.007,
+          "phase": 180.6,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.038,
+          "phase": 184.4,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.011,
+          "phase": 131.9,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.003,
+          "phase": 77.4,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 177.1,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.105,
+          "phase": 203.1,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.003,
+          "phase": 346.8,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.01,
+          "phase": 132,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.058,
+          "phase": 130.4,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 2.955,
+        "MHW": 2.733,
+        "MSL": 2.163,
+        "MLW": 1.607,
+        "MLLW": 1.331,
+        "NAVD88": 1.389
+      }
+    },
+    {
+      "id": "9410660",
+      "name": "Los Angeles",
+      "longitude": -118.272,
+      "latitude": 33.72,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.515,
+          "phase": 145.5,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.203,
+          "phase": 141.1,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.121,
+          "phase": 123.7,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.343,
+          "phase": 207.7,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.218,
+          "phase": 192.3,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.023,
+          "phase": 130.2,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.017,
+          "phase": 88.1,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.015,
+          "phase": 95.1,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.011,
+          "phase": 236.9,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.003,
+          "phase": 166.4,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.003,
+          "phase": 314.1,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.012,
+          "phase": 222.6,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.02,
+          "phase": 219.1,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.066,
+          "phase": 184.4,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.008,
+          "phase": 182.1,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.039,
+          "phase": 185,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.012,
+          "phase": 129.7,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.003,
+          "phase": 167.5,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.004,
+          "phase": 186.1,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.107,
+          "phase": 204.6,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.003,
+          "phase": 350.1,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.008,
+          "phase": 134.2,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.06,
+          "phase": 135.5,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 2.84,
+        "MHW": 2.615,
+        "MSL": 2.028,
+        "MLW": 1.453,
+        "MLLW": 1.167,
+        "NAVD88": 1.229
+      }
+    },
+    {
+      "id": "9410840",
+      "name": "Santa Monica",
+      "longitude": -118.5,
+      "latitude": 34.0083,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.508,
+          "phase": 146.8,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.202,
+          "phase": 143.1,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.12,
+          "phase": 125.3,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.342,
+          "phase": 208.9,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.002,
+          "phase": 284.3,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.218,
+          "phase": 193.5,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.002,
+          "phase": 270.2,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.001,
+          "phase": 226.6,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.023,
+          "phase": 132.2,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0.001,
+          "phase": 30.6,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.017,
+          "phase": 88.9,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.015,
+          "phase": 97.9,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.011,
+          "phase": 236.6,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.003,
+          "phase": 154.6,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.004,
+          "phase": 290.7,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.012,
+          "phase": 219,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.02,
+          "phase": 221.3,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.012,
+          "phase": 265.5,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.075,
+          "phase": 177.9,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.008,
+          "phase": 186,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.039,
+          "phase": 185.6,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.013,
+          "phase": 129.4,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.001,
+          "phase": 120.4,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 182.1,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.107,
+          "phase": 205.3,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.002,
+          "phase": 347.5,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.003,
+          "phase": 349.7,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.008,
+          "phase": 155.3,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.001,
+          "phase": 133,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.057,
+          "phase": 135.3,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.001,
+          "phase": 218.5,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 2.398,
+        "MHW": 2.173,
+        "MSL": 1.594,
+        "MLW": 1.028,
+        "MLLW": 0.745,
+        "NAVD88": 0.802
+      }
+    },
+    {
+      "id": "9411340",
+      "name": "Santa Barbara",
+      "longitude": -119.6925,
+      "latitude": 34.40459,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.498,
+          "phase": 156.4,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.177,
+          "phase": 150.8,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.117,
+          "phase": 133.2,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.354,
+          "phase": 212.4,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.002,
+          "phase": 288.8,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.224,
+          "phase": 197.2,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.001,
+          "phase": 246.2,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.001,
+          "phase": 286.2,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.001,
+          "phase": 239.9,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.022,
+          "phase": 140.1,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0.001,
+          "phase": 73.5,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.015,
+          "phase": 94.8,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.015,
+          "phase": 104.2,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.011,
+          "phase": 241.2,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.002,
+          "phase": 177.7,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.007,
+          "phase": 307.9,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.012,
+          "phase": 220.7,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.021,
+          "phase": 226.2,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.073,
+          "phase": 176,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.006,
+          "phase": 158.4,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.008,
+          "phase": 189.1,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.041,
+          "phase": 189.4,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.01,
+          "phase": 139.5,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.002,
+          "phase": 113.3,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.004,
+          "phase": 185.6,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.112,
+          "phase": 207.5,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.002,
+          "phase": 336.3,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.003,
+          "phase": 1.8,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.006,
+          "phase": 167.2,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.001,
+          "phase": 146.8,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.051,
+          "phase": 143.1,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0.001,
+          "phase": 295,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.001,
+          "phase": 292,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 2.599,
+        "MHW": 2.37,
+        "MSL": 1.805,
+        "MLW": 1.253,
+        "MLLW": 0.956,
+        "NAVD88": 0.998
+      }
+    },
+    {
+      "id": "9412110",
+      "name": "Port San Luis",
+      "longitude": -120.754166,
+      "latitude": 35.168888,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.492,
+          "phase": 168.2,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.149,
+          "phase": 163.8,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.113,
+          "phase": 143.6,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.357,
+          "phase": 214.8,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.002,
+          "phase": 274.8,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.223,
+          "phase": 198.9,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.001,
+          "phase": 235.8,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.001,
+          "phase": 305.1,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.001,
+          "phase": 217.9,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.022,
+          "phase": 150.5,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0.001,
+          "phase": 43.7,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.014,
+          "phase": 103.4,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.014,
+          "phase": 114.2,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.011,
+          "phase": 247.7,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.003,
+          "phase": 181.6,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.007,
+          "phase": 326.7,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.013,
+          "phase": 230.2,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.021,
+          "phase": 227,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.07,
+          "phase": 190.6,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.008,
+          "phase": 129.3,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.007,
+          "phase": 193,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.04,
+          "phase": 191.5,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.009,
+          "phase": 150.9,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 194.4,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.113,
+          "phase": 212.2,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.002,
+          "phase": 352.3,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.003,
+          "phase": 0.9,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.008,
+          "phase": 169.2,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.001,
+          "phase": 216.9,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.044,
+          "phase": 156.4,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.001,
+          "phase": 274.4,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 2.919,
+        "MHW": 2.704,
+        "MSL": 2.149,
+        "MLW": 1.613,
+        "MLLW": 1.296,
+        "NAVD88": 1.32
+      }
+    },
+    {
+      "id": "9413450",
+      "name": "Monterey",
+      "longitude": -121.89139,
+      "latitude": 36.60889,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.491,
+          "phase": 181.3,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.13,
+          "phase": 180.1,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.112,
+          "phase": 155,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.366,
+          "phase": 219.6,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.001,
+          "phase": 272.7,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.229,
+          "phase": 203.5,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.001,
+          "phase": 343.5,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.001,
+          "phase": 233.4,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.022,
+          "phase": 160.9,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.013,
+          "phase": 114.7,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.014,
+          "phase": 125.4,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.011,
+          "phase": 246.4,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.003,
+          "phase": 213.6,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.008,
+          "phase": 317.1,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.013,
+          "phase": 224.9,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.022,
+          "phase": 232.3,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.02,
+          "phase": 264.6,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.062,
+          "phase": 198.5,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.011,
+          "phase": 138.1,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.007,
+          "phase": 197,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.041,
+          "phase": 194.8,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.007,
+          "phase": 165.3,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.001,
+          "phase": 163.2,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 191.7,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.115,
+          "phase": 215.8,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.001,
+          "phase": 348.1,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.003,
+          "phase": 7,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.011,
+          "phase": 213.4,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.001,
+          "phase": 126.8,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.037,
+          "phase": 170.6,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.001,
+          "phase": 264,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 2.657,
+        "MHW": 2.443,
+        "MSL": 1.893,
+        "MLW": 1.364,
+        "MLLW": 1.031,
+        "NAVD88": 0.988
+      }
+    },
+    {
+      "id": "9414750",
+      "name": "Alameda",
+      "longitude": -122.30026,
+      "latitude": 37.771954,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.68,
+          "phase": 223.3,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.153,
+          "phase": 234.4,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.14,
+          "phase": 199.5,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.379,
+          "phase": 232.7,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.014,
+          "phase": 138.2,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.231,
+          "phase": 216.2,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.007,
+          "phase": 32,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.018,
+          "phase": 105.3,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.005,
+          "phase": 119.5,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.032,
+          "phase": 205.2,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.008,
+          "phase": 36.1,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.015,
+          "phase": 173.9,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.011,
+          "phase": 276.4,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.01,
+          "phase": 217.4,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.011,
+          "phase": 282.4,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.012,
+          "phase": 256.9,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.019,
+          "phase": 258.3,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.029,
+          "phase": 272.5,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.04,
+          "phase": 187.8,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.018,
+          "phase": 153.2,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.009,
+          "phase": 209.8,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.041,
+          "phase": 211.3,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.01,
+          "phase": 219.7,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.002,
+          "phase": 68.3,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 215.2,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.117,
+          "phase": 230.1,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.005,
+          "phase": 42.8,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.003,
+          "phase": 121.9,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.029,
+          "phase": 236.7,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.021,
+          "phase": 72.4,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.047,
+          "phase": 222.2,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.005,
+          "phase": 161.3,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 3.027,
+        "MHW": 2.838,
+        "MSL": 2.067,
+        "MLW": 1.361,
+        "MLLW": 1.016,
+        "NAVD88": 1.086
+      }
+    },
+    {
+      "id": "9414290",
+      "name": "San Francisco",
+      "longitude": -122.46589,
+      "latitude": 37.806305,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.576,
+          "phase": 208.2,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.137,
+          "phase": 216.2,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.122,
+          "phase": 183.2,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.37,
+          "phase": 225.4,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.022,
+          "phase": 136.8,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.23,
+          "phase": 208.4,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.002,
+          "phase": 7.3,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.018,
+          "phase": 124.1,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.008,
+          "phase": 112,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.026,
+          "phase": 189.9,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.007,
+          "phase": 100.2,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.013,
+          "phase": 153.3,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.012,
+          "phase": 260,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.007,
+          "phase": 214.3,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.007,
+          "phase": 282.6,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.011,
+          "phase": 237.5,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.019,
+          "phase": 244.3,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.03,
+          "phase": 272.3,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.044,
+          "phase": 200.2,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.015,
+          "phase": 153.1,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.009,
+          "phase": 200,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.041,
+          "phase": 202.4,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.009,
+          "phase": 204.6,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.001,
+          "phase": 126.8,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.006,
+          "phase": 208.6,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.114,
+          "phase": 222.1,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.003,
+          "phase": 37.3,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.003,
+          "phase": 37.6,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.018,
+          "phase": 229.6,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.014,
+          "phase": 92.2,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.04,
+          "phase": 206,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0.001,
+          "phase": 108.5,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.01,
+          "phase": 149,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 3.602,
+        "MHW": 3.416,
+        "MSL": 2.773,
+        "MLW": 2.168,
+        "MLLW": 1.822,
+        "NAVD88": 1.804
+      }
+    },
+    {
+      "id": "9415020",
+      "name": "Point Reyes",
+      "longitude": -122.97361,
+      "latitude": 37.994167,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.55,
+          "phase": 190.4,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.137,
+          "phase": 196.3,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.121,
+          "phase": 164.1,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.383,
+          "phase": 219.9,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.001,
+          "phase": 259.1,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.235,
+          "phase": 204.1,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.001,
+          "phase": 200.4,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.001,
+          "phase": 0.8,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.001,
+          "phase": 236.7,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.024,
+          "phase": 170,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0.001,
+          "phase": 66.8,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.013,
+          "phase": 124.5,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.014,
+          "phase": 135.3,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.012,
+          "phase": 249.8,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.003,
+          "phase": 221.1,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.016,
+          "phase": 316.3,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.013,
+          "phase": 227.2,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.023,
+          "phase": 233.8,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.035,
+          "phase": 263.3,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.059,
+          "phase": 213.3,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.008,
+          "phase": 198.4,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.042,
+          "phase": 196.7,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.007,
+          "phase": 189.4,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.001,
+          "phase": 287.8,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 197.9,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.118,
+          "phase": 215,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.001,
+          "phase": 347.7,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.002,
+          "phase": 10.8,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.009,
+          "phase": 219.7,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.001,
+          "phase": 165.5,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.038,
+          "phase": 187,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 2.964,
+        "MHW": 2.76,
+        "MSL": 2.152,
+        "MLW": 1.567,
+        "MLLW": 1.206,
+        "NAVD88": 1.214
+      }
+    },
+    {
+      "id": "9416841",
+      "name": "Arena Cove",
+      "longitude": -123.71108,
+      "latitude": 38.914555,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.57,
+          "phase": 195.3,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.139,
+          "phase": 205.3,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.125,
+          "phase": 169.4,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.371,
+          "phase": 223.4,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.001,
+          "phase": 248.6,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.233,
+          "phase": 208,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.001,
+          "phase": 348.4,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.001,
+          "phase": 219.1,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.025,
+          "phase": 174.9,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.014,
+          "phase": 133.1,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.014,
+          "phase": 141.7,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.012,
+          "phase": 250.5,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.004,
+          "phase": 228.7,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.013,
+          "phase": 327.9,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.014,
+          "phase": 228.7,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.022,
+          "phase": 236.3,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.033,
+          "phase": 255.5,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.071,
+          "phase": 227.4,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.008,
+          "phase": 199.6,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.042,
+          "phase": 197.9,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.007,
+          "phase": 201.3,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.002,
+          "phase": 155.5,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 201.4,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.117,
+          "phase": 220.4,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.001,
+          "phase": 346.1,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.002,
+          "phase": 357.8,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.012,
+          "phase": 226.2,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.001,
+          "phase": 148.5,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.039,
+          "phase": 195.6,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.001,
+          "phase": 261.4,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 10.607,
+        "MHW": 10.402,
+        "MSL": 9.775,
+        "MLW": 9.17,
+        "MLLW": 8.818,
+        "NAVD88": 8.86
+      }
+    },
+    {
+      "id": "9418767",
+      "name": "North Spit",
+      "longitude": -124.21735,
+      "latitude": 40.766907,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.7,
+          "phase": 215.1,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.175,
+          "phase": 236.6,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.148,
+          "phase": 190.5,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.401,
+          "phase": 233.4,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.012,
+          "phase": 200.6,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.249,
+          "phase": 217.2,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.006,
+          "phase": 284.7,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.006,
+          "phase": 197.5,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.005,
+          "phase": 177.4,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.029,
+          "phase": 194.5,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.01,
+          "phase": 173,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.017,
+          "phase": 164.2,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.013,
+          "phase": 265.9,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.006,
+          "phase": 215.8,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.012,
+          "phase": 35,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.013,
+          "phase": 252.4,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.022,
+          "phase": 248.3,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.038,
+          "phase": 264.1,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.065,
+          "phase": 255,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.014,
+          "phase": 149,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.008,
+          "phase": 210.3,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.044,
+          "phase": 211.3,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.01,
+          "phase": 235.8,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.002,
+          "phase": 237.5,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 216.4,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.126,
+          "phase": 231.2,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.016,
+          "phase": 225.2,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.047,
+          "phase": 228.3,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.006,
+          "phase": 239.1,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 6.524,
+        "MHW": 6.307,
+        "MSL": 5.562,
+        "MLW": 4.817,
+        "MLLW": 4.434,
+        "NAVD88": 4.537
+      }
+    },
+    {
+      "id": "9419750",
+      "name": "Crescent City",
+      "longitude": -124.18439,
+      "latitude": 41.74561,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.716,
+          "phase": 211,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.183,
+          "phase": 231.7,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.152,
+          "phase": 185.2,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.391,
+          "phase": 227.8,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.242,
+          "phase": 212.6,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.03,
+          "phase": 191.2,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.016,
+          "phase": 154,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.017,
+          "phase": 158.8,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.014,
+          "phase": 255,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.005,
+          "phase": 230.9,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.008,
+          "phase": 4.3,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.012,
+          "phase": 242.5,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.022,
+          "phase": 240,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.041,
+          "phase": 262.1,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.071,
+          "phase": 261.4,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.014,
+          "phase": 152,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.009,
+          "phase": 206.7,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.043,
+          "phase": 205.5,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.01,
+          "phase": 225.8,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.002,
+          "phase": 232.4,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 204.9,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.123,
+          "phase": 225.2,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.013,
+          "phase": 235.6,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.051,
+          "phase": 223.6,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 3.219,
+        "MHW": 3.024,
+        "MSL": 2.254,
+        "MLW": 1.504,
+        "MLLW": 1.124,
+        "NAVD88": 1.24
+      }
+    },
+    {
+      "id": "9431647",
+      "name": "Port Orford",
+      "longitude": -124.4983,
+      "latitude": 42.739,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.744,
+          "phase": 216.5,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.197,
+          "phase": 239,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.156,
+          "phase": 190.7,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.428,
+          "phase": 230.9,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.001,
+          "phase": 215.5,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.263,
+          "phase": 214.6,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.001,
+          "phase": 3.7,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.001,
+          "phase": 253.8,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.001,
+          "phase": 8.5,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.001,
+          "phase": 166.3,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.032,
+          "phase": 196,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.016,
+          "phase": 158.2,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.017,
+          "phase": 165.9,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.015,
+          "phase": 262.2,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.006,
+          "phase": 244.3,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.01,
+          "phase": 354,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.016,
+          "phase": 240.6,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.026,
+          "phase": 242.8,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.088,
+          "phase": 274,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.009,
+          "phase": 200.8,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.047,
+          "phase": 206.5,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.011,
+          "phase": 231.5,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.001,
+          "phase": 305.7,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 201.9,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.132,
+          "phase": 227.4,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.001,
+          "phase": 336.6,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.017,
+          "phase": 240.6,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.052,
+          "phase": 232.7,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.001,
+          "phase": 294.1,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 9.263,
+        "MHW": 9.048,
+        "MSL": 8.242,
+        "MLW": 7.458,
+        "MLLW": 7.044,
+        "NAVD88": 7.168
+      }
+    },
+    {
+      "id": "9432780",
+      "name": "Charleston",
+      "longitude": -124.322,
+      "latitude": 43.345,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.809,
+          "phase": 225.1,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.215,
+          "phase": 250.7,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.169,
+          "phase": 200.6,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.398,
+          "phase": 235.2,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.007,
+          "phase": 199.6,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.246,
+          "phase": 220.6,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.004,
+          "phase": 327.6,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.004,
+          "phase": 190.8,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.002,
+          "phase": 347.6,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.003,
+          "phase": 179.1,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.034,
+          "phase": 203.5,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.013,
+          "phase": 182.6,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.019,
+          "phase": 174.2,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.013,
+          "phase": 267.8,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.006,
+          "phase": 228.6,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.004,
+          "phase": 54,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.013,
+          "phase": 256.2,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.023,
+          "phase": 246.4,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.1,
+          "phase": 278.9,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.008,
+          "phase": 214.7,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.043,
+          "phase": 214.3,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.013,
+          "phase": 243.7,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.002,
+          "phase": 257,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 216.9,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.125,
+          "phase": 233.5,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.002,
+          "phase": 46.4,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.001,
+          "phase": 352.6,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.02,
+          "phase": 234.7,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.001,
+          "phase": 81.6,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.058,
+          "phase": 243.8,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0.001,
+          "phase": 221.3,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.004,
+          "phase": 248.1,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 3.469,
+        "MHW": 3.266,
+        "MSL": 2.39,
+        "MLW": 1.533,
+        "MLLW": 1.146,
+        "NAVD88": 1.298
+      }
+    },
+    {
+      "id": "9435380",
+      "name": "South Beach",
+      "longitude": -124.044945,
+      "latitude": 44.625446,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.887,
+          "phase": 231.2,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.242,
+          "phase": 259.3,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.184,
+          "phase": 207.5,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.434,
+          "phase": 238.1,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.012,
+          "phase": 198.8,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.263,
+          "phase": 221.4,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.008,
+          "phase": 298.3,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.003,
+          "phase": 196.9,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.001,
+          "phase": 349.7,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.005,
+          "phase": 180.3,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.037,
+          "phase": 210.4,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0.001,
+          "phase": 123.6,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.015,
+          "phase": 203.9,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.021,
+          "phase": 182.5,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.014,
+          "phase": 274.4,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.007,
+          "phase": 223.2,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.012,
+          "phase": 5.4,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.015,
+          "phase": 257.9,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.024,
+          "phase": 256,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.027,
+          "phase": 234,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.122,
+          "phase": 285.9,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.025,
+          "phase": 183,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.009,
+          "phase": 211.9,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.046,
+          "phase": 214.2,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.015,
+          "phase": 251.7,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.002,
+          "phase": 213.6,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 214.4,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.134,
+          "phase": 233.9,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.002,
+          "phase": 54.2,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.022,
+          "phase": 235.9,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.002,
+          "phase": 349,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.064,
+          "phase": 250.6,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0.002,
+          "phase": 260.4,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.007,
+          "phase": 239.9,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 3.935,
+        "MHW": 3.723,
+        "MSL": 2.75,
+        "MLW": 1.813,
+        "MLLW": 1.392,
+        "NAVD88": 1.626
+      }
+    },
+    {
+      "id": "9437540",
+      "name": "Garibaldi",
+      "longitude": -123.918945,
+      "latitude": 45.55453,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.877,
+          "phase": 242.6,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.235,
+          "phase": 273,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.178,
+          "phase": 220,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.418,
+          "phase": 245.8,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.029,
+          "phase": 250.4,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.253,
+          "phase": 229.1,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.016,
+          "phase": 358.5,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.012,
+          "phase": 247.6,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.002,
+          "phase": 354.4,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.012,
+          "phase": 229.9,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.037,
+          "phase": 221.8,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.014,
+          "phase": 252,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.019,
+          "phase": 195.3,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.013,
+          "phase": 285,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.01,
+          "phase": 223,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.012,
+          "phase": 7.7,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.014,
+          "phase": 272.7,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.021,
+          "phase": 266.3,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.014,
+          "phase": 198,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.111,
+          "phase": 286.2,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.026,
+          "phase": 183.4,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.009,
+          "phase": 217.1,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.043,
+          "phase": 223.6,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.015,
+          "phase": 266.1,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.002,
+          "phase": 184.9,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 226.9,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.129,
+          "phase": 242.1,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.004,
+          "phase": 72.4,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.002,
+          "phase": 227.9,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.026,
+          "phase": 241.4,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.004,
+          "phase": 308.6,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.06,
+          "phase": 265.5,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0.002,
+          "phase": 15.9,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.018,
+          "phase": 286.6,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 3.751,
+        "MHW": 3.535,
+        "MSL": 2.589,
+        "MLW": 1.633,
+        "MLLW": 1.215
+      }
+    },
+    {
+      "id": "9439040",
+      "name": "Astoria",
+      "longitude": -123.7683,
+      "latitude": 46.207306,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.965,
+          "phase": 261.6,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.242,
+          "phase": 293.8,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.184,
+          "phase": 239.5,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.403,
+          "phase": 254.5,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.009,
+          "phase": 109.1,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.244,
+          "phase": 239.6,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.012,
+          "phase": 124.1,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.025,
+          "phase": 113.3,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.003,
+          "phase": 160,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.005,
+          "phase": 79.1,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.039,
+          "phase": 240.9,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.019,
+          "phase": 356.5,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.018,
+          "phase": 214,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.012,
+          "phase": 294.3,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.022,
+          "phase": 257.3,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.011,
+          "phase": 24.5,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.014,
+          "phase": 302.6,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.015,
+          "phase": 282.8,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.045,
+          "phase": 183,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.113,
+          "phase": 308.7,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.026,
+          "phase": 187.9,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.007,
+          "phase": 239.9,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.042,
+          "phase": 240,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.016,
+          "phase": 296.4,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.002,
+          "phase": 356.4,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 253.7,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.112,
+          "phase": 251.4,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.01,
+          "phase": 121.5,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.004,
+          "phase": 15.4,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.046,
+          "phase": 267.4,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.031,
+          "phase": 91.4,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.075,
+          "phase": 283.4,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0.001,
+          "phase": 231.4,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.006,
+          "phase": 107.6,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 3.305,
+        "MHW": 3.099,
+        "MSL": 2.054,
+        "MLW": 1.036,
+        "MLLW": 0.681,
+        "NAVD88": 0.615
+      }
+    },
+    {
+      "id": "9440910",
+      "name": "Toke Point",
+      "longitude": -123.96694,
+      "latitude": 46.7075,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.975,
+          "phase": 250.6,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.265,
+          "phase": 279.5,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.197,
+          "phase": 226.3,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.425,
+          "phase": 249,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.015,
+          "phase": 295.3,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.259,
+          "phase": 233.3,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.006,
+          "phase": 32.9,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.007,
+          "phase": 249.3,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.002,
+          "phase": 6.9,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.005,
+          "phase": 263.4,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.043,
+          "phase": 226.8,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0.001,
+          "phase": 124.9,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.009,
+          "phase": 215.4,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.024,
+          "phase": 200.5,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.014,
+          "phase": 286,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.008,
+          "phase": 273,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.008,
+          "phase": 43.2,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.013,
+          "phase": 272.2,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.024,
+          "phase": 264.1,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.158,
+          "phase": 286.7,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.008,
+          "phase": 233.1,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.045,
+          "phase": 230,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.015,
+          "phase": 269.8,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.002,
+          "phase": 227.2,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.006,
+          "phase": 230.8,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.132,
+          "phase": 246.8,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.001,
+          "phase": 141.9,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.002,
+          "phase": 54.7,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.027,
+          "phase": 266.2,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.004,
+          "phase": 169.3,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.071,
+          "phase": 275.3,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0.001,
+          "phase": 277.6,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.01,
+          "phase": 330,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 4.097,
+        "MHW": 3.871,
+        "MSL": 2.836,
+        "MLW": 1.795,
+        "MLLW": 1.378,
+        "NAVD88": 1.627
+      }
+    },
+    {
+      "id": "9441102",
+      "name": "Westport",
+      "longitude": -124.10508,
+      "latitude": 46.90431,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.985,
+          "phase": 240.8,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.27,
+          "phase": 271.3,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.203,
+          "phase": 217.9,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.425,
+          "phase": 244,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.026,
+          "phase": 210,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.259,
+          "phase": 228.4,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.017,
+          "phase": 19.9,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.01,
+          "phase": 191.2,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.001,
+          "phase": 336.6,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.01,
+          "phase": 195.2,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.041,
+          "phase": 218.6,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0.001,
+          "phase": 144.5,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.016,
+          "phase": 240.8,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.023,
+          "phase": 193,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.014,
+          "phase": 278,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.009,
+          "phase": 230,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.011,
+          "phase": 31.3,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.014,
+          "phase": 268.2,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.022,
+          "phase": 259.9,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0.024,
+          "phase": 171.2,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.126,
+          "phase": 289.6,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.027,
+          "phase": 190.3,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.008,
+          "phase": 220.7,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.045,
+          "phase": 222.4,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.014,
+          "phase": 277.6,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.005,
+          "phase": 210.1,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 233.7,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.131,
+          "phase": 239.9,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.005,
+          "phase": 80.7,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.001,
+          "phase": 264.1,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.03,
+          "phase": 243.1,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.004,
+          "phase": 108.8,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.072,
+          "phase": 264.3,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0.004,
+          "phase": 11.3,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.013,
+          "phase": 254.7,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 3.701,
+        "MHW": 3.475,
+        "MSL": 2.398,
+        "MLW": 1.34,
+        "MLLW": 0.914,
+        "NAVD88": 1.257
+      }
+    },
+    {
+      "id": "9447130",
+      "name": "Seattle",
+      "longitude": -122.3393,
+      "latitude": 47.60264,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 1.063,
+          "phase": 10.8,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.268,
+          "phase": 36.8,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.214,
+          "phase": 341.1,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.834,
+          "phase": 276.8,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.021,
+          "phase": 200.7,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.459,
+          "phase": 254.6,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.009,
+          "phase": 312.8,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.036,
+          "phase": 79.3,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.002,
+          "phase": 254.3,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.009,
+          "phase": 172.7,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.044,
+          "phase": 355.5,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.034,
+          "phase": 238.9,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.023,
+          "phase": 313.1,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.031,
+          "phase": 330.2,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.02,
+          "phase": 49.9,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.021,
+          "phase": 45,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.024,
+          "phase": 304.1,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.043,
+          "phase": 313.4,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.024,
+          "phase": 217,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.07,
+          "phase": 283.2,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.015,
+          "phase": 157,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.015,
+          "phase": 245,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.073,
+          "phase": 248.9,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.016,
+          "phase": 38,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.003,
+          "phase": 11.2,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.01,
+          "phase": 265.5,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.257,
+          "phase": 276.2,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.008,
+          "phase": 284.4,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.004,
+          "phase": 178,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.049,
+          "phase": 58.7,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.035,
+          "phase": 48.5,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.079,
+          "phase": 37.7,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0.001,
+          "phase": 204.4,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.012,
+          "phase": 229.3,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 5.882,
+        "MHW": 5.618,
+        "MSL": 4.443,
+        "MLW": 3.284,
+        "MLLW": 2.419,
+        "NAVD88": 3.134
+      }
+    },
+    {
+      "id": "9442396",
+      "name": "La Push, Quillayute River",
+      "longitude": -124.63574,
+      "latitude": 47.912838,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.933,
+          "phase": 234.9,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.266,
+          "phase": 262,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.195,
+          "phase": 210.2,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.43,
+          "phase": 239.6,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.001,
+          "phase": 95.5,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.262,
+          "phase": 223.8,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.001,
+          "phase": 80.5,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.001,
+          "phase": 20.8,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.001,
+          "phase": 43.6,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.001,
+          "phase": 54.1,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.039,
+          "phase": 213.3,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.021,
+          "phase": 184.9,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.022,
+          "phase": 183.4,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.015,
+          "phase": 266.3,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.005,
+          "phase": 260.2,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.007,
+          "phase": 346.6,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.016,
+          "phase": 244.1,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.027,
+          "phase": 252.8,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.016,
+          "phase": 125.8,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.171,
+          "phase": 286.5,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.008,
+          "phase": 209.7,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.046,
+          "phase": 216,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.015,
+          "phase": 257.4,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.003,
+          "phase": 258.4,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 205.4,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.134,
+          "phase": 235.8,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.001,
+          "phase": 66.9,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.001,
+          "phase": 293,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.02,
+          "phase": 258.6,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.072,
+          "phase": 254.4,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.001,
+          "phase": 40.2,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 4.174,
+        "MHW": 3.958,
+        "MSL": 2.971,
+        "MLW": 1.995,
+        "MLLW": 1.577,
+        "NAVD88": 2.017
+      }
+    },
+    {
+      "id": "9444900",
+      "name": "Port Townsend",
+      "longitude": -122.759674,
+      "latitude": 48.11122,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.681,
+          "phase": 349.9,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.169,
+          "phase": 13.1,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.144,
+          "phase": 320.4,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.767,
+          "phase": 270.5,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.038,
+          "phase": 59.5,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.445,
+          "phase": 249.8,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.009,
+          "phase": 247,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.027,
+          "phase": 332.4,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.003,
+          "phase": 93.7,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.015,
+          "phase": 29.4,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.028,
+          "phase": 332.2,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.027,
+          "phase": 242.4,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.016,
+          "phase": 292,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.029,
+          "phase": 318.4,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.011,
+          "phase": 46.4,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.022,
+          "phase": 40.9,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.024,
+          "phase": 291.8,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.042,
+          "phase": 301.6,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0.024,
+          "phase": 199,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.019,
+          "phase": 209.9,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.079,
+          "phase": 282.6,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.015,
+          "phase": 239.8,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.074,
+          "phase": 241.7,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.011,
+          "phase": 13.6,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.002,
+          "phase": 342.1,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.009,
+          "phase": 251,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.241,
+          "phase": 269.7,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.004,
+          "phase": 292.4,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.004,
+          "phase": 100.3,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.028,
+          "phase": 46.9,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.019,
+          "phase": 341.3,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.051,
+          "phase": 16.7,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0.002,
+          "phase": 188.4,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.021,
+          "phase": 83.2,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 3.621,
+        "MHW": 3.414,
+        "MSL": 2.547,
+        "MLW": 1.785,
+        "MLLW": 1.025
+      }
+    },
+    {
+      "id": "9443090",
+      "name": "Neah Bay",
+      "longitude": -124.601585,
+      "latitude": 48.370724,
+      "timeZone": "America/Los_Angeles",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 0.777,
+          "phase": 246.3,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.229,
+          "phase": 272.6,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.165,
+          "phase": 222.5,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.492,
+          "phase": 248.3,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.011,
+          "phase": 54.4,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.303,
+          "phase": 231.5,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.007,
+          "phase": 185.4,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.016,
+          "phase": 325,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.002,
+          "phase": 61.2,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.005,
+          "phase": 26.7,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.032,
+          "phase": 226.4,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0.001,
+          "phase": 91,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.023,
+          "phase": 201.8,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.019,
+          "phase": 197.8,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.017,
+          "phase": 285.2,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.003,
+          "phase": 280.3,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.015,
+          "phase": 36.3,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.017,
+          "phase": 259.7,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.029,
+          "phase": 264.2,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.017,
+          "phase": 193.9,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.122,
+          "phase": 684,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.01,
+          "phase": 224.7,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.054,
+          "phase": 223.3,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.013,
+          "phase": 264.6,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.002,
+          "phase": 283.3,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.007,
+          "phase": 224.7,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.154,
+          "phase": 246.5,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.001,
+          "phase": 10,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.001,
+          "phase": 82.1,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.014,
+          "phase": 270.1,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.009,
+          "phase": 322.6,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.058,
+          "phase": 266.1,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0.001,
+          "phase": 174.6,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.007,
+          "phase": 63.8,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 3.035,
+        "MHW": 2.778,
+        "MSL": 1.925,
+        "MLW": 1.096,
+        "MLLW": 0.61,
+        "NAVD88": 0.866
+      }
+    },
+    {
+      "id": "9450460",
+      "name": "Ketchikan",
+      "longitude": -131.62611,
+      "latitude": 55.331944,
+      "timeZone": "America/Anchorage",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 1.873,
+          "phase": 270,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.625,
+          "phase": 301.7,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.378,
+          "phase": 246.4,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.511,
+          "phase": 261,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.017,
+          "phase": 290.1,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.309,
+          "phase": 245.1,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.001,
+          "phase": 299.7,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.006,
+          "phase": 8.5,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.003,
+          "phase": 10.4,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.007,
+          "phase": 266.5,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.074,
+          "phase": 249,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.041,
+          "phase": 233.5,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.043,
+          "phase": 221.8,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.018,
+          "phase": 291.2,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.012,
+          "phase": 278.1,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.015,
+          "phase": 65,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.017,
+          "phase": 271.8,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.031,
+          "phase": 275.8,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.11,
+          "phase": 262.6,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.026,
+          "phase": 183.4,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.011,
+          "phase": 240.9,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.054,
+          "phase": 236.9,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.036,
+          "phase": 294.9,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.007,
+          "phase": 332.6,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.006,
+          "phase": 242.5,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.162,
+          "phase": 258.2,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.005,
+          "phase": 91.3,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.019,
+          "phase": 338.8,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.04,
+          "phase": 285.6,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.004,
+          "phase": 70.4,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.172,
+          "phase": 294.4,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.014,
+          "phase": 330.3,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 6.595,
+        "MHW": 6.32,
+        "MSL": 4.345,
+        "MLW": 2.366,
+        "MLLW": 1.887
+      }
+    },
+    {
+      "id": "9451054",
+      "name": "Port Alexander",
+      "longitude": -134.647,
+      "latitude": 56.2467,
+      "timeZone": "America/Anchorage",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 1.242,
+          "phase": 275.7,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.411,
+          "phase": 307.6,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.257,
+          "phase": 251.3,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.465,
+          "phase": 263.1,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.004,
+          "phase": 281.4,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.286,
+          "phase": 248,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.002,
+          "phase": 138,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.007,
+          "phase": 258.9,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.001,
+          "phase": 268,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.05,
+          "phase": 255.7,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.029,
+          "phase": 233.2,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.03,
+          "phase": 226.1,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.016,
+          "phase": 295.2,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.007,
+          "phase": 292.1,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.009,
+          "phase": 43.2,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.015,
+          "phase": 275.9,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.026,
+          "phase": 275.4,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.107,
+          "phase": 271.1,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.029,
+          "phase": 196.8,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.009,
+          "phase": 238.8,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.051,
+          "phase": 240.5,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.022,
+          "phase": 298,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.001,
+          "phase": 266.6,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 238,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.146,
+          "phase": 260,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.002,
+          "phase": 91.7,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.003,
+          "phase": 326.3,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.028,
+          "phase": 287.6,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.005,
+          "phase": 212.9,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.11,
+          "phase": 300.2,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.003,
+          "phase": 340.5,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 4.478,
+        "MHW": 4.219,
+        "MSL": 2.894,
+        "MLW": 1.585,
+        "MLLW": 1.145,
+        "NAVD88": 1.505
+      }
+    },
+    {
+      "id": "9451600",
+      "name": "Sitka",
+      "longitude": -135.34412,
+      "latitude": 57.051056,
+      "timeZone": "America/Anchorage",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 1.102,
+          "phase": 274.3,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.356,
+          "phase": 305.1,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.229,
+          "phase": 250.6,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.463,
+          "phase": 260.2,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.002,
+          "phase": 293.3,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.279,
+          "phase": 244.3,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.001,
+          "phase": 349.2,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.002,
+          "phase": 220.8,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.044,
+          "phase": 254.4,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.026,
+          "phase": 228.7,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.027,
+          "phase": 225.9,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.016,
+          "phase": 290.6,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.007,
+          "phase": 290.1,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.017,
+          "phase": 17.5,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.015,
+          "phase": 270.3,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.028,
+          "phase": 274,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.121,
+          "phase": 265.3,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.028,
+          "phase": 180.9,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.01,
+          "phase": 239.4,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.049,
+          "phase": 237.8,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.022,
+          "phase": 296.4,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.004,
+          "phase": 339.5,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.005,
+          "phase": 242.4,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.145,
+          "phase": 258.3,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.002,
+          "phase": 125.1,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.003,
+          "phase": 271.7,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.024,
+          "phase": 293.1,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.001,
+          "phase": 233.9,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.097,
+          "phase": 298.1,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.002,
+          "phase": 6,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 4.407,
+        "MHW": 4.17,
+        "MSL": 2.989,
+        "MLW": 1.824,
+        "MLLW": 1.379
+      }
+    },
+    {
+      "id": "9452634",
+      "name": "Elfin Cove",
+      "longitude": -136.34694,
+      "latitude": 58.19472,
+      "timeZone": "America/Anchorage",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 1.241,
+          "phase": 275.5,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.409,
+          "phase": 306.8,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.254,
+          "phase": 250.6,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.474,
+          "phase": 264,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.008,
+          "phase": 189.2,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.294,
+          "phase": 248.8,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.004,
+          "phase": 144.6,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.004,
+          "phase": 235.6,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.002,
+          "phase": 254.3,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.003,
+          "phase": 158.5,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.05,
+          "phase": 254.7,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.027,
+          "phase": 226.1,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.03,
+          "phase": 224,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.016,
+          "phase": 295.6,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.008,
+          "phase": 296.2,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.016,
+          "phase": 49.9,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.015,
+          "phase": 277.3,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.028,
+          "phase": 273.6,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.111,
+          "phase": 272.4,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.033,
+          "phase": 192.7,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.01,
+          "phase": 240.9,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.052,
+          "phase": 240.8,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.023,
+          "phase": 301.2,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.001,
+          "phase": 103.5,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.006,
+          "phase": 237.7,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.149,
+          "phase": 259.8,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.002,
+          "phase": 146.8,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.003,
+          "phase": 306.5,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.029,
+          "phase": 292.3,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.005,
+          "phase": 198.4,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.11,
+          "phase": 299.6,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.005,
+          "phase": 228.7,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 6.209,
+        "MHW": 5.939,
+        "MSL": 4.602,
+        "MLW": 3.3,
+        "MLLW": 2.855
+      }
+    },
+    {
+      "id": "9452210",
+      "name": "Juneau",
+      "longitude": -134.4106,
+      "latitude": 58.2988,
+      "timeZone": "America/Anchorage",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 1.985,
+          "phase": 282.5,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.678,
+          "phase": 315,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.401,
+          "phase": 259.3,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.519,
+          "phase": 265.4,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.041,
+          "phase": 3.2,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.312,
+          "phase": 250.1,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.005,
+          "phase": 244.9,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.027,
+          "phase": 255.1,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.005,
+          "phase": 52.4,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.017,
+          "phase": 332.7,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.078,
+          "phase": 261,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.042,
+          "phase": 253.5,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.045,
+          "phase": 235.1,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.018,
+          "phase": 296.3,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.013,
+          "phase": 278.1,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.011,
+          "phase": 77.3,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.017,
+          "phase": 277.1,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.032,
+          "phase": 280.4,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.087,
+          "phase": 253.3,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.029,
+          "phase": 181.6,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.011,
+          "phase": 243.4,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.054,
+          "phase": 242.8,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.035,
+          "phase": 312.3,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.004,
+          "phase": 5.3,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.006,
+          "phase": 247.4,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.163,
+          "phase": 263.4,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.007,
+          "phase": 110.1,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.017,
+          "phase": 1.7,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.044,
+          "phase": 292.3,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.021,
+          "phase": 198.2,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.189,
+          "phase": 308,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0.002,
+          "phase": 305.4,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.023,
+          "phase": 39.1,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 5.93,
+        "MHW": 5.635,
+        "MSL": 3.576,
+        "MLW": 1.447,
+        "MLLW": 0.959
+      }
+    },
+    {
+      "id": "9452400",
+      "name": "Skagway, Taiya Inlet",
+      "longitude": -135.328,
+      "latitude": 59.4508,
+      "timeZone": "America/Anchorage",
+      "constituents": [
+        {
+          "name": "M2",
+          "amplitude": 2.029,
+          "phase": 284.1,
+          "speed": 28.984104
+        },
+        {
+          "name": "S2",
+          "amplitude": 0.701,
+          "phase": 317.9,
+          "speed": 30
+        },
+        {
+          "name": "N2",
+          "amplitude": 0.412,
+          "phase": 260.3,
+          "speed": 28.43973
+        },
+        {
+          "name": "K1",
+          "amplitude": 0.529,
+          "phase": 265.6,
+          "speed": 15.041069
+        },
+        {
+          "name": "M4",
+          "amplitude": 0.041,
+          "phase": 26,
+          "speed": 57.96821
+        },
+        {
+          "name": "O1",
+          "amplitude": 0.317,
+          "phase": 250.5,
+          "speed": 13.943035
+        },
+        {
+          "name": "M6",
+          "amplitude": 0.017,
+          "phase": 69,
+          "speed": 86.95232
+        },
+        {
+          "name": "MK3",
+          "amplitude": 0.023,
+          "phase": 267.6,
+          "speed": 44.025173
+        },
+        {
+          "name": "S4",
+          "amplitude": 0.004,
+          "phase": 78.3,
+          "speed": 60
+        },
+        {
+          "name": "MN4",
+          "amplitude": 0.016,
+          "phase": 358.1,
+          "speed": 57.423832
+        },
+        {
+          "name": "NU2",
+          "amplitude": 0.08,
+          "phase": 263,
+          "speed": 28.512583
+        },
+        {
+          "name": "S6",
+          "amplitude": 0,
+          "phase": 0,
+          "speed": 90
+        },
+        {
+          "name": "MU2",
+          "amplitude": 0.049,
+          "phase": 255.9,
+          "speed": 27.968208
+        },
+        {
+          "name": "2N2",
+          "amplitude": 0.049,
+          "phase": 235.9,
+          "speed": 27.895355
+        },
+        {
+          "name": "OO1",
+          "amplitude": 0.018,
+          "phase": 295.1,
+          "speed": 16.139101
+        },
+        {
+          "name": "LAM2",
+          "amplitude": 0.014,
+          "phase": 273,
+          "speed": 29.455626
+        },
+        {
+          "name": "S1",
+          "amplitude": 0.007,
+          "phase": 50.5,
+          "speed": 15
+        },
+        {
+          "name": "M1",
+          "amplitude": 0.017,
+          "phase": 276.3,
+          "speed": 14.496694
+        },
+        {
+          "name": "J1",
+          "amplitude": 0.031,
+          "phase": 280.8,
+          "speed": 15.5854435
+        },
+        {
+          "name": "MM",
+          "amplitude": 0.016,
+          "phase": 143.5,
+          "speed": 0.5443747
+        },
+        {
+          "name": "SSA",
+          "amplitude": 0.008,
+          "phase": 312.7,
+          "speed": 0.0821373
+        },
+        {
+          "name": "SA",
+          "amplitude": 0.067,
+          "phase": 191.5,
+          "speed": 0.0410686
+        },
+        {
+          "name": "MSF",
+          "amplitude": 0.01,
+          "phase": 20.1,
+          "speed": 1.0158958
+        },
+        {
+          "name": "MF",
+          "amplitude": 0.029,
+          "phase": 197.1,
+          "speed": 1.0980331
+        },
+        {
+          "name": "RHO",
+          "amplitude": 0.011,
+          "phase": 240.9,
+          "speed": 13.471515
+        },
+        {
+          "name": "Q1",
+          "amplitude": 0.056,
+          "phase": 243.6,
+          "speed": 13.398661
+        },
+        {
+          "name": "T2",
+          "amplitude": 0.036,
+          "phase": 314.8,
+          "speed": 29.958933
+        },
+        {
+          "name": "R2",
+          "amplitude": 0.006,
+          "phase": 95.7,
+          "speed": 30.041067
+        },
+        {
+          "name": "2Q1",
+          "amplitude": 0.007,
+          "phase": 242.2,
+          "speed": 12.854286
+        },
+        {
+          "name": "P1",
+          "amplitude": 0.165,
+          "phase": 261.4,
+          "speed": 14.958931
+        },
+        {
+          "name": "2SM2",
+          "amplitude": 0.008,
+          "phase": 93.7,
+          "speed": 31.015896
+        },
+        {
+          "name": "M3",
+          "amplitude": 0.014,
+          "phase": 359.6,
+          "speed": 43.47616
+        },
+        {
+          "name": "L2",
+          "amplitude": 0.047,
+          "phase": 289.7,
+          "speed": 29.528479
+        },
+        {
+          "name": "2MK3",
+          "amplitude": 0.014,
+          "phase": 201.4,
+          "speed": 42.92714
+        },
+        {
+          "name": "K2",
+          "amplitude": 0.187,
+          "phase": 310.6,
+          "speed": 30.082138
+        },
+        {
+          "name": "M8",
+          "amplitude": 0.002,
+          "phase": 207.1,
+          "speed": 115.93642
+        },
+        {
+          "name": "MS4",
+          "amplitude": 0.025,
+          "phase": 64.2,
+          "speed": 58.984104
+        }
+      ],
+      "datums": {
+        "MHHW": 5.704,
+        "MHW": 5.398,
+        "MSL": 3.296,
+        "MLW": 1.098,
+        "MLLW": 0.603
+      }
+    }
+  ]
+}

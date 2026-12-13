@@ -33,6 +33,8 @@ export type {
 } from './spatial-reference';
 export {createSpatialReference, inferCRSRepresentation} from './spatial-reference';
 export {normalizeCRSIdentifier} from './crs-identifier';
+export {getCRSAuthorityAxisOrder} from './crs-authority-axis-order';
+export type {CRSAuthorityAxisOrder} from './crs-authority-axis-order';
 export type {
   EncodeWKTCRSOptions,
   ParseWKTCRSOptions,

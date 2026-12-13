@@ -54,13 +54,21 @@ try {
   });
 
   const budgets = [
-    // The full subpath: Gibbs function, 75-term polynomial and the classic equations.
-    {source: "export * from '@math.gl/earth/ocean';", bytes: 12000},
+    // The full subpath: Gibbs function, 75-term polynomial, the classic equations, tide
+    // prediction, the CTD functions, dynamic height and geostrophic velocity (22 600 bytes
+    // measured with them).
+    {source: "export * from '@math.gl/earth/ocean';", bytes: 24900},
+    // Geostrophic velocity is plane geometry on two arrays: it must not pull in TEOS-10.
+    {source: "export {getGeostrophicVelocity} from '@math.gl/earth/ocean';", bytes: 1400, forbidden: /gibbs-function|specific-volume/},
     // A classic equation alone must not pull in the TEOS-10 tables.
     {source: "export {getSoundSpeedMackenzie} from '@math.gl/earth/ocean';", bytes: 600, forbidden: /gibbs-function|specific-volume/},
     {source: "export {getSoundAbsorptionFrancoisGarrison} from '@math.gl/earth/ocean';", bytes: 1000, forbidden: /gibbs-function|specific-volume/},
     // Density and sound speed need the 75-term polynomial, not the Gibbs function.
     {source: "export {getSeawaterSoundSpeed} from '@math.gl/earth/ocean';", bytes: 4000, forbidden: /gibbs-function/},
+    // Tide prediction is independent of the seawater state.
+    {source: "export {getTideHeight} from '@math.gl/earth/ocean';", bytes: 4600, forbidden: /gibbs-function|specific-volume|seawater-state|sound-/},
+    // PSS-78 conductivity conversion is pure rational algebra and needs neither TEOS-10 table.
+    {source: "export {getPracticalSalinityFromConductivity} from '@math.gl/earth/ocean';", bytes: 1900, forbidden: /gibbs-function|specific-volume/},
     // Control: Conservative Temperature must keep the Gibbs function, so the boundary checks can fail.
     {source: "export {getConservativeTemperature} from '@math.gl/earth/ocean';", bytes: 9000, required: /gibbs-function/}
   ];
