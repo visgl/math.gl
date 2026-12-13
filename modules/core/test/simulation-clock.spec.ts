@@ -498,9 +498,20 @@ it('SimulationClock seeks exactly to a tick at a large time', () => {
   reverse.seek(Number.MAX_SAFE_INTEGER);
   reverse.setRate(-(2 ** 54 - 2));
   expect(() => reverse.advance(1000)).toThrow(
-    new RangeError('SimulationClock advance passed more ticks than the safe integer range')
+    new RangeError('SimulationClock skip passed more ticks than the safe integer range')
   );
   expect(reverse.getTickIndex()).toBe(Number.MAX_SAFE_INTEGER);
+
+  // 'lag' moves only maxTicksPerAdvance ticks, so the same long advance does not throw.
+  const lagReverse = new SimulationClock({
+    tickInterval: 1,
+    maxTicksPerAdvance: 1001,
+    catchUpPolicy: 'lag'
+  });
+  lagReverse.seek(Number.MAX_SAFE_INTEGER);
+  lagReverse.setRate(-(2 ** 54 - 2));
+  expect(lagReverse.advance(1000).ticks).toBe(-1001);
+  expect(lagReverse.getTickIndex()).toBe(Number.MAX_SAFE_INTEGER - 1001);
 });
 
 it('SimulationClock seeks to integer multiples of the tick at all safe magnitudes', () => {

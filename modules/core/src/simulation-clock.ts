@@ -224,8 +224,8 @@ export class SimulationClock {
    * @param realMilliseconds Real time since the last advance, in milliseconds. Finite and not negative.
    * @param out Optional result object to fill.
    * @returns The ticks to step, the skipped ticks and the dropped time.
-   * @throws RangeError if `realMilliseconds` is not valid, if one advance passes more ticks than
-   *   the safe integer range, or if the tick index leaves the safe integer range. A thrown error
+   * @throws RangeError if `realMilliseconds` is not valid, if a `'skip'` advance passes more ticks
+   *   than the safe integer range, or if the tick index leaves the safe integer range. A thrown error
    *   leaves the clock and `out` unchanged.
    */
   advance(
@@ -248,10 +248,6 @@ export class SimulationClock {
     const total = this.remainder + delta;
     const errorWindow = this.remainderErrorBound + getSplitErrorBound(total, this.tickInterval);
     const passedTicks = this.splitTicks(total, errorWindow);
-    // Past 2^53 ticks the integer arithmetic below would round.
-    if (!Number.isSafeInteger(passedTicks)) {
-      throw new RangeError('SimulationClock advance passed more ticks than the safe integer range');
-    }
     let remainder = this.splitRemainder;
     let errorBound = getRemainderErrorBound(remainder, errorWindow);
     let ticks = passedTicks;
@@ -260,6 +256,10 @@ export class SimulationClock {
     if (Math.abs(passedTicks) > this.maxTicksPerAdvance) {
       ticks = Math.sign(passedTicks) * this.maxTicksPerAdvance;
       if (this.catchUpPolicy === 'skip') {
+        // Past 2^53 ticks, `passedTicks - ticks` would round. 'lag' never adds passedTicks.
+        if (!Number.isSafeInteger(passedTicks)) {
+          throw new RangeError('SimulationClock skip passed more ticks than the safe integer range');
+        }
         skippedTicks = passedTicks - ticks;
       } else {
         // Lag: stop exactly `ticks` ticks later and keep the old fraction of a tick.
