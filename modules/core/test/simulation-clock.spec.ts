@@ -485,6 +485,22 @@ it('SimulationClock seeks exactly to a tick at a large time', () => {
   expect(() => limit.advance(1000)).toThrow(RangeError);
   expect(limit.getTickIndex()).toBe(before.tickIndex);
   expect(limit.getSecondsIntoTick()).toBe(before.seconds);
+
+  // A throw also leaves a reused result object unchanged, with the 'lag' policy too.
+  const lag = new SimulationClock({tickInterval: 1, catchUpPolicy: 'lag', maxTicksPerAdvance: 2});
+  lag.seek(Number.MAX_SAFE_INTEGER - 1);
+  const out = {ticks: 5, skippedTicks: 6, droppedTime: 7};
+  expect(() => lag.advance(10000, out)).toThrow(RangeError);
+  expect(out).toEqual({ticks: 5, skippedTicks: 6, droppedTime: 7});
+
+  // More passed ticks than the safe integer range throws, so that a skip never rounds.
+  const reverse = new SimulationClock({tickInterval: 1, maxTicksPerAdvance: 1001});
+  reverse.seek(Number.MAX_SAFE_INTEGER);
+  reverse.setRate(-(2 ** 54 - 2));
+  expect(() => reverse.advance(1000)).toThrow(
+    new RangeError('SimulationClock advance passed more ticks than the safe integer range')
+  );
+  expect(reverse.getTickIndex()).toBe(Number.MAX_SAFE_INTEGER);
 });
 
 it('SimulationClock seeks to integer multiples of the tick at all safe magnitudes', () => {
@@ -951,7 +967,7 @@ it('SimulationClock keeps the error of a seek until the remainder is exact', () 
 });
 
 it('SimulationClock matches exact tick arithmetic over mixed seeks, rates and advances', () => {
-  const milliseconds = [1, 7, 10, 16, 33, 40, 50, 100, 250, 1000].map(ms => nominal(ms));
+  const milliseconds = [1, 7, 10, 16, 33, 40, 50, 100, 250, 1000].map((ms) => nominal(ms));
   milliseconds.push(nominal(1000, 60));
   const rates = [1, 2, 3, 0.5, -1, -3, 60, 1000, YEAR, -YEAR];
   const seeks = [

@@ -224,7 +224,9 @@ export class SimulationClock {
    * @param realMilliseconds Real time since the last advance, in milliseconds. Finite and not negative.
    * @param out Optional result object to fill.
    * @returns The ticks to step, the skipped ticks and the dropped time.
-   * @throws RangeError if `realMilliseconds` is not valid, or if the tick index leaves the safe integer range.
+   * @throws RangeError if `realMilliseconds` is not valid, if one advance passes more ticks than
+   *   the safe integer range, or if the tick index leaves the safe integer range. A thrown error
+   *   leaves the clock and `out` unchanged.
    */
   advance(
     realMilliseconds: number,
@@ -235,28 +237,33 @@ export class SimulationClock {
         'SimulationClock advance needs finite, non-negative real milliseconds; use a negative rate to run backward'
       );
     }
-    out.ticks = 0;
-    out.skippedTicks = 0;
-    out.droppedTime = 0;
     const delta = (realMilliseconds / 1000) * this.rate;
     if (delta === 0) {
+      out.ticks = 0;
+      out.skippedTicks = 0;
+      out.droppedTime = 0;
       return out;
     }
     // Tick arithmetic stays in integers; only the sub-tick remainder is fractional.
     const total = this.remainder + delta;
     const errorWindow = this.remainderErrorBound + getSplitErrorBound(total, this.tickInterval);
     const passedTicks = this.splitTicks(total, errorWindow);
+    // Past 2^53 ticks the integer arithmetic below would round.
+    if (!Number.isSafeInteger(passedTicks)) {
+      throw new RangeError('SimulationClock advance passed more ticks than the safe integer range');
+    }
     let remainder = this.splitRemainder;
     let errorBound = getRemainderErrorBound(remainder, errorWindow);
     let ticks = passedTicks;
     let skippedTicks = 0;
+    let droppedTime = 0;
     if (Math.abs(passedTicks) > this.maxTicksPerAdvance) {
       ticks = Math.sign(passedTicks) * this.maxTicksPerAdvance;
       if (this.catchUpPolicy === 'skip') {
         skippedTicks = passedTicks - ticks;
       } else {
         // Lag: stop exactly `ticks` ticks later and keep the old fraction of a tick.
-        out.droppedTime = delta - ticks * this.tickInterval;
+        droppedTime = delta - ticks * this.tickInterval;
         remainder = this.remainder;
         errorBound = this.remainderErrorBound;
       }
@@ -270,6 +277,7 @@ export class SimulationClock {
     this.remainderErrorBound = errorBound;
     out.ticks = ticks;
     out.skippedTicks = skippedTicks;
+    out.droppedTime = droppedTime;
     return out;
   }
 
