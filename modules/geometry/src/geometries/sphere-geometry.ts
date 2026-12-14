@@ -26,7 +26,7 @@ export class SphereGeometry extends Geometry {
       const normalY = Math.sin(angle);
       rings.push({radius: radius * normalRadius, y: radius * normalY, normalRadius, normalY});
     }
-    const mesh = makeSurfaceOfRevolution(rings, nlong);
+    const mesh = makeSurfaceOfRevolution(rings, nlong, !props.attributes?.['POSITION']);
     super({
       id: props.id,
       topology: 'triangle-list',
