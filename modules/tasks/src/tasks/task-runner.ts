@@ -817,7 +817,8 @@ export class TaskRunner {
       for (const waiter of this.waiters.splice(0))
         waiter.reject(new Error('Task runner is closed'));
       this.closing = (async () => {
-        await Promise.all(
+        // Settle every idle destroy so that one failure does not skip the active handles.
+        const idleResults = await Promise.allSettled(
           this.idleWorkers.splice(0).map(entry => {
             clearTimeout(entry.timer);
             return entry.pool.destroy();
@@ -825,7 +826,7 @@ export class TaskRunner {
         );
         await Promise.allSettled(this.initializing);
         const results = await Promise.allSettled([...this.active].map(handle => handle.close()));
-        const failure = results.find(result => result.status === 'rejected');
+        const failure = [...idleResults, ...results].find(result => result.status === 'rejected');
         if (failure?.status === 'rejected') throw failure.reason;
       })();
     }
@@ -875,6 +876,8 @@ export class TaskRunner {
             void this.takeIdle(entry).destroy();
           }, this.workerIdleTimeoutMs)
         };
+        // An idle worker must not keep a Node.js process alive.
+        (entry.timer as {unref?: () => void}).unref?.();
         this.idleWorkers.push(entry);
         return true;
       }
