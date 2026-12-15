@@ -8,7 +8,8 @@ export type ProfileRing = {radius: number; y: number; normalRadius: number; norm
 
 export function makeSurfaceOfRevolution(
   rings: ProfileRing[],
-  nradial: number
+  nradial: number,
+  closedPoles = false
 ): MeshData & {indexArray: Uint16Array | Uint32Array} {
   const positions: number[] = [];
   const normals: number[] = [];
@@ -28,12 +29,16 @@ export function makeSurfaceOfRevolution(
     }
   }
   for (let ring = 0; ring < rings.length - 1; ring++) {
+    // At a pole cos(π / 2) can leave a small residual radius.
+    const lowerPole = closedPoles && (ring === 0 || rings[ring].radius === 0);
+    const upperPole = closedPoles && (ring + 2 === rings.length || rings[ring + 1].radius === 0);
     for (let radial = 0; radial < nradial; radial++) {
       const a = ring * stride + radial;
       const b = a + 1;
       const c = a + stride;
       const d = c + 1;
-      indices.push(a, b, d, a, d, c);
+      if (!lowerPole) indices.push(a, b, d);
+      if (!upperPole) indices.push(a, d, c);
     }
   }
   return {
