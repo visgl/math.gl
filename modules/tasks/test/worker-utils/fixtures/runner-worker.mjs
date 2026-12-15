@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {initializeTaskWorker} from '@math.gl/tasks';
+/** Count task lifetimes within this worker. */
+let generation = 0;
 await initializeTaskWorker({
   id: 'runner-fixture',
-  initialize({offset = 0}) { return {offset, calls: 0, values: new Float64Array([7, 8])}; },
+  initialize({offset = 0}) { generation++; return {offset, calls: 0, values: new Float64Array([7, 8])}; },
   destroy(state) { state.values = null; },
-  async process({value = 0, cached = false, fail = false, delay = 0, callback = false, crash = false}, {factor = 1}, context) {
+  async process({reportGeneration, value = 0, cached = false, fail = false, delay = 0, callback = false, crash = false}, {factor = 1}, context) {
+    if (reportGeneration) return {generation, calls: context.state.calls, offset: context.state.offset};
     if (crash) {
       setTimeout(() => { throw new Error('fixture worker crashed'); }, 0);
       await new Promise(() => {});

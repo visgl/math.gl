@@ -37,6 +37,16 @@ import type {
   TaskSyncRunOptions
 } from './task';
 
+/** A single module worker after its task state has been destroyed. */
+type IdleWorker = {
+  /** Task, module URL and artifact version. */
+  key: string;
+  /** Pool with capacity one. */
+  pool: WorkerPool;
+  /** Expiration after the last successful release. */
+  timer: ReturnType<typeof setTimeout>;
+};
+
 /** A state instance bound to one execution location, serialized unless explicitly opted in. */
 export class InitializedTask<D extends AnyTask> {
   private runtime: TaskRuntime;
@@ -62,7 +72,13 @@ export class InitializedTask<D extends AnyTask> {
   constructor(
     private task: D,
     private release: () => void,
-    private readonly initializationControls: TaskInitializeControls
+    private readonly initializationControls: TaskInitializeControls,
+    private readonly lease?: {
+      /** Take exclusive ownership until task destruction. */
+      take: () => WorkerPool | undefined;
+      /** Return only a worker that acknowledged destruction. */
+      returnPool: (pool: WorkerPool) => boolean;
+    }
   ) {
     const controls = initializationControls;
     this.runtime = new TaskRuntime(task);
@@ -132,14 +148,16 @@ export class InitializedTask<D extends AnyTask> {
         });
         return;
       }
-      this.pool = new WorkerPool({
-        name: task.id,
-        url: target.url?.toString(),
-        loadWorker: target.create,
-        workerType: 'module',
-        maxConcurrency: 1,
-        maxMobileConcurrency: 1
-      });
+      this.pool =
+        lease?.take() ??
+        new WorkerPool({
+          name: task.id,
+          url: target.url?.toString(),
+          loadWorker: target.create,
+          workerType: 'module',
+          maxConcurrency: 1,
+          maxMobileConcurrency: 1
+        });
       this.descriptor = {
         id: task.id,
         name: task.id,
@@ -320,8 +338,18 @@ export class InitializedTask<D extends AnyTask> {
       this.closing = (async () => {
         try {
           await this.operationQueue.close();
-          if (!this.invalid) await this.invoke('destroy', {}, {});
-          else if (!this.pool && !this.workerChannel) await this.runtime.destroy();
+          if (!this.invalid) {
+            await this.invoke('destroy', {}, {});
+            if (
+              this.pool &&
+              this.lease &&
+              !this.invalid &&
+              !this.initializationControls.signal?.aborted &&
+              this.lease.returnPool(this.pool)
+            ) {
+              this.pool = undefined;
+            }
+          } else if (!this.pool && !this.workerChannel) await this.runtime.destroy();
         } finally {
           try {
             await this.pool?.destroy();
@@ -592,6 +620,10 @@ export class InitializedTask<D extends AnyTask> {
  * This experimental prototype deliberately exposes only implemented controls.
  */
 export class TaskRunner {
+  /** Idle workers share the active handle limit. */
+  private idleWorkers: IdleWorker[] = [];
+  /** Zero disables retention. */
+  private readonly workerIdleTimeoutMs: number;
   private maxConcurrency: number;
   private active = new Set<InitializedTask<any>>();
   private count = 0;
@@ -605,6 +637,14 @@ export class TaskRunner {
   private iterations = new Set<AbortController>();
 
   constructor(options: TaskRunnerOptions = {}) {
+    this.workerIdleTimeoutMs = options.workerIdleTimeoutMs ?? 0;
+    if (
+      !Number.isSafeInteger(this.workerIdleTimeoutMs) ||
+      this.workerIdleTimeoutMs < 0 ||
+      this.workerIdleTimeoutMs > 2147483647
+    ) {
+      throw new RangeError('Invalid worker idle timeout');
+    }
     this.maxConcurrency = options.maxConcurrency ?? 1;
     if (!Number.isSafeInteger(this.maxConcurrency) || this.maxConcurrency < 1)
       throw new RangeError('maxConcurrency must be a positive safe integer');
@@ -777,6 +817,12 @@ export class TaskRunner {
       for (const waiter of this.waiters.splice(0))
         waiter.reject(new Error('Task runner is closed'));
       this.closing = (async () => {
+        await Promise.all(
+          this.idleWorkers.splice(0).map(entry => {
+            clearTimeout(entry.timer);
+            return entry.pool.destroy();
+          })
+        );
         await Promise.allSettled(this.initializing);
         const results = await Promise.allSettled([...this.active].map(handle => handle.close()));
         const failure = results.find(result => result.status === 'rejected');
@@ -791,6 +837,48 @@ export class TaskRunner {
     const closing = this.close();
     await Promise.allSettled([...this.active].map(handle => handle.terminate(reason)));
     await closing;
+  }
+
+  /** Remove a cached worker and cancel its timer. */
+  private takeIdle(entry: IdleWorker): WorkerPool {
+    clearTimeout(entry.timer);
+    this.idleWorkers.splice(this.idleWorkers.indexOf(entry), 1);
+    return entry.pool;
+  }
+
+  /** Reserve a slot for this task. Factories need not produce equivalent workers. */
+  private leaseWorker(task: AnyTask, controls: TaskInitializeControls) {
+    const target = task.worker;
+    const key =
+      this.workerIdleTimeoutMs &&
+      target?.reuseVersion &&
+      target.url &&
+      controls.execution !== 'main-thread' &&
+      !controls.onRequest &&
+      !controls.onEvent &&
+      (controls.operationConcurrency ?? 1) === 1
+        ? JSON.stringify([task.id, target.url.toString(), target.reuseVersion])
+        : null;
+    const match = this.idleWorkers.find(entry => entry.key === key);
+    if (!match && this.idleWorkers.length + this.count > this.maxConcurrency) {
+      void this.takeIdle(this.idleWorkers[0]).destroy();
+    }
+    if (!key) return undefined;
+    return {
+      take: () => match && this.takeIdle(match),
+      returnPool: (pool: WorkerPool) => {
+        if (this.closed) return false;
+        const entry: IdleWorker = {
+          key,
+          pool,
+          timer: setTimeout(() => {
+            void this.takeIdle(entry).destroy();
+          }, this.workerIdleTimeoutMs)
+        };
+        this.idleWorkers.push(entry);
+        return true;
+      }
+    };
   }
 
   private async open<D extends AnyTask>(
@@ -834,7 +922,7 @@ export class TaskRunner {
     };
     try {
       if (this.closed) throw new Error('Task runner is closed');
-      handle = new InitializedTask(task, release, controls);
+      handle = new InitializedTask(task, release, controls, this.leaseWorker(task, controls));
       this.active.add(handle);
       await handle.initialize(initialization, controls);
       return handle;
