@@ -2,6 +2,15 @@
 
 ## v5.1 (in development)
 
+- **No collapsed triangles at poles and tips.** `SphereGeometry`, `CapsuleGeometry` and
+  `TruncatedConeGeometry` (with `ConeGeometry` and `CylinderGeometry`) no longer emit triangles
+  with no area at poles, cone tips and cap centers. The vertex attributes, index width and
+  winding do not change. The index count is smaller, and the IDs of the triangles that follow a
+  removed triangle change.
+  If your code calculates draw counts or triangle IDs from the tessellation size, use
+  `geometry.getVertexCount()` and the `indices` attribute in place of that calculation.
+  Geometries that you create with your own `POSITION` attribute keep the full grid.
+
 - **OGC CRS identifiers and authority axis order.** `getCRS()` and `createProjection()` accept
   the OGC URN and URI forms of the built-in identifiers, such as `urn:ogc:def:crs:EPSG::32631`,
   and `OGC:CRS84` (also `CRS:84` and the CRS84 URN and URI). The new
