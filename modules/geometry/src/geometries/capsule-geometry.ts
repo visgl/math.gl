@@ -85,7 +85,7 @@ export class CapsuleGeometry extends Geometry {
         });
       }
     }
-    const mesh = makeSurfaceOfRevolution(rings, nradial);
+    const mesh = makeSurfaceOfRevolution(rings, nradial, !props.attributes?.['POSITION']);
     super({
       id: props.id,
       topology: 'triangle-list',

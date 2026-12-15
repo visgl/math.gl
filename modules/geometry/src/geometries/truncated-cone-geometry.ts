@@ -51,6 +51,7 @@ export class TruncatedConeGeometry extends Geometry {
     const slope = (bottomRadius - topRadius) / height;
     const normalScale = 1 / Math.hypot(1, slope);
 
+    const collapsed: boolean[] = [];
     const addRing = (
       radius: number,
       y: number,
@@ -59,6 +60,7 @@ export class TruncatedConeGeometry extends Geometry {
       v: number
     ): number => {
       const ring = positions.length / 3 / stride;
+      collapsed.push(radius === 0 && !props.attributes?.['POSITION']);
       for (let radial = 0; radial <= nradial; radial++) {
         const u = radial / nradial;
         const angle = u * Math.PI * 2;
@@ -78,7 +80,8 @@ export class TruncatedConeGeometry extends Geometry {
         const b = a + 1;
         const c = upper * stride + radial;
         const d = c + 1;
-        indices.push(a, b, d, a, d, c);
+        if (!collapsed[lower]) indices.push(a, b, d);
+        if (!collapsed[upper]) indices.push(a, d, c);
       }
     };
 
