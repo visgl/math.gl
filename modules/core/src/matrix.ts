@@ -83,6 +83,8 @@ export {
 export type {LocalFramePoint, LocalFrameAxis, LocalFrameBasis} from './local-frame';
 export {spheroidToCartesian, cartesianToSpheroid} from './spheroid';
 export type {SpheroidGeometry, SpheroidPoint} from './spheroid';
+export {getFloat32Spacing, subtractOrigin, updateOriginShift} from './float-precision';
+export type {SubtractOriginOptions} from './float-precision';
 export type {
   BigTypedArray,
   BigTypedArrayConstructor,

@@ -38,6 +38,11 @@
   cast. It also computes the dynamic height anomaly of a cast and the geostrophic velocity
   between two casts. Each function matches its reference within the gates on the CTD page.
 
+- **Float precision.** [`@math.gl/core/matrix`](./modules/core/api-reference/float-precision.md)
+  adds `getFloat32Spacing`, `subtractOrigin` and `updateOriginShift`. They send float64 positions
+  to a float32 GPU buffer relative to a floating origin, and carry the float32 rounding of each
+  origin move to the next move.
+
 ## v5.0
 
 math.gl 5 expands the library from vectors and matrices to coordinate transformations,
