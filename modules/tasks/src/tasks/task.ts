@@ -42,6 +42,8 @@ export type TaskInitializationContext = Omit<TaskContext, 'state'>;
 
 /** A module-worker target, not a registry entry. Factories must return fresh workers. */
 export type TaskWorker = {
+  /** Opt into reuse after destroy. Change the version when the module changes. URL workers only. */
+  reuseVersion?: string;
   url?: URL | string;
   create?: () => Worker;
   capabilities: {atomic: boolean; streaming: boolean};
@@ -165,4 +167,9 @@ export type SynchronousTask<D extends AnyTask> = D extends {process: (...args: a
   ? SyncHook<D, 'process'> & SyncHook<D, 'initialize'> & SyncHook<D, 'destroy'>
   : never;
 export type TaskPreloadOptions = Pick<TaskRunControls, 'execution' | 'signal'>;
-export type TaskRunnerOptions = {maxConcurrency?: number};
+export type TaskRunnerOptions = {
+  /** Maximum number of active handles. */
+  maxConcurrency?: number;
+  /** Retain reusable module workers for this many milliseconds after release. Defaults to zero. */
+  workerIdleTimeoutMs?: number;
+};
