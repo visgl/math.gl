@@ -1541,3 +1541,128 @@ test.runIf(typeof SharedArrayBuffer !== 'undefined')(
     }
   }
 );
+
+/** This URL worker resets task state on every initialization. */
+const reusable = {
+  ...fixture().task,
+  ...workerTask,
+  worker: {...workerTask.worker, reuseVersion: '1'}
+};
+
+/** Read the worker lifetime count and the new task state. */
+function generation(runner: TaskRunner, offset = 1, task = reusable) {
+  return runner.runTask(task, {reportGeneration: true} as any, {
+    ...request,
+    initialization: {offset}
+  });
+}
+
+test('a released worker starts a fresh task and isolates URLs, versions and task IDs', async () => {
+  const runner = new TaskRunner({workerIdleTimeoutMs: 30000});
+  try {
+    await runner.runTask(reusable, {value: 1}, request);
+    expect(await generation(runner, 9)).toEqual({generation: 2, calls: 0, offset: 9});
+    expect(
+      await generation(runner, 1, {...reusable, worker: {...reusable.worker, reuseVersion: '2'}})
+    ).toMatchObject({generation: 1});
+    expect(await generation(runner, 1, {...reusable, id: 'different'})).toMatchObject({
+      generation: 1
+    });
+    expect(await generation(runner)).toMatchObject({generation: 1});
+    expect(
+      await generation(runner, 1, {
+        ...reusable,
+        worker: {...reusable.worker, url: new URL('?other', reusable.worker.url)}
+      })
+    ).toMatchObject({generation: 1});
+  } finally {
+    await runner.close();
+  }
+});
+
+test.runIf(typeof SharedArrayBuffer !== 'undefined')(
+  'a reused worker initializes the next task only after a gated destroy is released',
+  async () => {
+    const runner = new TaskRunner({workerIdleTimeoutMs: 30000, maxConcurrency: 1});
+    // gate[0] releases the destroy hook; gate[1] counts initializations in the worker.
+    const gate = new Int32Array(new SharedArrayBuffer(8));
+    const gated = {
+      initialization: {offset: 0, gate},
+      initializationOwnership: 'share' as const,
+      options: {factor: 1}
+    };
+    try {
+      const first = runner.runTask(reusable, {value: 1}, gated);
+      const second = runner.runTask(reusable, {reportInit: true} as any, gated);
+      const deadline = Date.now() + 5000;
+      while (Atomics.load(gate, 1) === 0 && Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 5));
+      }
+      await new Promise(resolve => setTimeout(resolve, 100));
+      expect(Atomics.load(gate, 1)).toBe(1);
+      Atomics.store(gate, 0, 1);
+      await first;
+      expect(await second).toEqual({generation: 2, releasedAtInit: 1});
+    } finally {
+      Atomics.store(gate, 0, 1);
+      await runner.close();
+    }
+  }
+);
+
+test('a worker whose destroy hook rejects is not reused', async () => {
+  const runner = new TaskRunner({workerIdleTimeoutMs: 30000});
+  try {
+    await Promise.allSettled([
+      runner.runTask(
+        reusable,
+        {value: 1},
+        {
+          initialization: {offset: 0, failDestroy: true},
+          options: {factor: 1}
+        }
+      )
+    ]);
+    expect(await generation(runner)).toMatchObject({generation: 1});
+  } finally {
+    await runner.close();
+  }
+});
+
+test('failed and cancelled tasks retire their workers', async () => {
+  const runner = new TaskRunner({workerIdleTimeoutMs: 30000});
+  try {
+    await generation(runner);
+    await expect(runner.runTask(reusable, {fail: true} as any, request)).rejects.toThrow(
+      'worker failure'
+    );
+    expect(await generation(runner)).toMatchObject({generation: 1});
+    const handle = await runner.initializeTask(reusable, {offset: 0});
+    const controller = new AbortController();
+    const pending = handle.runTask({delay: 1000} as any, {
+      options: {factor: 1},
+      signal: controller.signal
+    });
+    setTimeout(() => controller.abort(new Error('cancel')), 10);
+    await expect(pending).rejects.toThrow('cancel');
+    await handle.close();
+    expect(await generation(runner)).toMatchObject({generation: 1});
+  } finally {
+    await runner.close();
+  }
+});
+
+test('worker reuse respects admission and expires idle workers', async () => {
+  const runner = new TaskRunner({maxConcurrency: 1, workerIdleTimeoutMs: 50});
+  try {
+    const first = await runner.initializeTask(reusable, {offset: 0});
+    const waiting = generation(runner);
+    await first.close();
+    expect(await waiting).toMatchObject({generation: 2});
+    await new Promise(resolve => setTimeout(resolve, 100));
+    expect(await generation(runner)).toMatchObject({generation: 1});
+  } finally {
+    await runner.close();
+  }
+  await expect(generation(runner)).rejects.toThrow('closed');
+});
