@@ -511,6 +511,7 @@ export function buildLineNetwork(
   // path must leave its start cluster: a path that stays in one cluster (for example a two-vertex
   // path that snaps onto itself) counts as one visit, and it stays apart.
   const isDangling = new Uint8Array(snappedCount);
+  const isClosedLoop = new Uint8Array(pathCount);
   for (let c = 0; c < snappedCount; c++) {
     if (isEndpointCluster[c] && clusterUses[c] === 1) isDangling[c] = 1;
   }
@@ -520,7 +521,14 @@ export function buildLineNetwork(
     const cluster = vertexCluster[first];
     if (last - first < 2 || cluster !== vertexCluster[last] || clusterUses[cluster] !== 2) continue;
     for (let v = first + 1; v < last; v++) {
-      if (vertexCluster[v] !== cluster) {
+      const lon = positions[size * v];
+      const lat = positions[size * v + 1];
+      // Without shared-vertex splitting, interior points do not have cluster IDs.
+      const dx =
+        (snapper.clusterX[cluster] - lon) * METRES_PER_DEGREE * Math.cos(lat * DEGREES_TO_RADIANS);
+      const dy = (snapper.clusterY[cluster] - lat) * METRES_PER_DEGREE;
+      if (split ? vertexCluster[v] !== cluster : dx * dx + dy * dy > tolerance * tolerance) {
+        isClosedLoop[path] = 1;
         isDangling[cluster] = 1;
         break;
       }
@@ -559,7 +567,7 @@ export function buildLineNetwork(
       segmentCount > 0 ? new SegmentIndex(lines, cellSize, minLatitude, maxLatitude) : null;
 
     if (index && clusterGap && dangling > 0) {
-      joinDanglingEnds(lines, vertexCluster, isDangling, index, {
+      joinDanglingEnds(lines, vertexCluster, isDangling, isClosedLoop, index, {
         junctionTolerance,
         distance,
         clusterGap,
@@ -859,6 +867,7 @@ function joinDanglingEnds(
   lines: LineNetworkLines,
   vertexCluster: Int32Array,
   isDangling: Uint8Array,
+  isClosedLoop: Uint8Array,
   index: SegmentIndex,
   out: {
     junctionTolerance: number;
@@ -882,8 +891,8 @@ function joinDanglingEnds(
     if (last <= first) continue;
     const closed = vertexCluster[first] === vertexCluster[last];
     if (closed !== step >= pathCount) continue;
-    // A two-vertex path that snaps onto itself is not a loop: it never joins.
-    if (closed && last - first < 2) continue;
+    // A closed path that never leaves its snap cluster must not join as a loop.
+    if (closed && !isClosedLoop[path]) continue;
     for (let end = 0; end < (closed ? 1 : 2); end++) {
       const v = end === 0 ? first : last;
       const cluster = vertexCluster[v];
