@@ -53,16 +53,14 @@ Fills a caller-owned `ProjectionJacobian`, created with `createProjectionJacobia
 | `dxDLongitude`, `dyDLongitude` | Partial derivatives along longitude |
 | `dxDLatitude`, `dyDLatitude` | Partial derivatives along latitude |
 
-#### `meterJacobian(longitude, latitude, result)`
+#### `factors(longitude, latitude, result, meterJacobian?)`
 
-Use this matrix to place a local object aligned with true east and north on a projected map.
-Pass longitude and latitude in radians and a writable number array. On success, the first
+To place a local object aligned with true east and north, pass a writable number array as the fourth argument.
+Longitude and latitude are in radians. On success, the first
 four entries are `[eastX, eastY, northX, northY]` in projected meters per ground meter.
 For an offset `(e, n)` in meters, add `e * eastX + n * northX` to projected X and
 `e * eastY + n * northY` to projected Y. This local approximation uses the same ground
 ellipsoid and validity checks as `factors`. Failure returns `false` and leaves the array untouched.
-
-#### `factors(longitude, latitude, result)`
 
 Fills a caller-owned `ProjectionFactors`, created with `createProjectionFactors()`. It includes the Jacobian and:
 
@@ -145,7 +143,7 @@ to that reference's prime meridian. `height` is held fixed, defaults to zero, an
 in that reference's vertical CRS. Explicit grids and parsers must be supplied when required.
 Lossy horizontal-only pipelines reject rather than silently discard height.
 
-The returned interface has `domain`, `contains`, `jacobian`, `meterJacobian` and `factors`. Jacobians measure
+The returned interface has `domain`, `contains`, `jacobian` and `factors`. Jacobians measure
 physical east/north meters per anchor radian, after normalizing target stored axes and units.
 Factors default to the anchor ellipsoid; `groundEllipsoid` selects a different physical
 ground metric. The adapter uses that metric for numerical derivative agreement as well. Source planar units are not treated as ground meters. This interface exposes no

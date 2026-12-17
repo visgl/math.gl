@@ -51,11 +51,10 @@ test('analytic spherical Mercator scales, Jacobian and convergence', () => {
   const factors = createProjectionFactors();
   const jacobian = createProjectionJacobian();
   for (const latitude of [-1, -0.5, 0, 0.5, 1]) {
-    expect(projection.factors(0.2, latitude, factors)).toBe(true);
+    const matrix: number[] = [];
+    expect(projection.factors(0.2, latitude, factors, matrix)).toBe(true);
     expect(projection.jacobian(0.2, latitude, jacobian)).toBe(true);
     const scale = 1 / Math.cos(latitude);
-    const matrix: number[] = [];
-    expect(projection.meterJacobian(0.2, latitude, matrix)).toBe(true);
     expect(matrix).toEqual([
       expect.closeTo(scale, 9),
       expect.closeTo(0, 9),
@@ -75,8 +74,7 @@ test('local east and north include transverse Mercator grid rotation', () => {
   const projection = analysis('+proj=tmerc +lon_0=9 +k=0.9996 +ellps=WGS84');
   const matrix: number[] = [];
   const factors = createProjectionFactors();
-  expect(projection.meterJacobian(11.5 * rad, 60 * rad, matrix)).toBe(true);
-  expect(projection.factors(11.5 * rad, 60 * rad, factors)).toBe(true);
+  expect(projection.factors(11.5 * rad, 60 * rad, factors, matrix)).toBe(true);
   const [ex, ey, nx, ny] = matrix;
   expect(ey).toBeGreaterThan(0.03);
   expect(nx).toBeLessThan(-0.03);

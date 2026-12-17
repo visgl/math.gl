@@ -99,11 +99,10 @@ test('construction and derivative failures reject or leave output untouched', as
   const analysis = await createProjectionTransformAnalysis({to: 'EPSG:3857', projections, domain});
   const factors = createProjectionFactors();
   const matrix = [1, 2, 3, 4];
-  expect(analysis.meterJacobian(1, 0.5, matrix)).toBe(false);
-  expect(matrix).toEqual([1, 2, 3, 4]);
-  expect(analysis.meterJacobian(0.3, 0.5, matrix)).toBe(true);
   const original = {...factors};
-  expect(analysis.factors(1, 0.5, factors)).toBe(false);
+  expect(analysis.factors(1, 0.5, factors, matrix)).toBe(false);
   expect(factors).toEqual(original);
-  expect(analysis.factors(0.3, 0.5, factors)).toBe(true);
+  expect(matrix).toEqual([1, 2, 3, 4]);
+  expect(analysis.factors(0.3, 0.5, factors, matrix)).toBe(true);
+  expect(matrix[0] * matrix[3] - matrix[1] * matrix[2]).toBeCloseTo(factors.arealScale, 9);
 });

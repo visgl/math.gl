@@ -115,30 +115,25 @@ export class ProjectionAnalysis {
             eccentricitySquared >= 0 &&
             eccentricitySquared < 1
         ) &&
-        Number.isFinite(west) &&
-        Number.isFinite(east) &&
+        [west, east, south, north, step, tolerance].every(Number.isFinite) &&
         west < east &&
         west >= -Math.PI &&
         east <= Math.PI &&
-        Number.isFinite(south) &&
-        Number.isFinite(north) &&
         south < north &&
         south >= -Math.PI / 2 &&
         north <= Math.PI / 2 &&
-        Number.isFinite(step) &&
         step > 0 &&
         step < 0.1 &&
-        Number.isFinite(tolerance) &&
         tolerance > 0 &&
         tolerance < 1
       )
     ) {
-      throw new Error('Invalid projection analysis geometry, domain or derivative options');
+      throw new Error('Invalid analysis geometry or options');
     }
     this.domain = Object.freeze({west, east, south, north});
     this.implementation = options.projection.create(options.context);
     if (!this.implementation.forwardInPlace || !this.implementation.inverseInPlace) {
-      throw new Error('Projection analysis requires mutable horizontal projection hooks');
+      throw new Error('Projection requires mutable hooks');
     }
     this.a = a;
     this.groundSemiMajorAxis = ground.semiMajorAxis;
@@ -205,21 +200,12 @@ export class ProjectionAnalysis {
     result.dyDLatitude = yy;
     return true;
   }
-  /** Write the column-major east/north derivative in projected meters per ground meter. */
-  meterJacobian(longitude: number, latitude: number, result: number[]): boolean {
-    return this.calculateFactors(longitude, latitude, result);
-  }
-
-  /** Write cartographic factors relative to the selected ground ellipsoid. */
-  factors(longitude: number, latitude: number, result: ProjectionFactors): boolean {
-    return this.calculateFactors(longitude, latitude, result);
-  }
-
-  /** Compute and validate the local ground derivative before writing either output. */
-  private calculateFactors(
+  /** Write cartographic factors and optionally the column-major east/north matrix. */
+  factors(
     longitude: number,
     latitude: number,
-    result: ProjectionFactors | number[]
+    result: ProjectionFactors,
+    meterJacobian?: number[]
   ): boolean {
     if (!this.calculate(longitude, latitude)) return false;
     // Snapshot before writing caller-owned outputs, whose setters can reenter.
@@ -250,12 +236,11 @@ export class ProjectionAnalysis {
       )
     )
       return false;
-    if (Array.isArray(result)) {
-      result[0] = ex;
-      result[1] = ey;
-      result[2] = nx;
-      result[3] = ny;
-      return true;
+    if (meterJacobian) {
+      meterJacobian[0] = ex;
+      meterJacobian[1] = ey;
+      meterJacobian[2] = nx;
+      meterJacobian[3] = ny;
     }
     const angle = Math.atan2(Math.abs(area), Math.abs(ex * nx + ey * ny));
     const convergence = -Math.atan2(xy, yy);
