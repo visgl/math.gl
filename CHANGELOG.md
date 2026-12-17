@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v5.0.7
+
+- Recognize projected EPSG authority axis orders and connect closed loops to nearby lines in line networks (#795, #799).
+- Expose oriented box projection radius and skip collapsed triangles at primitive poles and tips (#800, #813).
+- Reuse idle module workers between compatible tasks (#814).
+- Improve website mobile layout, navigation, table scrolling, example controls, and styling (#805–#811).
+- Update development dependencies and improve CI artifact and coverage handling (#790–#792, #796–#798).
+
 ## v5.0.6
 
 - Add opt-in vertex tangent generation (#770).
