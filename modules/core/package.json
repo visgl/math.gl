@@ -6,7 +6,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "5.0.6",
+  "version": "5.0.7",
   "keywords": [
     "webgl",
     "javascript",
@@ -84,6 +84,6 @@
     }
   },
   "dependencies": {
-    "@math.gl/tasks": "5.0.6"
+    "@math.gl/tasks": "5.0.7"
   }
 }
