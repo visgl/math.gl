@@ -377,6 +377,25 @@ describe('T-junctions', () => {
     }
   });
 
+  it('keeps a collapsed closed path apart from a nearby passing line', () => {
+    const gap = 10 * ONE_METRE;
+    const collapsed = [0.001, gap, 0.001 + 0.3 * ONE_METRE, gap, 0.001, gap];
+    const input = makeLines([0, 0, 0.002, 0], collapsed);
+    for (const splitAtSharedVertices of [false, true]) {
+      const net = buildLineNetwork(input, {
+        snapTolerance: 1,
+        junctionTolerance: 20,
+        splitAtSharedVertices
+      });
+      expect(net.nodeCount).toBe(3);
+      expect(net.edgeCount).toBe(2);
+      expect(net.edgeLength[1]).toBeCloseTo(
+        2 * haversineDistance(collapsed[0], gap, collapsed[2], gap),
+        7
+      );
+    }
+  });
+
   it('does not join a closed loop to itself', () => {
     // The loop passes 5 m from its own start, and no other line is near.
     const loop = makeLines([0, 0, 0.001, 0, 0.001, 0.001, 0, 5 * ONE_METRE, 0, 0]);
