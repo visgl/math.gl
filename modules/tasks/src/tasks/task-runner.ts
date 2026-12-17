@@ -73,6 +73,7 @@ export class InitializedTask<D extends AnyTask> {
     private task: D,
     private release: () => void,
     private readonly initializationControls: TaskInitializeControls,
+    /** Optional ownership lease for reusing a compatible idle worker. Without it, the task owns a dedicated worker. */
     private readonly lease?: {
       /** Take exclusive ownership until task destruction. */
       take: () => WorkerPool | undefined;
