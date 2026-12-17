@@ -205,7 +205,22 @@ export class ProjectionAnalysis {
     result.dyDLatitude = yy;
     return true;
   }
+  /** Write the column-major east/north derivative in projected meters per ground meter. */
+  meterJacobian(longitude: number, latitude: number, result: number[]): boolean {
+    return this.calculateFactors(longitude, latitude, result);
+  }
+
+  /** Write cartographic factors relative to the selected ground ellipsoid. */
   factors(longitude: number, latitude: number, result: ProjectionFactors): boolean {
+    return this.calculateFactors(longitude, latitude, result);
+  }
+
+  /** Compute and validate the local ground derivative before writing either output. */
+  private calculateFactors(
+    longitude: number,
+    latitude: number,
+    result: ProjectionFactors | number[]
+  ): boolean {
     if (!this.calculate(longitude, latitude)) return false;
     // Snapshot before writing caller-owned outputs, whose setters can reenter.
     const [xx, xy, yx, yy] = this.derivative;
@@ -235,6 +250,13 @@ export class ProjectionAnalysis {
       )
     )
       return false;
+    if (Array.isArray(result)) {
+      result[0] = ex;
+      result[1] = ey;
+      result[2] = nx;
+      result[3] = ny;
+      return true;
+    }
     const angle = Math.atan2(Math.abs(area), Math.abs(ex * nx + ey * ny));
     const convergence = -Math.atan2(xy, yy);
     const distortion = 2 * Math.asin(Math.min(1, (maximum - minimum) / (maximum + minimum)));

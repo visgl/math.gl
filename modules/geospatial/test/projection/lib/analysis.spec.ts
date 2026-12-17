@@ -54,6 +54,14 @@ test('analytic spherical Mercator scales, Jacobian and convergence', () => {
     expect(projection.factors(0.2, latitude, factors)).toBe(true);
     expect(projection.jacobian(0.2, latitude, jacobian)).toBe(true);
     const scale = 1 / Math.cos(latitude);
+    const matrix: number[] = [];
+    expect(projection.meterJacobian(0.2, latitude, matrix)).toBe(true);
+    expect(matrix).toEqual([
+      expect.closeTo(scale, 9),
+      expect.closeTo(0, 9),
+      expect.closeTo(0, 9),
+      expect.closeTo(scale, 9)
+    ]);
     for (const key of ['meridionalScale', 'parallelScale', 'maximumScale', 'minimumScale'] as const)
       expect(Math.abs(factors[key] - scale)).toBeLessThan(2e-11);
     expect(Math.abs(factors.arealScale - scale * scale)).toBeLessThan(5e-11);
@@ -63,6 +71,19 @@ test('analytic spherical Mercator scales, Jacobian and convergence', () => {
     expect(Math.abs(factors.angularDistortion)).toBeLessThan(1e-10);
   }
 });
+test('local east and north include transverse Mercator grid rotation', () => {
+  const projection = analysis('+proj=tmerc +lon_0=9 +k=0.9996 +ellps=WGS84');
+  const matrix: number[] = [];
+  const factors = createProjectionFactors();
+  expect(projection.meterJacobian(11.5 * rad, 60 * rad, matrix)).toBe(true);
+  expect(projection.factors(11.5 * rad, 60 * rad, factors)).toBe(true);
+  const [ex, ey, nx, ny] = matrix;
+  expect(ey).toBeGreaterThan(0.03);
+  expect(nx).toBeLessThan(-0.03);
+  expect(Math.atan2(-nx, ny)).toBeCloseTo(factors.meridianConvergence, 9);
+  expect(ex * ny - ey * nx).toBeCloseTo(factors.arealScale, 9);
+});
+
 test('closed domain applies to both directions; boundary derivatives fail atomically', () => {
   const bounds = {west: -1, east: 1, south: -0.5, north: 0.5};
   const projection = analysis('+proj=merc +R=10', bounds);

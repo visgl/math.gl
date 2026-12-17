@@ -43,6 +43,8 @@ export interface ProjectionTransformAnalysis {
   contains(longitude: number, latitude: number): boolean;
   /** Write the complete horizontal pipeline derivative; false leaves result untouched. */
   jacobian(longitude: number, latitude: number, result: ProjectionJacobian): boolean;
+  /** Write the column-major east/north derivative in projected meters per ground meter. */
+  meterJacobian(longitude: number, latitude: number, result: number[]): boolean;
   /** Write cartographic factors against the selected ground metric; false leaves result untouched. */
   factors(longitude: number, latitude: number, result: ProjectionFactors): boolean;
 }
@@ -116,6 +118,7 @@ export async function createProjectionTransformAnalysis(
     domain: analysis.domain,
     contains: analysis.contains.bind(analysis),
     jacobian: analysis.jacobian.bind(analysis),
+    meterJacobian: analysis.meterJacobian.bind(analysis),
     factors: analysis.factors.bind(analysis)
   };
 }
