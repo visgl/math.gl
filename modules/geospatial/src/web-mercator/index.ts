@@ -11,6 +11,7 @@ export {flyToViewport, getFlyToDuration} from './fly-to-viewport';
 
 export {
   MAX_LATITUDE,
+  getWebMercatorImageGrid,
   lngLatToWorld,
   worldToLngLat,
   worldToPixels,
