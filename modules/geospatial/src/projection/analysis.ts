@@ -115,30 +115,25 @@ export class ProjectionAnalysis {
             eccentricitySquared >= 0 &&
             eccentricitySquared < 1
         ) &&
-        Number.isFinite(west) &&
-        Number.isFinite(east) &&
+        [west, east, south, north, step, tolerance].every(Number.isFinite) &&
         west < east &&
         west >= -Math.PI &&
         east <= Math.PI &&
-        Number.isFinite(south) &&
-        Number.isFinite(north) &&
         south < north &&
         south >= -Math.PI / 2 &&
         north <= Math.PI / 2 &&
-        Number.isFinite(step) &&
         step > 0 &&
         step < 0.1 &&
-        Number.isFinite(tolerance) &&
         tolerance > 0 &&
         tolerance < 1
       )
     ) {
-      throw new Error('Invalid projection analysis geometry, domain or derivative options');
+      throw new Error('Invalid analysis geometry or options');
     }
     this.domain = Object.freeze({west, east, south, north});
     this.implementation = options.projection.create(options.context);
     if (!this.implementation.forwardInPlace || !this.implementation.inverseInPlace) {
-      throw new Error('Projection analysis requires mutable horizontal projection hooks');
+      throw new Error('Projection requires mutable hooks');
     }
     this.a = a;
     this.groundSemiMajorAxis = ground.semiMajorAxis;
@@ -205,7 +200,13 @@ export class ProjectionAnalysis {
     result.dyDLatitude = yy;
     return true;
   }
-  factors(longitude: number, latitude: number, result: ProjectionFactors): boolean {
+  /** Write cartographic factors and optionally the column-major east/north matrix. */
+  factors(
+    longitude: number,
+    latitude: number,
+    result: ProjectionFactors,
+    meterJacobian?: number[]
+  ): boolean {
     if (!this.calculate(longitude, latitude)) return false;
     // Snapshot before writing caller-owned outputs, whose setters can reenter.
     const [xx, xy, yx, yy] = this.derivative;
@@ -235,6 +236,12 @@ export class ProjectionAnalysis {
       )
     )
       return false;
+    if (meterJacobian) {
+      meterJacobian[0] = ex;
+      meterJacobian[1] = ey;
+      meterJacobian[2] = nx;
+      meterJacobian[3] = ny;
+    }
     const angle = Math.atan2(Math.abs(area), Math.abs(ex * nx + ey * ny));
     const convergence = -Math.atan2(xy, yy);
     const distortion = 2 * Math.asin(Math.min(1, (maximum - minimum) / (maximum + minimum)));

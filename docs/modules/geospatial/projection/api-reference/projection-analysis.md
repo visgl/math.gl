@@ -53,7 +53,14 @@ Fills a caller-owned `ProjectionJacobian`, created with `createProjectionJacobia
 | `dxDLongitude`, `dyDLongitude` | Partial derivatives along longitude |
 | `dxDLatitude`, `dyDLatitude` | Partial derivatives along latitude |
 
-#### `factors(longitude, latitude, result)`
+#### `factors(longitude, latitude, result, meterJacobian?)`
+
+To place a local object aligned with true east and north, pass a writable number array as the fourth argument.
+Longitude and latitude are in radians. On success, the first
+four entries are `[eastX, eastY, northX, northY]` in projected meters per ground meter.
+For an offset `(e, n)` in meters, add `e * eastX + n * northX` to projected X and
+`e * eastY + n * northY` to projected Y. This local approximation uses the same ground
+ellipsoid and validity checks as `factors`. Failure returns `false` and leaves the array untouched.
 
 Fills a caller-owned `ProjectionFactors`, created with `createProjectionFactors()`. It includes the Jacobian and:
 
