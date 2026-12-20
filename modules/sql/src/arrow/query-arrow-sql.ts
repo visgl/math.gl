@@ -719,10 +719,17 @@ function selectPosition(table: Table, position: number, visibleCount = table.num
   return table.schema.fields[position - 1]!.name;
 }
 
-/** Identifies equivalent bound SQL expressions independently of literal spelling. */
+/** Deduplicate group keys while preserving the numeric type used by division. */
 function expressionKey(node: Expression): string {
   return JSON.stringify(node, (name, value) => {
     if (name === 'raw') return undefined;
+    // 2.0 and 2e0 are equivalent, but i / 2 can truncate where i / 2.0 does not.
+    if (
+      value?.type === 'Literal' &&
+      typeof value.value === 'number' &&
+      /[.eE]/.test(value.raw ?? '')
+    )
+      return {type: 'Literal', value: value.value, decimal: true};
     if (typeof value === 'bigint') return {bigint: value.toString()};
     if (typeof value === 'number' && (!Number.isFinite(value) || Object.is(value, -0)))
       return {number: Object.is(value, -0) ? '-0' : String(value)};
