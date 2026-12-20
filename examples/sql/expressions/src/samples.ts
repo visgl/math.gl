@@ -25,9 +25,9 @@ export const EXPRESSION_SAMPLES: ExpressionSample[] = [
     id: 'wgs84-cartesian',
     group: 'WGS84',
     label: 'Cartographic to Cartesian',
-    expression: 'cartographicToCartesian([toRadians(longitude), toRadians(latitude), height])',
+    expression: 'cartographicToCartesian([longitude, latitude, height])',
     context: {longitude: -122.4, latitude: 37.8, height: 30},
-    libraries: ['math', 'geospatial']
+    libraries: ['geospatial']
   },
   {
     id: 'geohash-center',
