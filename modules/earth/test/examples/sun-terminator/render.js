@@ -1,7 +1,7 @@
 // math.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {Deck, MapView, _GlobeView as GlobeView} from '@deck.gl/core';
+import {Deck, MapView, GlobeView} from '@deck.gl/core';
 import {getSunTerminator} from '@math.gl/earth/sun';
 import {DayNightBitmapLayer} from '../../../../../examples/earth/sun-terminator/src/day-night-bitmap-layer.ts';
 
@@ -42,6 +42,8 @@ const layer = new DayNightBitmapLayer({
   parameters: {cullMode: 'back', depthCompare: 'always', depthWriteEnabled: false}
 });
 const deck = new Deck({
+  // The layer under test injects GLSL, and the samples below read back through WebGL2.
+  deviceProps: {type: 'webgl'},
   canvas,
   parent: document.body,
   views: mode === 'globe' ? new GlobeView({resolution: 180}) : new MapView(),

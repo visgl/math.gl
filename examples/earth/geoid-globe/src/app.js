@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {mountInfoBox} from '../../../common/info-box.js';
-import {Deck, _GlobeView as GlobeView} from '@deck.gl/core';
+import {Deck, GlobeView} from '@deck.gl/core';
 import {BitmapLayer} from '@deck.gl/layers';
 import {parsePGM} from '@math.gl/earth/geoid';
 

@@ -8,7 +8,7 @@ import {
   unprojectCutMap,
   buildCutMesh
 } from '../../../../../examples/earth/sun-terminator/src/view-adapter.ts';
-import {_GlobeView as GlobeView, OrthographicView} from '@deck.gl/core';
+import {GlobeView, OrthographicView} from '@deck.gl/core';
 import {
   transferCamera,
   geographicCenter

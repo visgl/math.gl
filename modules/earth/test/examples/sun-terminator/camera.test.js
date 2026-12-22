@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {MapView, OrthographicView, _GlobeView as GlobeView} from '@deck.gl/core';
+import {MapView, OrthographicView, GlobeView} from '@deck.gl/core';
 import {
   transferCamera,
   geographicCenter
