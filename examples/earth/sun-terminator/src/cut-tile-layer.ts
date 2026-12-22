@@ -5,10 +5,10 @@ import {WebMercatorViewport} from '@deck.gl/core';
 import type {LayerProps, Viewport} from '@deck.gl/core';
 import {TileLayer, tile2DDeckAdapter} from '@deck.gl/geo-layers';
 import type {
-  Tile2DHeader,
-  Tileset2D,
-  Tileset2DTileContext,
-  Tileset2DTraversalContext
+  _Tile2DHeader as Tile2DHeader,
+  _Tileset2D as Tileset2D,
+  _Tileset2DTileContext as Tileset2DTileContext,
+  _Tileset2DTraversalContext as Tileset2DTraversalContext
 } from '@deck.gl/geo-layers';
 import type {ImageryTile} from './imagery.ts';
 import {getCutViewports, getCutRegions, isCutMap} from './view-adapter.ts';
