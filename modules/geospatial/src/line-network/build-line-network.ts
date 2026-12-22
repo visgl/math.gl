@@ -64,7 +64,12 @@ export type BuildLineNetworkOptions = {
    * This also joins lines that cross with no connection, such as a bridge over a road.
    */
   splitAtCrossings?: boolean;
-  /** Metric for edge lengths and junction gaps. Defaults to mean-radius spherical distance. */
+  /**
+   * Radius in metres of the sphere that the snap grid and the default metric use. Set it for a
+   * body other than the Earth. Must be positive. Default: the mean Earth radius, 6371008.8.
+   */
+  radius?: number;
+  /** Metric for edge lengths and junction gaps. Defaults to spherical distance with `radius`. */
   measureDistance?: LineNetworkDistance;
   /** Retain per-edge fractions along the original path for custom routing weights. */
   includePathFractions?: boolean;
@@ -107,8 +112,6 @@ export type LineNetwork = {
 
 /** Mean radius of the Earth in metres (IUGG). */
 const EARTH_RADIUS = 6371008.8;
-/** Metres of one degree of latitude on the mean sphere. */
-const METRES_PER_DEGREE = (EARTH_RADIUS * Math.PI) / 180;
 /** Degrees to radians. */
 const DEGREES_TO_RADIANS = Math.PI / 180;
 /** Marks an empty slot, cluster or segment. */
@@ -172,6 +175,8 @@ class PointSnapper {
   clusterCount = 0;
   /** Snap distance and cell size in metres. */
   private readonly tolerance: number;
+  /** Metres of one degree of latitude. */
+  private readonly metresPerDegree: number;
   /** Square of the tolerance. */
   private readonly toleranceSquared: number;
   /** Cell key of each slot, two values for each slot. */
@@ -184,8 +189,9 @@ class PointSnapper {
   private readonly nextInCell: Int32Array;
 
   /** Makes a snapper for at most `maxPoints` clusters. */
-  constructor(maxPoints: number, tolerance: number) {
+  constructor(maxPoints: number, tolerance: number, metresPerDegree: number) {
     this.tolerance = tolerance;
+    this.metresPerDegree = metresPerDegree;
     this.toleranceSquared = tolerance * tolerance;
     this.clusterX = new Float64Array(maxPoints);
     this.clusterY = new Float64Array(maxPoints);
@@ -198,7 +204,7 @@ class PointSnapper {
 
   /** Returns the cluster of the point, and makes a new cluster when none is in range. */
   snap(lon: number, lat: number): number {
-    const cellY = Math.floor((lat * METRES_PER_DEGREE) / this.tolerance);
+    const cellY = Math.floor((lat * this.metresPerDegree) / this.tolerance);
     let found = EMPTY;
     // Each latitude row has its own longitude scale, so compute the column in every row searched.
     for (let dy = 0; found === EMPTY && dy < 3; dy++) {
@@ -228,8 +234,8 @@ class PointSnapper {
 
   /** Grid column of a longitude in a row, with the longitude scale at the row centre. */
   private getColumn(lon: number, row: number): number {
-    const rowLatitude = ((row + 0.5) * this.tolerance) / METRES_PER_DEGREE;
-    const scale = METRES_PER_DEGREE * Math.cos(rowLatitude * DEGREES_TO_RADIANS);
+    const rowLatitude = ((row + 0.5) * this.tolerance) / this.metresPerDegree;
+    const scale = this.metresPerDegree * Math.cos(rowLatitude * DEGREES_TO_RADIANS);
     return Math.floor((lon * scale) / this.tolerance);
   }
 
@@ -248,8 +254,8 @@ class PointSnapper {
     if (slot === EMPTY) return EMPTY;
     const cosLat = Math.cos(lat * DEGREES_TO_RADIANS);
     for (let c = this.slotHeads[slot]; c !== EMPTY; c = this.nextInCell[c]) {
-      const dx = (this.clusterX[c] - lon) * METRES_PER_DEGREE * cosLat;
-      const dy = (this.clusterY[c] - lat) * METRES_PER_DEGREE;
+      const dx = (this.clusterX[c] - lon) * this.metresPerDegree * cosLat;
+      const dy = (this.clusterY[c] - lat) * this.metresPerDegree;
       if (dx * dx + dy * dy <= this.toleranceSquared) return c;
     }
     return EMPTY;
@@ -272,6 +278,8 @@ class SegmentIndex {
   readonly entryNext: Int32Array;
   /** Cell size in metres. */
   readonly cellSize: number;
+  /** Metres of one degree of latitude. */
+  readonly metresPerDegree: number;
   /** Slot count minus one. */
   private readonly slotMask: number;
   /** Number of entries inserted so far. */
@@ -282,14 +290,21 @@ class SegmentIndex {
   private readonly firstRow: number;
 
   /** Indexes every segment of `lines`. */
-  constructor(lines: LineNetworkLines, cellSize: number, minLatitude: number, maxLatitude: number) {
+  constructor(
+    lines: LineNetworkLines,
+    cellSize: number,
+    minLatitude: number,
+    maxLatitude: number,
+    metresPerDegree: number
+  ) {
     this.cellSize = cellSize;
+    this.metresPerDegree = metresPerDegree;
     // One spare row on each side for the 3 x 3 search.
     this.firstRow = this.row(minLatitude) - 1;
     this.rowScale = new Float64Array(this.row(maxLatitude) - this.firstRow + 2);
     for (let i = 0; i < this.rowScale.length; i++) {
-      const rowLatitude = ((this.firstRow + i + 0.5) * cellSize) / METRES_PER_DEGREE;
-      this.rowScale[i] = METRES_PER_DEGREE * Math.cos(rowLatitude * DEGREES_TO_RADIANS);
+      const rowLatitude = ((this.firstRow + i + 0.5) * cellSize) / metresPerDegree;
+      this.rowScale[i] = metresPerDegree * Math.cos(rowLatitude * DEGREES_TO_RADIANS);
     }
     const pathIndices = lines.pathIndices.value;
     const pathCount = pathIndices.length - 1;
@@ -314,7 +329,7 @@ class SegmentIndex {
 
   /** Grid row of a latitude. */
   row(lat: number): number {
-    return Math.floor((lat * METRES_PER_DEGREE) / this.cellSize);
+    return Math.floor((lat * this.metresPerDegree) / this.cellSize);
   }
 
   /** Metres per degree of longitude in a row (at the row centre). Covers the data and one row on each side. */
@@ -340,8 +355,8 @@ class SegmentIndex {
     const lat1 = value[size * s + 1];
     const lon2 = value[size * s + size];
     const lat2 = value[size * s + size + 1];
-    const y1 = (lat1 * METRES_PER_DEGREE) / this.cellSize;
-    const y2 = (lat2 * METRES_PER_DEGREE) / this.cellSize;
+    const y1 = (lat1 * this.metresPerDegree) / this.cellSize;
+    const y2 = (lat2 * this.metresPerDegree) / this.cellSize;
     const firstRow = Math.floor(Math.min(y1, y2));
     const lastRow = Math.floor(Math.max(y1, y2));
     let count = 0;
@@ -448,10 +463,21 @@ export function buildLineNetwork(
   if (!(junctionTolerance >= 0 && junctionTolerance < Infinity)) {
     throw new RangeError('buildLineNetwork: junctionTolerance must be zero or positive and finite');
   }
+  const radius = options.radius ?? EARTH_RADIUS;
+  if (!(radius > 0 && radius < Infinity)) {
+    throw new RangeError('buildLineNetwork: radius must be positive and finite');
+  }
+  const metresPerDegree = (radius * Math.PI) / 180;
   const pathCount = validateLines(lines);
   const split = Boolean(options.splitAtSharedVertices);
   const crossings = Boolean(options.splitAtCrossings);
-  const distance = options.measureDistance ?? haversineDistance;
+  const distance =
+    options.measureDistance ??
+    (radius === EARTH_RADIUS
+      ? haversineDistance
+      : (longitude1: number, latitude1: number, longitude2: number, latitude2: number) =>
+          (haversineDistance(longitude1, latitude1, longitude2, latitude2) / EARTH_RADIUS) *
+          radius);
   const {value: positions, size} = lines.positions;
   const pathIndices = lines.pathIndices.value;
   const vertexCount = pathCount > 0 ? pathIndices[pathCount] : 0;
@@ -470,7 +496,7 @@ export function buildLineNetwork(
     if (lat > maxLatitude) maxLatitude = lat;
   }
 
-  const snapper = new PointSnapper(split ? vertexCount : pathCount * 2, tolerance);
+  const snapper = new PointSnapper(split ? vertexCount : pathCount * 2, tolerance, metresPerDegree);
   // Cluster of each vertex that is a node candidate (EMPTY for the others).
   const vertexCluster = new Int32Array(vertexCount).fill(EMPTY);
   for (let path = 0; path < pathCount; path++) {
@@ -525,8 +551,8 @@ export function buildLineNetwork(
       const lat = positions[size * v + 1];
       // Without shared-vertex splitting, interior points do not have cluster IDs.
       const dx =
-        (snapper.clusterX[cluster] - lon) * METRES_PER_DEGREE * Math.cos(lat * DEGREES_TO_RADIANS);
-      const dy = (snapper.clusterY[cluster] - lat) * METRES_PER_DEGREE;
+        (snapper.clusterX[cluster] - lon) * metresPerDegree * Math.cos(lat * DEGREES_TO_RADIANS);
+      const dy = (snapper.clusterY[cluster] - lat) * metresPerDegree;
       if (split ? vertexCluster[v] !== cluster : dx * dx + dy * dy > tolerance * tolerance) {
         isClosedLoop[path] = 1;
         isDangling[cluster] = 1;
@@ -557,14 +583,16 @@ export function buildLineNetwork(
         const cosLat = Math.cos(positions[size * s + 1] * DEGREES_TO_RADIANS);
         const dx = (positions[size * s + size] - positions[size * s]) * cosLat;
         const dy = positions[size * s + size + 1] - positions[size * s + 1];
-        lengthSum += Math.sqrt(dx * dx + dy * dy) * METRES_PER_DEGREE;
+        lengthSum += Math.sqrt(dx * dx + dy * dy) * metresPerDegree;
         segmentCount++;
       }
     }
     const cellSize = Math.max(junctionTolerance, segmentCount ? lengthSum / segmentCount : 0, 1);
     // No segment means no latitude range, and nothing to join or to cross.
     const index =
-      segmentCount > 0 ? new SegmentIndex(lines, cellSize, minLatitude, maxLatitude) : null;
+      segmentCount > 0
+        ? new SegmentIndex(lines, cellSize, minLatitude, maxLatitude, metresPerDegree)
+        : null;
 
     if (index && clusterGap && dangling > 0) {
       joinDanglingEnds(lines, vertexCluster, isDangling, isClosedLoop, index, {
@@ -883,6 +911,7 @@ function joinDanglingEnds(
   const pathCount = pathIndices.length - 1;
   const joinedEndpoint = new Int32Array(isDangling.length).fill(EMPTY);
   const limitSquared = out.junctionTolerance * out.junctionTolerance;
+  const {metresPerDegree} = index;
   // Two passes over the paths: the open paths, then the closed paths.
   for (let step = 0; step < 2 * pathCount; step++) {
     const path = step % pathCount;
@@ -899,14 +928,14 @@ function joinDanglingEnds(
       if (!isDangling[cluster]) continue;
       const lon = positions[size * v];
       const lat = positions[size * v + 1];
-      const kx = METRES_PER_DEGREE * Math.cos(lat * DEGREES_TO_RADIANS);
+      const kx = metresPerDegree * Math.cos(lat * DEGREES_TO_RADIANS);
       let bestSquared = Infinity;
       let bestSegment = EMPTY;
       let bestFraction = 0;
       // Search the own cell, and a neighbour cell only when the point is within the tolerance of
       // the border to it.
       const cell = index.cellSize;
-      const y = lat * METRES_PER_DEGREE;
+      const y = lat * metresPerDegree;
       const row = index.row(lat);
       const yLow = y - row * cell < out.junctionTolerance ? -1 : 0;
       const yHigh = (row + 1) * cell - y < out.junctionTolerance ? 1 : 0;
@@ -921,9 +950,9 @@ function joinDanglingEnds(
             // The path of the dangling end itself is not a target.
             if (s >= first && s < last) continue;
             const ax = (positions[size * s] - lon) * kx;
-            const ay = (positions[size * s + 1] - lat) * METRES_PER_DEGREE;
+            const ay = (positions[size * s + 1] - lat) * metresPerDegree;
             const bx = (positions[size * s + size] - lon) * kx;
-            const by = (positions[size * s + size + 1] - lat) * METRES_PER_DEGREE;
+            const by = (positions[size * s + size + 1] - lat) * metresPerDegree;
             const ux = bx - ax;
             const uy = by - ay;
             const lengthSquared = ux * ux + uy * uy;

@@ -976,3 +976,57 @@ describe('dijkstra oracle', () => {
     expect(Array.from(result.distances)).toEqual(Array.from(expected));
   });
 });
+
+describe('buildLineNetwork radius', () => {
+  /** Mean radius of the Moon in metres (IAU). */
+  const MOON_RADIUS = 1737400;
+  /** Degrees of one metre on the Moon. */
+  const MOON_METRE = 180 / (Math.PI * MOON_RADIUS);
+
+  it('snaps ends in metres of the given radius', () => {
+    // Two 100 m paths with ends 0.8 m apart on the Moon (about 2.9 m with the Earth radius).
+    const gap = 0.8 * MOON_METRE;
+    const length = 100 * MOON_METRE;
+    const lines = makeLines([0, 0, length, 0], [length + gap, 0, 2 * length + gap, 0]);
+    const options = {snapTolerance: 1, junctionTolerance: 0};
+
+    expect(buildLineNetwork(lines, options).nodeCount).toBe(4);
+
+    const moon = buildLineNetwork(lines, {...options, radius: MOON_RADIUS});
+    expect(moon.nodeCount).toBe(3);
+    expect(moon.edgeLength[0]).toBeCloseTo(100, 6);
+    expect(moon.edgeLength[1]).toBeCloseTo(100, 6);
+  });
+
+  it('joins a T-junction in metres of the given radius', () => {
+    // A dangling end 0.8 m from the interior of a 100 m path on the Moon.
+    const length = 100 * MOON_METRE;
+    const lines = makeLines([0, 0, length, 0], [length / 2, 0.8 * MOON_METRE, length / 2, length]);
+
+    expect(buildLineNetwork(lines, {snapTolerance: 1}).edgeCount).toBe(2);
+
+    const moon = buildLineNetwork(lines, {snapTolerance: 1, radius: MOON_RADIUS});
+    expect(moon.edgeCount).toBe(3);
+    expect(moon.nodeCount).toBe(4);
+    const branch = Array.from(moon.edgePath).indexOf(1);
+    expect(moon.edgeLength[branch]).toBeCloseTo(100, 6);
+  });
+
+  it('keeps the Earth radius by default', () => {
+    const lines = makeLines([0, 0, 0.01, 0], [0.01 + 0.5 * ONE_METRE, 0, 0.02, 0]);
+    const byDefault = buildLineNetwork(lines);
+    const earth = buildLineNetwork(lines, {radius: 6371008.8});
+    expect(byDefault.nodeCount).toBe(3);
+    expect(Array.from(earth.edgeLength)).toEqual(Array.from(byDefault.edgeLength));
+    expect(Array.from(earth.nodePositions)).toEqual(Array.from(byDefault.nodePositions));
+  });
+
+  it('rejects a radius that is not positive and finite', () => {
+    const lines = makeLines([0, 0, 0.01, 0]);
+    for (const radius of [0, -1, Infinity, NaN]) {
+      expect(() => buildLineNetwork(lines, {radius})).toThrow(
+        'buildLineNetwork: radius must be positive and finite'
+      );
+    }
+  });
+});
