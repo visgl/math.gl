@@ -68,6 +68,8 @@ export default function CellExplorer() {
             getFillColor: [13, 53, 70, 255],
             getLineColor: [120, 205, 230, 255],
             lineWidthMinPixels: 1,
+            // WebGPU canvases have no MSAA, so 1 px outlines need analytic antialiasing to stay unbroken.
+            lineAntialiasing: true,
             pickable: true
           })
       })
