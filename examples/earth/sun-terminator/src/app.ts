@@ -1,7 +1,7 @@
 // math.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {Deck, MapView, OrthographicView, _GlobeView as GlobeView} from '@deck.gl/core';
+import {Deck, MapView, OrthographicView, GlobeView} from '@deck.gl/core';
 import {PathLayer} from '@deck.gl/layers';
 import {CutTileLayer, createCutTileAdapter, getCutTileMesh} from './cut-tile-layer.ts';
 import {CutBitmapLayer} from './cut-bitmap-layer.ts';
@@ -130,6 +130,8 @@ export function mountSunTerminator(root: HTMLDivElement) {
     (((Math.atan2(initialSun[1], initialSun[0]) * 180) / Math.PI + 85 + 540) % 360) - 180;
   let device: import('@luma.gl/core').Device;
   const deck = new Deck<GlobeView | MapView | OrthographicView>({
+    // The day/night, morph and cut bitmap layers inject GLSL only, so they need WebGL2.
+    deviceProps: {type: 'webgl'},
     onDeviceInitialized: value => {
       device = value;
     },

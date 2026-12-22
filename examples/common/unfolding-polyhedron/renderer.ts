@@ -115,6 +115,8 @@ export function createRenderer(
 ) {
   let contextRelease: WEBGL_lose_context | null = null;
   const deck = new Deck({
+    // The panel layer injects GLSL only and releases its context through WEBGL_lose_context.
+    deviceProps: {type: 'webgl'},
     canvas,
     width: null,
     height: null,

@@ -17,7 +17,7 @@ for (const [, name, locator] of lock.matchAll(/^  resolution: "((?:@(?:deck\.gl(
 assert.ok(packages.size > 20, 'Expected the complete vis.gl dependency graph');
 /** Published math.gl packages consumed alongside their workspace counterparts. */
 const publishedPackages = new Set(['core', 'dggs', 'earth', 'geometry', 'geospatial', 'sql']);
-const publishedVersion = '5.0.5';
+const publishedVersion = '5.0.7';
 const workspacePackages = new Set(['core', 'dggs', 'earth', 'geospatial', 'geometry', 'sql', 'tasks']);
 for (const [name, versions] of packages) {
   if (!name.startsWith('@math.gl/')) {

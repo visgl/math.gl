@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // biome-ignore lint/correctness/noUnusedImports: Standalone examples use the classic JSX transform.
 import React, {useMemo, useState} from 'react';
-import {_GlobeView} from '@deck.gl/core';
+import {GlobeView} from '@deck.gl/core';
 import {DeckGL} from '@deck.gl/react';
 import {TileLayer} from '@deck.gl/geo-layers';
 import {DGGS_DECODERS} from '@math.gl/dggs/decoders';
@@ -14,7 +14,7 @@ import './styles.css';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 20;
-const GLOBE_VIEW = new _GlobeView({controller: true});
+const GLOBE_VIEW = new GlobeView({controller: true});
 const INITIAL_VIEW_STATE = {
   longitude: 0,
   latitude: 30,

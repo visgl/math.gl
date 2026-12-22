@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {mountInfoBox} from '../../../common/info-box.js';
 
-import {Deck, _GlobeView as GlobeView} from '@deck.gl/core';
+import {Deck, GlobeView} from '@deck.gl/core';
 import {GeoJsonLayer, BitmapLayer} from '@deck.gl/layers';
 import {getTimezoneOffset, getTimezoneLabel, isTimezoneSupported} from '@math.gl/earth/timezone';
 

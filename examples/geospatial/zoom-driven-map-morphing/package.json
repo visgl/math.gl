@@ -10,13 +10,13 @@
   },
   "dependencies": {
     "@deck.gl-community/panels": "10.0.0-alpha.4",
-    "@deck.gl/core": "10.0.0-alpha.3",
-    "@deck.gl/layers": "10.0.0-alpha.3",
+    "@deck.gl/core": "10.0.0-rc.2",
+    "@deck.gl/layers": "10.0.0-rc.2",
     "@deck.gl/map-layers": "workspace:*",
-    "@loaders.gl/core": "^5.0.3",
-    "@luma.gl/core": "~10.0.0",
-    "@luma.gl/engine": "~10.0.0",
-    "@luma.gl/shaders": "~10.0.0",
+    "@loaders.gl/core": "^5.0.10",
+    "@luma.gl/core": "~10.0.6",
+    "@luma.gl/engine": "~10.0.6",
+    "@luma.gl/shaders": "~10.0.6",
     "@math.gl/geospatial": "workspace:*"
   },
   "devDependencies": {
