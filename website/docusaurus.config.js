@@ -97,6 +97,8 @@ webpackPlugin[1].module = {rules: [{resourceQuery: /\?url$/, type: 'asset/resour
 const aliases = webpackPlugin[1].resolve.alias;
 // Compile the private workspace source rather than its node_modules symlink.
 aliases['@deck.gl/map-layers$'] = resolve(__dirname, '../dev-modules/map-layers/src/index.ts');
+// One apache-arrow copy, so Arrow data passes between loaders.gl and the Parquet loader.
+aliases['apache-arrow$'] = require('../scripts/apache-arrow-browser-entry.cjs')();
 // Vendored gl-matrix sources use explicit .js imports with TypeScript source files.
 config.plugins.push(() => ({
   name: 'math-gl-source-extensions',

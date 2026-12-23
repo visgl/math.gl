@@ -136,6 +136,8 @@ export function mountTimezoneGlobe(root, {lowUrl, hiUrl}) {
           stroked: true,
           getLineColor: [15, 25, 40, 180],
           lineWidthMinPixels: 0.5,
+          // WebGPU canvases have no MSAA, so thin borders need analytic antialiasing to stay unbroken.
+          lineAntialiasing: true,
           getFillColor: feature => color(offsets.get(feature.properties.tzid)),
           updateTriggers: {getFillColor: instant}
         })

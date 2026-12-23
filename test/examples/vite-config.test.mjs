@@ -37,6 +37,16 @@ test('local Vite config resolves application and dependency imports to workspace
         if (local) {
           const asset = await resolve('@math.gl/earth/timezone-timezone-geometry-low.json?url');
           assert.ok(asset?.id.includes('/modules/earth/data/timezone/'));
+          // RecordBatch rejects Data from another apache-arrow copy, so all importers share one.
+          const arrow = await Promise.all(
+            [
+              join(example, 'src/app.jsx'),
+              join(root, 'dev-modules/parquet-loader/index.js'),
+              join(root, 'node_modules/@loaders.gl/core/dist/index.js')
+            ].map(importer => resolve('apache-arrow', importer))
+          );
+          assert.ok(arrow[0]?.id.endsWith('/apache-arrow/Arrow.dom.mjs'), arrow[0]?.id);
+          assert.deepEqual(new Set(arrow.map(result => result?.id)).size, 1, arrow.map(r => r?.id).join('\n'));
         }
         const dependency = await resolve(
           '@math.gl/core/matrix',
