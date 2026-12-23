@@ -8,6 +8,7 @@ import {config, equals} from '@math.gl/core/matrix';
 
 import {
   lngLatToWorld,
+  getWebMercatorImageGrid,
   worldToLngLat,
   zoomToScale,
   getMeterZoom,
@@ -265,5 +266,36 @@ test('getProjectionParameters', () => {
       Number.isFinite(far) && far > near,
       'getProjectionParameters: far is a number'
     ).toBeTruthy();
+  }
+});
+
+test('Web Mercator image grids preserve tile edges and unwrap the antimeridian', () => {
+  const grid = getWebMercatorImageGrid([170, 0, -170, 66.51326044311186], 2);
+  expect(grid.bounds).toEqual([170, 0, 190, 66.51326044311186]);
+  expect(grid.rowCoordinates).toEqual([66.51326044311186, expect.closeTo(40.97989806962, 9), 0]);
+  expect(getWebMercatorImageGrid(grid.bounds, 2)).toEqual(grid);
+  expect(getWebMercatorImageGrid([-180, -80, 180, 1], 1).rowCoordinates).toEqual([1, -80]);
+  const {rowCoordinates} = getWebMercatorImageGrid([0, -80.0001, 1, -80], 256);
+  expect(rowCoordinates).toHaveLength(257);
+  expect(rowCoordinates.every((value, index) => !index || value < rowCoordinates[index - 1])).toBe(
+    true
+  );
+});
+
+test('Web Mercator image grids reject invalid extents and heights', () => {
+  for (const bounds of [
+    [0, 0, 1],
+    [NaN, 0, 1, 1],
+    [0, 0, 0, 1],
+    [180, 0, -180, 1],
+    [0, 0, 361, 1],
+    [0, 1, 1, 0],
+    [0, -90, 1, 0],
+    [0, 0, 1, 90]
+  ]) {
+    expect(() => getWebMercatorImageGrid(bounds, 1)).toThrow(/bounds/);
+  }
+  for (const height of [0, -1, 1.5]) {
+    expect(() => getWebMercatorImageGrid([0, 0, 1, 1], height)).toThrow(/height/);
   }
 });

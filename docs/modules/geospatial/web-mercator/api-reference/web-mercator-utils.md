@@ -284,3 +284,22 @@ Parameters:
 Returns:
 
 - `duration` Number, in milliseconds.
+
+#### `getWebMercatorImageGrid(bounds, height)`
+
+Use this function to place a Web Mercator heightmap on a geographic mesh. Pass
+`[west, south, east, north]` in degrees and the positive integer image height.
+Latitudes must lie strictly between the poles. The longitude span must be positive
+and at most 360 degrees.
+
+```ts
+import {getWebMercatorImageGrid} from '@math.gl/geospatial/web-mercator';
+
+const {bounds, rowCoordinates} = getWebMercatorImageGrid([170, 0, -170, 66.513260443], 2);
+// bounds is [170, 0, 190, 66.513260443]
+// rowCoordinates is approximately [66.51326, 40.97990, 0]
+```
+
+The result unwraps the eastern longitude across the antimeridian. Its
+`height + 1` latitudes follow equally spaced Web Mercator grid lines from
+north to south, preserving both input latitudes exactly.
