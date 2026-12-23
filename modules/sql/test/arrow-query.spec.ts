@@ -753,3 +753,47 @@ test('deduplicates group keys resolved from expressions, aliases, and positions'
   expect(Array.from(result.getChild('bucket')!)).toEqual([1, 4]);
   expect(Array.from(result.getChild('count')!)).toEqual([2n, 1n]);
 });
+
+test('decimal division preserves fractional scales for integer aggregates', () => {
+  const cities = tableFromArrays({population: new Int32Array([2000000, 8000000])});
+  const result = queryArrowSQL(
+    'SELECT 100.0 / MAX(population) AS scale, -1e2 / MAX(population) AS negative, MAX(population) / 3.0 AS ratio, 1.0 / COUNT(*) AS fraction FROM cities',
+    new Map([['cities', cities]])
+  );
+  expect(result.getChild('scale')!.type).toBeInstanceOf(Float64);
+  expect(result.getChild('scale')!.get(0)).toBe(0.0000125);
+  expect(result.getChild('negative')!.get(0)).toBe(-0.0000125);
+  expect(result.getChild('ratio')!.get(0)).toBe(8000000 / 3);
+  expect(result.getChild('fraction')!.get(0)).toBe(0.5);
+});
+
+test('mixed division promotes either operand and preserves integer-only truncation', () => {
+  const input = tableFromArrays({
+    i: new Int32Array([-5, 5]),
+    f: vectorFromArray([2, null], new Float64()),
+    n: new BigInt64Array([2n, 4n])
+  });
+  const tables = new Map([['input', input]]);
+  const result = queryArrowSQL(
+    'SELECT i / f AS a, f / n AS b, i / 2 AS c, 2 / i AS d, CAST(1 AS FLOAT64) / n AS e, i / 0.5 AS g FROM input',
+    tables
+  );
+  expect(Array.from(result.getChild('a')!)).toEqual([-2.5, null]);
+  expect(Array.from(result.getChild('b')!)).toEqual([1, null]);
+  expect(Array.from(result.getChild('c')!)).toEqual([-2, 2]);
+  expect(Array.from(result.getChild('d')!)).toEqual([0, 0]);
+  expect(Array.from(result.getChild('e')!)).toEqual([0.5, 0.25]);
+  expect(Array.from(result.getChild('g')!)).toEqual([-10, 10]);
+  expect(() => queryArrowSQL('SELECT i / 0.0 FROM input', tables)).toThrow(/Division by zero/);
+  expect(() => queryArrowSQL('SELECT i + f FROM input', tables)).toThrow(/types must match/);
+});
+
+test('grouping distinguishes integer and decimal divisors', () => {
+  const input = tableFromArrays({i: new Int32Array([1, 2, 3])});
+  const result = queryArrowSQL(
+    'SELECT i / 2 AS a, i / 2.0 AS b, COUNT(*) AS n FROM input GROUP BY a, i / 2e0 ORDER BY b',
+    new Map([['input', input]])
+  );
+  expect(Array.from(result.getChild('a')!)).toEqual([0, 1, 1]);
+  expect(Array.from(result.getChild('b')!)).toEqual([0.5, 1, 1.5]);
+});
