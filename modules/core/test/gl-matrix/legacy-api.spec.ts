@@ -454,6 +454,18 @@ describe('gl-matrix compatibility API', () => {
     }
   });
 
+  test('quat.getAxisAngle gives 0 instead of NaN when rounding puts w just above 1', () => {
+    // A rotation times its transpose is the identity up to rounding; fromMat3 turns it into w = 1 + 2^-52
+    const rotation = mat3.fromQuat([], quat.normalize([], [0.3, 0.4, 0.5, 0.6]));
+    const identity = mat3.multiply([], rotation, mat3.transpose([], rotation));
+    const q = quat.fromMat3([], identity);
+    expect(q[3]).toBeGreaterThan(1);
+    const axis: number[] = [];
+    expect(quat.getAxisAngle(axis, q)).toBe(0);
+    expect(axis).toEqual([1, 0, 0]);
+    expect(quat.getAxisAngle(axis, [0, 0, 0, -1 - Number.EPSILON])).toBeCloseTo(2 * Math.PI);
+  });
+
   test('quat covers axis-angle, interpolation, logarithms, and shortest rotations', () => {
     const out = quat.create();
     const q = quat.setAxisAngle(quat.create(), [0, 0, 1], Math.PI / 2);
