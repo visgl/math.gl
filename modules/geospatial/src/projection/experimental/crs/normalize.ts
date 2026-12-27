@@ -9,7 +9,7 @@ import {applySpatialReference, resolveCRSInput} from './spatial-reference';
 import type {TypeScriptCRSInput} from './spatial-reference';
 import {DEGREES_TO_RADIANS, numberParameter} from '../parameters';
 import type {ProjectionParameters} from '../types';
-import {getDatumDefinitions} from './datum-catalog';
+import {datumNameKey as keyOf, getDatumDefinitions} from './datum-catalog';
 import ellipsoids from './ellipsoid-table';
 import primeMeridians from './primemeridian-table';
 import {linearUnits} from '../../../crs/crs-metadata';
@@ -59,7 +59,6 @@ export const CORE_PARAMETERS = [
 export const CORE_FLAGS = ['no_defs', 'over'];
 const own = (object: object, key: string): boolean =>
   Object.prototype.hasOwnProperty.call(object, key);
-const keyOf = (value: string): string => value.toLowerCase().replace(/[\s_-]/g, '');
 function lookup<T>(table: Record<string, T>, name: string): T | undefined {
   const key = Object.keys(table).find(key => keyOf(key) === keyOf(name));
   return key === undefined ? undefined : table[key];
@@ -294,18 +293,9 @@ export function normalizeCRS(
   );
 }
 
-/** Describe stored coordinates without changing the units used to compile the transform. */
-export function getDescriptorCRS(crs: NormalizedCRS): NormalizedCRS {
-  const child = crs.parameters['o_proj'];
-  if (
-    child &&
-    ['obtran', 'generalobliquetransformation'].includes(keyOf(crs.projection)) &&
-    ['longlat', 'latlong', 'latlon', 'lonlat', 'identity'].includes(keyOf(child))
-  ) {
-    // ob_tran emits degrees for a geographic child, then the engine divides by toMeter.
-    return {...crs, kind: 'geographic', angularUnit: DEGREES_TO_RADIANS * crs.toMeter};
-  }
-  return crs;
+/** Native horizontal units per stored coordinate unit, for conversions and profile bounds. */
+export function horizontalScale(crs: NormalizedCRS): number {
+  return crs.kind === 'geographic' ? crs.angularUnit : crs.toMeter;
 }
 
 function unitFactor(parameters: ProjectionParameters, unitKey: string, factorKey: string): number {

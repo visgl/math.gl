@@ -18,7 +18,7 @@ import {projectionOperation} from './mutable-projection';
 import {ProjectionScratch} from './projection-scratch';
 import {validateScalarOutput, writeScalarOutput} from './scalar-output';
 import type {ProjectionCoordinate, ProjectionOutput} from './scalar-output';
-import {CORE_FLAGS, CORE_PARAMETERS, normalizeCRS} from './crs/normalize';
+import {CORE_FLAGS, CORE_PARAMETERS, horizontalScale, normalizeCRS} from './crs/normalize';
 import {TypeScriptCRSError, unsupportedStage} from './crs/types';
 import type {CRSCompatibilityReason, CRSNormalizationOptions, NormalizedCRS} from './crs/types';
 import {createDatumTransform} from './datum';
@@ -461,8 +461,8 @@ function compileTransform(
   const horizontalOnly = from.lossy || to.lossy;
   // Resolve CRS kinds and scalar constants once, outside the coordinate loop.
   const fromGeocentric = from.kind === 'geocentric';
-  const inputScale = from.kind === 'geographic' ? from.angularUnit : from.toMeter;
-  const outputScale = to.kind === 'geographic' ? to.angularUnit : to.toMeter;
+  const inputScale = horizontalScale(from);
+  const outputScale = horizontalScale(to);
   const inputVerticalScale = fromGeocentric ? 1 : from.verticalUnit,
     outputVerticalScale = to.kind === 'geocentric' ? outputScale : to.verticalUnit;
   const fromPrime = from.primeMeridian,

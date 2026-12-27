@@ -2,7 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {expect, test} from 'vitest';
-import {FullProjectionEngine, projectionEngine} from '@math.gl/geospatial/projection';
+import {
+  FullProjectionEngine,
+  obliqueTransformation,
+  projectionEngine
+} from '@math.gl/geospatial/projection';
 import {
   createProjectionEngine,
   createProjectionDescriptor
@@ -113,6 +117,19 @@ test('rotated pole descriptors use the units of the wrapped projection', async (
   expect(reordered.zUnit).toEqual(rotated.yUnit);
 
   const projected = await projectionEngine.getCRS(`${pole} +o_proj=eqc`);
+  expect(projected.coordinateFrame).toBe('projected');
+  expect(projected.xUnit).toEqual({name: 'meters', metersPerUnit: 1});
+});
+
+test('an explicitly registered oblique child determines the units without +o_proj', async () => {
+  const pole = '+proj=ob_tran +o_lat_p=39.25 +o_lon_p=0 +lon_0=18';
+  const angular = createProjectionEngine({projections: [obliqueTransformation('longlat')]});
+  const linear = createProjectionEngine({projections: [obliqueTransformation(mercator)]});
+  const rotated = await angular.getCRS(pole);
+  expect(rotated.coordinateFrame).toBe('geographic');
+  expect(rotated.xUnit).toEqual({name: 'degrees', degreesPerUnit: 1});
+  expect(rotated.getRenderingScale([0, 0])?.[2]).toBeCloseTo(1, 6);
+  const projected = await linear.getCRS(pole);
   expect(projected.coordinateFrame).toBe('projected');
   expect(projected.xUnit).toEqual({name: 'meters', metersPerUnit: 1});
 });

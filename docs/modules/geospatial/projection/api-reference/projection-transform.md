@@ -515,7 +515,11 @@ value-free parameters in `flags`, then creates a
 forward/inverse implementation. The engine supplies an immutable parameter map,
 semi-major axis, and eccentricity squared. The plugin validates its own parameter
 values and domain. Forward input and inverse output are longitude/latitude in radians;
-forward output and inverse input are projected meters, including any false offsets.
+forward output and inverse input default to projected meters, including any false offsets.
+If a plugin uses degrees for these coordinates and its native bounds, set
+`geographic: true` on its rendering profile. For example, `ob_tran` with a
+geographic child returns rotated longitude and latitude. Its descriptor reports
+angular horizontal units and preserves the vertical unit.
 The engine handles CRS units, axes, prime meridians, datum transformations, and heights.
 Geocentric plugins additionally implement `forward3D`/`inverse3D` over three-element tuples.
 

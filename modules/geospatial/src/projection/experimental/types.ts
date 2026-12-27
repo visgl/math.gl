@@ -41,6 +41,8 @@ export type GeographicBounds = readonly [west: number, south: number, east: numb
 
 /** Projection-owned native reference-surface envelope and Greenwich degree normalization. */
 export type ProjectionRenderingProfile = {
+  /** True when the projection returns horizontal coordinates and native bounds in degrees. */
+  readonly geographic?: boolean;
   /** Finite native XYZ envelope chosen as an appropriate rendering target.
    * This is a rendering policy, not the algorithm's mathematical validity domain.
    * Coordinates outside it may still be converted; membership does not validate a coordinate.
