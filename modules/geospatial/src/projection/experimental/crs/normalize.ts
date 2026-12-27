@@ -293,6 +293,21 @@ export function normalizeCRS(
     resolved.spatialReference
   );
 }
+
+/** Describe stored coordinates without changing the units used to compile the transform. */
+export function getDescriptorCRS(crs: NormalizedCRS): NormalizedCRS {
+  const child = crs.parameters['o_proj'];
+  if (
+    child &&
+    ['obtran', 'generalobliquetransformation'].includes(keyOf(crs.projection)) &&
+    ['longlat', 'latlong', 'latlon', 'lonlat', 'identity'].includes(keyOf(child))
+  ) {
+    // ob_tran emits degrees for a geographic child, then the engine divides by toMeter.
+    return {...crs, kind: 'geographic', angularUnit: DEGREES_TO_RADIANS * crs.toMeter};
+  }
+  return crs;
+}
+
 function unitFactor(parameters: ProjectionParameters, unitKey: string, factorKey: string): number {
   const unit = parameters[unitKey];
   const table = linearUnits;

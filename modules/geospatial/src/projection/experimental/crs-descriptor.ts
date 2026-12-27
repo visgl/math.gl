@@ -4,7 +4,7 @@
 
 import type {CRSMetadata, CRSUnit} from '../../crs';
 import type {CRSResolver} from '../../crs/resolver';
-import {normalizeCRS} from './crs/normalize';
+import {getDescriptorCRS, normalizeCRS} from './crs/normalize';
 import {createRenderingScale} from './crs-rendering-scale';
 import {validateScalarOutput, writeScalarOutput} from './scalar-output';
 import type {ProjectionTransform} from './typescript-projection';
@@ -59,7 +59,8 @@ export async function resolveCRSDescriptor(
   const input = prepareInput
     ? await prepareInput(captured, {...normalization, ...conventions})
     : captured;
-  const crs = normalizeCRS(input, {...normalization, ...conventions});
+  const nativeCRS = normalizeCRS(input, {...normalization, ...conventions});
+  const crs = getDescriptorCRS(nativeCRS);
   const projection = await engine.createProjectionAsync({
     ...conventions,
     from: 'WGS84',
@@ -80,7 +81,8 @@ export async function resolveCRSDescriptor(
   if (!profile) throw new Error('Projection must define a rendering profile for CRS retrieval');
   // Derivative seam checks follow the algorithm's central meridian, independently of rendering coverage.
   const center = ((projection.targetLongitudeOrigin + crs.primeMeridian) * 180) / Math.PI;
-  const bounds = adaptBounds(profile, crs, axis);
+  // Profile bounds are already in the projection's native units, including rotated degrees.
+  const bounds = adaptBounds(profile, nativeCRS, axis);
   const normalizeWGS84 = createNormalization(profile.normalize);
   const renderingScale = createRenderingScale(crs, projection, axis, center);
   const sources = [...new Set(['WGS84', ...(conventions.converters || [])])];
