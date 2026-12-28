@@ -759,6 +759,20 @@ function requireNumeric(node: Node): void {
     throw new Error('Arrow expression requires numeric operands');
 }
 
+/**
+ * A decimal point or exponent requests floating division even when the value is
+ * integral (100.0). Plain integer literals still inherit the other operand's type.
+ */
+function isFloatingOperand(ast: any, node: Node): boolean {
+  if (!DataType.isFloat(node.field.type)) return false;
+  const literal = isSignedLiteral(ast) ? ast.argument : ast;
+  return (
+    literal.type !== 'Literal' ||
+    !Number.isInteger(literal.value) ||
+    /[.eE]/.test(literal.raw ?? '')
+  );
+}
+
 /** Fuses primitive operations; only kernel boundaries require a mask prepass. */
 function bindBinary(ast: any, options: BindingOptions): Node {
   const op = ast.operator,
@@ -768,24 +782,29 @@ function bindBinary(ast: any, options: BindingOptions): Node {
   let left = bind(ast.left, options, logical ? bool : undefined);
   if (portableComparison && DataType.isNull(left.field.type)) return makeUnknownPredicate();
   let right: Node;
+  let floatingDivision = false;
   if (portableComparison && ast.right.type === 'Literal') {
     right = bind(ast.right, options, left.field.type);
   } else {
     right = bind(ast.right, options, logical ? bool : undefined);
-    if (!logical) {
+    floatingDivision =
+      op === '/' &&
+      ((DataType.isInt(right.field.type) && isFloatingOperand(ast.left, left)) ||
+        (DataType.isInt(left.field.type) && isFloatingOperand(ast.right, right)));
+    if (!logical && !floatingDivision) {
       if (isContextualLiteral(ast.left) && !DataType.isNull(right.field.type))
         left = bind(ast.left, options, right.field.type);
       if (isContextualLiteral(ast.right)) right = bind(ast.right, options, left.field.type);
     }
   }
-  sameType(left, right);
+  if (!floatingDivision) sameType(left, right);
   if (logical) requireType(left, 'bool');
   else if (!comparison) {
     if (!['+', '-', '*', '/', '%'].includes(op))
       throw new Error(`Unsupported binary operator: ${op}`);
     requireNumeric(left);
   }
-  const type = left.field.type,
+  const type = floatingDivision ? new Float64() : left.field.type,
     utf8 = typeKey(type) === 'utf8',
     binary = isVariableBinary(type) || DataType.isFixedSizeBinary(type),
     integer = DataType.isInt(type);
@@ -860,9 +879,11 @@ function bindBinary(ast: any, options: BindingOptions): Node {
                 : op === '*'
                   ? x * y
                   : op === '/'
-                    ? integer && typeof x === 'number'
-                      ? Math.trunc(x / y)
-                      : x / y
+                    ? floatingDivision
+                      ? Number(x) / Number(y)
+                      : integer && typeof x === 'number'
+                        ? Math.trunc(x / y)
+                        : x / y
                     : x % y;
           validate(result);
           const rounded = round!(result);

@@ -719,10 +719,12 @@ function selectPosition(table: Table, position: number, visibleCount = table.num
   return table.schema.fields[position - 1]!.name;
 }
 
-/** Identifies equivalent bound SQL expressions independently of literal spelling. */
+/** Deduplicate group keys while preserving the numeric type used by division. */
 function expressionKey(node: Expression): string {
-  return JSON.stringify(node, (name, value) => {
-    if (name === 'raw') return undefined;
+  return JSON.stringify(node, function (name, value) {
+    // Keep one marker for decimal and exponent literals irrespective of spelling.
+    if (name === 'raw')
+      return typeof this.value === 'number' && /[.eE]/.test(value) ? true : undefined;
     if (typeof value === 'bigint') return {bigint: value.toString()};
     if (typeof value === 'number' && (!Number.isFinite(value) || Object.is(value, -0)))
       return {number: Object.is(value, -0) ? '-0' : String(value)};
@@ -755,11 +757,6 @@ function bindColumns(
   if (name !== undefined) return {type: 'Identifier', name};
   const bind = (child: unknown) => bindColumns(child as Expression, resolve);
   switch (node.type) {
-    case 'BinaryExpression':
-    case 'LogicalExpression':
-      return {...node, left: bind(node.left), right: bind(node.right)};
-    case 'UnaryExpression':
-      return {...node, argument: bind(node.argument)};
     case 'CallExpression':
       return {...node, arguments: node.arguments.map(bind)};
     case 'MemberExpression': {
@@ -772,14 +769,7 @@ function bindColumns(
         arguments: [bind(node.object), {type: 'Literal', value: name, raw: JSON.stringify(name)}]
       };
     }
-    case 'ConditionalExpression':
-      return {
-        ...node,
-        test: bind(node.test),
-        consequent: bind(node.consequent),
-        alternate: bind(node.alternate)
-      };
     default:
-      return node;
+      return mapArrowExpressionChildren(node, bind);
   }
 }

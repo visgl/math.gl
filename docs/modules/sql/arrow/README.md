@@ -181,9 +181,14 @@ These are evaluator primitives; palette and color-scale functions are supplied s
 
 Referenced inputs support signed/unsigned integers, Float32/Float64, Bool and Utf8, including dictionary encodings.
 Computed outputs use ordinary vectors. Int64 and Uint64 values use bigint. Integer arithmetic checks
-bounds rather than wrapping; integer division truncates toward zero and division/remainder by zero
-throws. Checked integer conversions reject fractional or out-of-range results. Explicit conversion
-from bigint to Float64 can round. Float32 intermediates round to Float32 at each operation. Floating arithmetic and comparisons retain IEEE behavior, including Infinity and NaN for zero divisors.
+bounds rather than wrapping. Integer division truncates toward zero. Dividing an integer by a
+floating-point operand, or vice versa, produces Float64. Decimal and exponent literals such as
+`100.0` and `1e2` request floating division even when their value is integral. For an Int32
+population column, `100.0 / MAX(population)` preserves a fractional scale while `100 / MAX(population)`
+uses integer division. Converting 64-bit integers to Float64 can round. Division and remainder
+by zero throw. Checked integer conversions reject fractional or out-of-range results.
+Float32 intermediates round to Float32 at each operation. Floating comparisons follow IEEE
+rules for Infinity and NaN.
 
 UTF-8 comparison uses unsigned byte order without locale collation. String parsing operates on Arrow
 byte ranges and uses the existing UTF-8 helpers' decimal/Boolean grammar. Invalid text becomes null;
