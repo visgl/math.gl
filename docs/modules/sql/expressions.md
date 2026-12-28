@@ -26,17 +26,14 @@ const result = accessor({points: [{value: 1}, {value: 4}]});
 // 4
 ```
 
-Supply function libraries through parser options:
+Supply function libraries through parser options. `cartographicToCartesian` takes longitude and latitude in degrees.
 
 ```js
-import {
-  BASIC_MATH_FUNCTION_LIBRARY,
-  compile
-} from '@math.gl/sql/expressions';
+import {compile} from '@math.gl/sql/expressions';
 import {GEOSPATIAL_FUNCTION_LIBRARY} from '@math.gl/geospatial/expressions';
 
-const fn = compile('cartographicToCartesian([toRadians(longitude), toRadians(latitude), 0])', {
-  libraries: [BASIC_MATH_FUNCTION_LIBRARY, GEOSPATIAL_FUNCTION_LIBRARY]
+const fn = compile('cartographicToCartesian([longitude, latitude, 0])', {
+  libraries: [GEOSPATIAL_FUNCTION_LIBRARY]
 });
 
 const cartesian = fn({longitude: 0, latitude: 0});
