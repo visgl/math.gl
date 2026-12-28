@@ -10,8 +10,8 @@
   },
   "dependencies": {
     "@deck.gl-community/panels": "10.0.0-alpha.4",
-    "@deck.gl/core": "10.0.0-rc.2",
-    "@deck.gl/layers": "10.0.0-rc.2",
+    "@deck.gl/core": "10.0.0",
+    "@deck.gl/layers": "10.0.0",
     "@deck.gl/map-layers": "workspace:*",
     "@loaders.gl/core": "^5.0.10",
     "@luma.gl/core": "~10.0.6",
