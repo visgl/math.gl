@@ -82,7 +82,8 @@ export function setAxisAngle(out, axis, rad) {
  * @return {Number}     Angle, in radians, of the rotation
  */
 export function getAxisAngle(out_axis, q) {
-  const rad = Math.acos(q[3]) * 2.0;
+  // Clamp w: rounding can leave a unit quaternion's w just outside [-1, 1], and acos would give NaN
+  const rad = Math.acos(Math.min(Math.max(q[3], -1), 1)) * 2.0;
   const s = Math.sin(rad / 2.0);
   if (s > glMatrix.EPSILON) {
     out_axis[0] = q[0] / s;
