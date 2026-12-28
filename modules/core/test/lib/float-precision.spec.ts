@@ -98,6 +98,23 @@ test('subtractOrigin#exact values', () => {
   expect(subtractOrigin([], [0, 0, 0])).toHaveLength(0);
 });
 
+test('subtractOrigin#the origin can be a part of the target', () => {
+  // The first position is the origin, and the result replaces the positions.
+  const positions = new Float32Array([10, 20, 13, 24]);
+  subtractOrigin(positions, positions.subarray(0, 2), {target: positions});
+  expect(Array.from(positions)).toEqual([0, 0, 3, 4]);
+});
+
+test('subtractOrigin#positions with small elements can share the buffer of the target', () => {
+  // Each float32 result covers two uint16 positions, so a write can reach positions that are
+  // not read yet.
+  const buffer = new ArrayBuffer(16);
+  const positions = new Uint16Array(buffer, 0, 4);
+  positions.set([10, 20, 30, 40]);
+  const target = subtractOrigin(positions, [1, 2], {target: new Float32Array(buffer)});
+  expect(Array.from(target)).toEqual([9, 18, 29, 38]);
+});
+
 test('subtractOrigin#throws RangeError for bad input', () => {
   // The messages show that each check, not a later failure, rejects the input.
   expect(() => subtractOrigin([], [])).toThrow(/origin must have 1 to 4 components/);

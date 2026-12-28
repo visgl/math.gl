@@ -151,7 +151,7 @@ export function subtractOrigin(
   if (target.length < count * size) {
     throw new RangeError(`target must have at least ${count * size} elements`);
   }
-  // Writes never pass reads when target starts at or before positions in the same buffer.
+  // Writes never pass reads of 4 bytes or more when target starts at or before positions.
   if (
     ArrayBuffer.isView(positions) &&
     positions.buffer === target.buffer &&
@@ -160,10 +160,19 @@ export function subtractOrigin(
   ) {
     throw new RangeError('target must not start inside positions after its first element');
   }
+  // The origin can be a part of target, so read it before the first write.
+  const originValues = Array.from(origin);
+  // Positions of less than 4 bytes in the same buffer: the writes would pass the reads.
+  const source =
+    ArrayBuffer.isView(positions) &&
+    positions.buffer === target.buffer &&
+    positions.byteLength < positions.length * Float32Array.BYTES_PER_ELEMENT
+      ? Array.from(positions)
+      : positions;
   for (let i = 0; i < count; i++) {
     for (let j = 0; j < size; j++) {
       const index = i * stride + j;
-      target[i * size + j] = roundToFloat32(positions[index] - origin[j], `positions[${index}]`);
+      target[i * size + j] = roundToFloat32(source[index] - originValues[j], `positions[${index}]`);
     }
   }
   return target;
