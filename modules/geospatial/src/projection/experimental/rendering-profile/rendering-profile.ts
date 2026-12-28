@@ -32,7 +32,11 @@ function resolveBounds(profile: ProjectionRenderingProfile): ProjectionRendering
   const bounds = profile.bounds;
   if (bounds.some(corner => corner.some(value => !Number.isFinite(value))))
     throw new Error('Projection rendering bounds must be finite');
-  return {bounds, normalize: profile.normalize?.bind(profile)};
+  return {
+    bounds,
+    geographic: profile.geographic,
+    normalize: profile.normalize?.bind(profile)
+  };
 }
 
 /** Adapt a curved-domain operation to Greenwich degrees, retaining unchanged inputs exactly. */

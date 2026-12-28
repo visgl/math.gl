@@ -9,7 +9,7 @@ import {applySpatialReference, resolveCRSInput} from './spatial-reference';
 import type {TypeScriptCRSInput} from './spatial-reference';
 import {DEGREES_TO_RADIANS, numberParameter} from '../parameters';
 import type {ProjectionParameters} from '../types';
-import {getDatumDefinitions} from './datum-catalog';
+import {datumNameKey as keyOf, getDatumDefinitions} from './datum-catalog';
 import ellipsoids from './ellipsoid-table';
 import primeMeridians from './primemeridian-table';
 import {linearUnits} from '../../../crs/crs-metadata';
@@ -59,7 +59,6 @@ export const CORE_PARAMETERS = [
 export const CORE_FLAGS = ['no_defs', 'over'];
 const own = (object: object, key: string): boolean =>
   Object.prototype.hasOwnProperty.call(object, key);
-const keyOf = (value: string): string => value.toLowerCase().replace(/[\s_-]/g, '');
 function lookup<T>(table: Record<string, T>, name: string): T | undefined {
   const key = Object.keys(table).find(key => keyOf(key) === keyOf(name));
   return key === undefined ? undefined : table[key];
@@ -293,6 +292,12 @@ export function normalizeCRS(
     resolved.spatialReference
   );
 }
+
+/** Native horizontal units per stored coordinate unit, for conversions and profile bounds. */
+export function horizontalScale(crs: NormalizedCRS): number {
+  return crs.kind === 'geographic' ? crs.angularUnit : crs.toMeter;
+}
+
 function unitFactor(parameters: ProjectionParameters, unitKey: string, factorKey: string): number {
   const unit = parameters[unitKey];
   const table = linearUnits;

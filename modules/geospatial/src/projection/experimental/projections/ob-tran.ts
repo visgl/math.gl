@@ -216,6 +216,7 @@ export function obliqueTransformation(wrapped: ProjectionPlugin | 'longlat'): Pr
           if (over) point.x += Math.round((longitude - point.x) / (2 * Math.PI)) * 2 * Math.PI;
         }, context.primeMeridian ?? 0);
         return {
+          geographic,
           get bounds() {
             const bounds = child.bounds;
             // The longlat child stores degrees; other children store native linear units.

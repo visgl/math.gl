@@ -4,7 +4,8 @@
 
 import type {CRSMetadata, CRSUnit} from '../../crs';
 import type {CRSResolver} from '../../crs/resolver';
-import {normalizeCRS} from './crs/normalize';
+import {horizontalScale, normalizeCRS} from './crs/normalize';
+import {DEGREES_TO_RADIANS} from './parameters';
 import {createRenderingScale} from './crs-rendering-scale';
 import {validateScalarOutput, writeScalarOutput} from './scalar-output';
 import type {ProjectionTransform} from './typescript-projection';
@@ -26,15 +27,7 @@ import type {
   ProjectionOutput
 } from '../types';
 
-const ANGULAR_UNITS: Readonly<Record<string, number>> = {
-  degrees: Math.PI / 180,
-  radians: 1,
-  gradians: Math.PI / 200
-};
-
-const LINEAR_UNITS: Readonly<Record<string, number>> = {
-  ...Object.fromEntries(Object.values(linearUnits).map(unit => [unit.name, unit.metersPerUnit]))
-};
+const LINEAR_UNITS = Object.values(linearUnits);
 
 /** Shared descriptor assembly; algorithms stay in the supplied engine's registrations. */
 export async function resolveCRSDescriptor(
@@ -59,28 +52,30 @@ export async function resolveCRSDescriptor(
   const input = prepareInput
     ? await prepareInput(captured, {...normalization, ...conventions})
     : captured;
-  const crs = normalizeCRS(input, {...normalization, ...conventions});
+  const nativeCRS = normalizeCRS(input, {...normalization, ...conventions});
   const projection = await engine.createProjectionAsync({
     ...conventions,
     from: 'WGS84',
     to: input
   });
+  const profile = projection.targetProfile;
+  if (!profile) throw new Error('Projection must define a rendering profile for CRS retrieval');
+  // A rotated geographic child emits degrees before the engine divides by the output scale.
+  const crs: NormalizedCRS = profile.geographic
+    ? {...nativeCRS, kind: 'geographic', angularUnit: DEGREES_TO_RADIANS * nativeCRS.toMeter}
+    : nativeCRS;
   const axis = crs.storedAxis || (conventions.enforceAxis ? crs.axis : 'enu');
-  const horizontalUnit = getUnit(
-    crs.kind === 'geographic' ? crs.angularUnit : crs.toMeter,
-    crs.kind === 'geographic'
-  );
+  const horizontalUnit = getUnit(horizontalScale(crs), crs.kind === 'geographic');
   const heightUnit = getUnit(crs.verticalUnit, false);
   // Component names describe storage, not east/north/up. Axis enforcement can put
   // height first; geocentric XYZ always share the same linear coordinate unit.
   const units = [...axis].map(direction =>
     crs.kind !== 'geocentric' && /[ud]/.test(direction) ? heightUnit : horizontalUnit
   );
-  const profile = projection.targetProfile;
-  if (!profile) throw new Error('Projection must define a rendering profile for CRS retrieval');
   // Derivative seam checks follow the algorithm's central meridian, independently of rendering coverage.
   const center = ((projection.targetLongitudeOrigin + crs.primeMeridian) * 180) / Math.PI;
-  const bounds = adaptBounds(profile, crs, axis);
+  // Profile bounds are already in the projection's native units, including rotated degrees.
+  const bounds = adaptBounds(profile, nativeCRS, axis);
   const normalizeWGS84 = createNormalization(profile.normalize);
   const renderingScale = createRenderingScale(crs, projection, axis, center);
   const sources = [...new Set(['WGS84', ...(conventions.converters || [])])];
@@ -227,7 +222,7 @@ function adaptBounds(
   crs: NormalizedCRS,
   axis: string
 ): CRSBounds {
-  const horizontalUnit = crs.kind === 'geographic' ? crs.angularUnit : crs.toMeter;
+  const horizontalUnit = horizontalScale(crs);
   const units = [
     horizontalUnit,
     horizontalUnit,
@@ -248,9 +243,17 @@ function adaptBounds(
 
 /** Canonical labels and conversion factors describe the effective coordinate units. */
 function getUnit(factor: number, angular: boolean): CRSUnit {
-  const units = angular ? ANGULAR_UNITS : LINEAR_UNITS;
-  const name = Object.keys(units).find(candidate => units[candidate] === factor) || 'custom';
-  return angular
-    ? {name, degreesPerUnit: factor / ANGULAR_UNITS['degrees']}
-    : {name, metersPerUnit: factor};
+  if (angular) {
+    const name =
+      factor === DEGREES_TO_RADIANS
+        ? 'degrees'
+        : factor === 1
+          ? 'radians'
+          : factor === Math.PI / 200
+            ? 'gradians'
+            : 'custom';
+    return {name, degreesPerUnit: factor / DEGREES_TO_RADIANS};
+  }
+  const unit = LINEAR_UNITS.find(candidate => candidate.metersPerUnit === factor);
+  return {name: unit?.name || 'custom', metersPerUnit: factor};
 }
