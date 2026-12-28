@@ -134,14 +134,15 @@ antimeridian.
 | `junctionTolerance` | `snapTolerance` | Metres. A dangling end joins the nearest other path within this distance. `0` turns T-junctions off. |
 | `splitAtSharedVertices` | `false` | Also split paths at interior vertices that another vertex shares. |
 | `splitAtCrossings` | `false` | Add a node where two segments cross with no shared vertex. This also joins lines that cross with no connection, such as a bridge over a road or a pipe over a cable. |
-| `measureDistance` | Mean-radius spherical distance | `(lon1, lat1, lon2, lat2) => metres`. Measures edge lengths and junction gaps. Snapping uses the local metric frame. |
+| `radius` | `6371008.8` | Metres. Radius of the sphere for the snap grid and the default metric. Set it for a body other than the Earth, such as `1737400` for the Moon. Must be positive. |
+| `measureDistance` | Spherical distance with `radius` | `(lon1, lat1, lon2, lat2) => metres`. Measures edge lengths and junction gaps. Snapping uses the local metric frame. |
 | `includePathFractions` | `false` | Retain path-length fractions for custom routing weights. |
 
 Edges run in path direction. `edgeSource` is at the start of the edge.
 
 The default distance is the haversine distance on a sphere of radius 6,371,008.8 m (the
-mean Earth radius), the same as `@turf/distance`. For WGS84 ellipsoid lengths, pass a
-geodesic distance:
+mean Earth radius), the same as `@turf/distance`. Set `radius` to use the sphere of another
+body. For WGS84 ellipsoid lengths, pass a geodesic distance:
 
 ```typescript
 import {EllipsoidGeodesic} from '@math.gl/geospatial/geodesics';

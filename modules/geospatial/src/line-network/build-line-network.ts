@@ -64,7 +64,12 @@ export type BuildLineNetworkOptions = {
    * This also joins lines that cross with no connection, such as a bridge over a road.
    */
   splitAtCrossings?: boolean;
-  /** Metric for edge lengths and junction gaps. Defaults to mean-radius spherical distance. */
+  /**
+   * Radius in metres of the sphere that the tolerances and the default metric use. Set it for a
+   * body other than the Earth. Must be positive. Default: the mean Earth radius, 6371008.8.
+   */
+  radius?: number;
+  /** Metric for edge lengths and junction gaps. Defaults to spherical distance with `radius`. */
   measureDistance?: LineNetworkDistance;
   /** Retain per-edge fractions along the original path for custom routing weights. */
   includePathFractions?: boolean;
@@ -440,18 +445,26 @@ export function buildLineNetwork(
   lines: LineNetworkLines,
   options: BuildLineNetworkOptions = {}
 ): LineNetwork {
-  const tolerance = options.snapTolerance ?? 1;
+  const radius = options.radius ?? EARTH_RADIUS;
+  if (!(radius > 0 && radius < Infinity)) {
+    throw new RangeError('buildLineNetwork: radius must be positive and finite');
+  }
+  // The grids measure angles in metres on the mean Earth sphere, so scale the tolerances to it.
+  const earthScale = EARTH_RADIUS / radius;
+  const tolerance = (options.snapTolerance ?? 1) * earthScale;
   if (!(tolerance > 0 && tolerance < Infinity)) {
     throw new RangeError('buildLineNetwork: snapTolerance must be positive and finite');
   }
-  const junctionTolerance = options.junctionTolerance ?? tolerance;
+  const junctionTolerance = (options.junctionTolerance ?? options.snapTolerance ?? 1) * earthScale;
   if (!(junctionTolerance >= 0 && junctionTolerance < Infinity)) {
     throw new RangeError('buildLineNetwork: junctionTolerance must be zero or positive and finite');
   }
   const pathCount = validateLines(lines);
   const split = Boolean(options.splitAtSharedVertices);
   const crossings = Boolean(options.splitAtCrossings);
-  const distance = options.measureDistance ?? haversineDistance;
+  const distance: LineNetworkDistance =
+    options.measureDistance ??
+    ((lon1, lat1, lon2, lat2) => haversineDistance(lon1, lat1, lon2, lat2) / earthScale);
   const {value: positions, size} = lines.positions;
   const pathIndices = lines.pathIndices.value;
   const vertexCount = pathCount > 0 ? pathIndices[pathCount] : 0;
