@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {WorkerObject} from './types';
+import {isBrowser} from './lib/env-utils/globals';
 import {VERSION} from './lib/env-utils/version';
 declare const __filename: string;
 
@@ -69,7 +70,8 @@ export {default as AsyncQueue} from './lib/async-queue/async-queue';
 // WORKER OBJECTS
 
 /** A null worker to test that worker processing is functional */
-const path = typeof __filename === 'string' ? __filename.replace(/\\/g, '/') : '';
+// webpack replaces `typeof __filename` in ES modules, but browsers do not have the variable.
+const path = !isBrowser && typeof __filename === 'string' ? __filename.replace(/\\/g, '/') : '';
 const moduleUrl = path
   ? `file://${path.startsWith('/') ? '' : '/'}${encodeURI(path).replace(/#/g, '%23').replace(/\?/g, '%3F')}`
   : import.meta.url;
