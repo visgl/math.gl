@@ -38,6 +38,12 @@
   cast. It also computes the dynamic height anomaly of a cast and the geostrophic velocity
   between two casts. Each function matches its reference within the gates on the CTD page.
 
+- **Simulation clock.** [`SimulationClock`](./modules/core/api-reference/simulation-clock.md) in
+  `@math.gl/core/matrix` is a fixed-tick time base for animated scenes. It converts real time to
+  simulated time at a rate, reports the ticks to step and the fraction between two ticks, and
+  limits the ticks of one frame at large rates. Different splits of the same time give the same
+  ticks.
+
 ## v5.0
 
 math.gl 5 expands the library from vectors and matrices to coordinate transformations,
