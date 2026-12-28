@@ -228,13 +228,14 @@ export class Euler extends MathArray {
     return this.set(v[0], v[1], v[2], order);
   }
 
-  // TODO - with and without 4th element
+  /** Reads three angles and an optional numeric rotation order index at the given offset. */
   override fromArray(array: Readonly<NumericArray>, offset: number = 0): this {
     this[0] = array[0 + offset];
     this[1] = array[1 + offset];
     this[2] = array[2 + offset];
-    if (array[3] !== undefined) {
-      this[3] = array[3];
+    const order = array[3 + offset];
+    if (order !== undefined) {
+      this[3] = order;
     }
     return this.check();
   }

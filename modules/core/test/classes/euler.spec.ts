@@ -83,6 +83,24 @@ test('Euler preserves the numeric rotation order in its array representation', (
   }
 });
 
+test('Euler#fromArray reads the order of the selected rotation', () => {
+  const packed = new Float64Array(8);
+  new Euler(0, 0, 0, 'zyx').toArray4(packed);
+  const source = new Euler(0.5, 1, -0.25, 'xyz');
+  source.toArray4(packed, 4);
+
+  const restored = new Euler().fromArray(packed, 4);
+  expect(restored.order).toBe('xyz');
+  expect(equals(restored.getRotationMatrix(), source.getRotationMatrix())).toBe(true);
+});
+
+test('Euler#fromArray keeps the current order when only three angles remain', () => {
+  const euler = new Euler(0, 0, 0, 'yxz');
+  euler.fromArray([0, 0, 0, 5, 1, 2, 3], 4);
+  expect(euler.toArray()).toEqual([1, 2, 3]);
+  expect(euler.order).toBe('yxz');
+});
+
 test('Euler#fromQuaternion supports every rotation order', () => {
   const angles = [30 * DEGREE_TO_RADIANS, 45 * DEGREE_TO_RADIANS, 60 * DEGREE_TO_RADIANS];
   const orders = ['xyz', 'yxz', 'zxy', 'zyx', 'yzx', 'xzy'] as const;
