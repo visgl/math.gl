@@ -9,8 +9,12 @@ export type {ProjectCoordinatesTypes, PrepareMapTypes} from './definitions';
 declare const __filename: string;
 
 // Resolve compiled worker modules in both ESM and CommonJS package entries.
-const isBrowser = !(globalThis as {process?: {versions?: {node?: string}}}).process?.versions?.node;
-const path = typeof __filename === 'string' ? __filename.replace(/\\/g, '/') : '';
+const {process: hostProcess} = globalThis as {
+  process?: {browser?: boolean; versions?: {node?: string}};
+};
+const isBrowser = !hostProcess?.versions?.node || Boolean(hostProcess.browser);
+// webpack replaces `typeof __filename` in ES modules, but browsers do not have the variable.
+const path = !isBrowser && typeof __filename === 'string' ? __filename.replace(/\\/g, '/') : '';
 const moduleUrl = path
   ? `file://${path.startsWith('/') ? '' : '/'}${encodeURI(path).replace(/#/g, '%23').replace(/\?/g, '%3F')}`
   : import.meta.url;
