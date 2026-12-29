@@ -466,3 +466,45 @@ export function pixelsToWorld(
   const t = z0 === z1 ? 0 : ((targetZ || 0) - z0) / (z1 - z0);
   return vec2.lerp([] as number[], coord0, coord1, t);
 }
+
+/** Compute north-first geographic grid edges for a Web Mercator image, including the south edge.
+ * @param bounds West, south, east and north in degrees. A wrapped east crosses the antimeridian.
+ * @param height Number of image rows before padding.
+ * @returns Continuous longitude bounds and one latitude for each horizontal grid line.
+ */
+export function getWebMercatorImageGrid(
+  bounds: readonly number[],
+  height: number
+): {
+  /** Geographic bounds with the east longitude unwrapped. */
+  bounds: [number, number, number, number];
+  /** Latitudes in degrees from north to south, including both endpoints. */
+  rowCoordinates: number[];
+} {
+  const [west, south, east, north] = bounds;
+  const unwrappedEast = east < west ? east + 360 : east;
+  if (
+    bounds.length !== 4 ||
+    !bounds.every(Number.isFinite) ||
+    !(south > -90 && south < north && north < 90) ||
+    !(west < unwrappedEast && unwrappedEast - west <= 360)
+  ) {
+    throw new RangeError(
+      'Expected nonempty geographic bounds between the poles spanning at most 360 degrees'
+    );
+  }
+  if (!Number.isSafeInteger(height) || height < 1) {
+    throw new RangeError('Image height must be a positive integer');
+  }
+
+  const top = lngLatToWorld([west, north])[1];
+  const bottom = lngLatToWorld([west, south])[1];
+  const rowCoordinates = new Array<number>(height + 1);
+  // Keep shared tile edges exact instead of round-tripping them through the projection.
+  rowCoordinates[0] = north;
+  rowCoordinates[height] = south;
+  for (let row = 1; row < height; row++) {
+    rowCoordinates[row] = worldToLngLat([0, top + (bottom - top) * (row / height)])[1];
+  }
+  return {bounds: [west, south, unwrappedEast, north], rowCoordinates};
+}
