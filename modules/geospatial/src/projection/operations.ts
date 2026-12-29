@@ -246,22 +246,38 @@ function hasGrid(request: Request, grid: OperationGrid): boolean {
   return Boolean(request.grids.get(grid.id)?.has(grid.revision));
 }
 
+/** Returns whether an operation area spans a single meridian (including antimeridian equivalence). */
+function isSingleLongitude(area: OperationArea): boolean {
+  return area[0] === area[2] || (area[0] === 180 && area[2] === -180);
+}
+
+/** Canonicalizes a western bound on the antimeridian (`180` -> `-180`). */
+function canonicalWest(longitude: number): number {
+  if (longitude === 180) return -180;
+  return longitude;
+}
+
+/** Canonicalizes an eastern bound on the antimeridian (`-180` -> `180`). */
+function canonicalEast(longitude: number): number {
+  if (longitude === -180) return 180;
+  return longitude;
+}
+
+/** Returns whether `outer` contains `inner`, handling antimeridian-crossing and degenerate areas. */
 function containsArea(outer: OperationArea, inner: OperationArea): boolean {
   if (inner[1] < outer[1] || inner[3] > outer[3]) return false;
   if (outer[0] === -180 && outer[2] === 180) return true;
-  const innerPoint = inner[0] === inner[2] || (inner[0] === 180 && inner[2] === -180);
-  if (innerPoint) return containsLongitude(outer, inner[0]);
-  if (outer[0] === outer[2] || (outer[0] === 180 && outer[2] === -180)) return false;
+  if (isSingleLongitude(inner)) return containsLongitude(outer, inner[0]);
+  if (isSingleLongitude(outer)) return false;
   // Canonical seam endpoints for nonzero arcs. Compare intervals directly: adding
   // 360 to tiny differences could round an out-of-area point onto the boundary.
-  const west = outer[0] === 180 ? -180 : outer[0];
-  const east = outer[2] === -180 ? 180 : outer[2];
-  const innerWest = inner[0] === 180 ? -180 : inner[0];
-  const innerEast = inner[2] === -180 ? 180 : inner[2];
+  const west = canonicalWest(outer[0]);
+  const east = canonicalEast(outer[2]);
+  const innerWest = canonicalWest(inner[0]);
+  const innerEast = canonicalEast(inner[2]);
   if (west <= east) return innerWest <= innerEast && innerWest >= west && innerEast <= east;
-  return innerWest > innerEast
-    ? innerWest >= west && innerEast <= east
-    : innerWest >= west || innerEast <= east;
+  if (innerWest > innerEast) return innerWest >= west && innerEast <= east;
+  return innerWest >= west || innerEast <= east;
 }
 
 function containsLongitude(area: OperationArea, longitude: number): boolean {

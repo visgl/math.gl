@@ -14,6 +14,7 @@ import type {
   GeoArrowStruct
 } from './types';
 import {
+  getDimensionNames,
   getGeoArrowDimensionSize,
   getGeoArrowEncodingForGeometry,
   getGeoArrowGeometryType
@@ -799,19 +800,6 @@ function resizeEventCoordinate(
     const index = sourceNames.indexOf(name);
     return index >= 0 ? (coordinate[index] ?? 0) : 0;
   });
-}
-
-function getDimensionNames(dimension: GeoArrowDimension): Array<'x' | 'y' | 'z' | 'm'> {
-  switch (dimension) {
-    case 'xy':
-      return ['x', 'y'];
-    case 'xyz':
-      return ['x', 'y', 'z'];
-    case 'xym':
-      return ['x', 'y', 'm'];
-    case 'xyzm':
-      return ['x', 'y', 'z', 'm'];
-  }
 }
 
 function setValidityBit(validity: Uint8Array, index: number): void {

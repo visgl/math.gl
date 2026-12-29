@@ -13,11 +13,13 @@ import type {
   GeoArrowDimension,
   GeoArrowEncoding
 } from './types';
-import {getGeoArrowDimensionSize, getGeoArrowGeometryType} from './types';
+import {getDimensionNames, getGeoArrowDimensionSize, getGeoArrowGeometryType} from './types';
 import type {GeoArrowBuilderEncoding, GeoArrowBuilderOptions} from './builder';
 import {GeoArrowBuilder} from './builder';
 import {encodeGeoArrowWKB, encodeGeoArrowWKT} from './codecs';
 import {
+  getEncodingDepth,
+  getEncodingFromChildName,
   getGeoArrowRowCount,
   getGeoArrowVertexCount,
   isGeoArrowValueValid,
@@ -935,53 +937,6 @@ function readCoordinateAt(array: GeoArrowArray, index: number): number[] | null 
     return values.length >= 2 ? values : null;
   }
   return null;
-}
-
-function getDimensionNames(dimension: GeoArrowDimension): Array<'x' | 'y' | 'z' | 'm'> {
-  switch (dimension) {
-    case 'xy':
-      return ['x', 'y'];
-    case 'xyz':
-      return ['x', 'y', 'z'];
-    case 'xym':
-      return ['x', 'y', 'm'];
-    case 'xyzm':
-      return ['x', 'y', 'z', 'm'];
-  }
-}
-
-function getEncodingFromChildName(name: string): GeoArrowEncoding {
-  const normalized = name.replace(/[^a-z]/gi, '').toLowerCase();
-  const encoding = `geoarrow.${normalized}` as GeoArrowEncoding;
-  if (
-    encoding === 'geoarrow.point' ||
-    encoding === 'geoarrow.linestring' ||
-    encoding === 'geoarrow.polygon' ||
-    encoding === 'geoarrow.multipoint' ||
-    encoding === 'geoarrow.multilinestring' ||
-    encoding === 'geoarrow.multipolygon' ||
-    encoding === 'geoarrow.geometrycollection'
-  ) {
-    return encoding;
-  }
-  throw new Error(`Unknown GeoArrow dense-union child ${name}`);
-}
-
-function getEncodingDepth(encoding: GeoArrowEncoding): 0 | 1 | 2 | 3 {
-  switch (encoding) {
-    case 'geoarrow.point':
-      return 0;
-    case 'geoarrow.linestring':
-    case 'geoarrow.multipoint':
-      return 1;
-    case 'geoarrow.polygon':
-    case 'geoarrow.multilinestring':
-      return 2;
-    case 'geoarrow.multipolygon':
-      return 3;
-    default:
-      return 0;
-  }
 }
 
 function promoteToDenseUnion(column: GeoArrowColumn): GeoArrowColumn {

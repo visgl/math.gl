@@ -461,7 +461,8 @@ export function getEncodingFromChildName(name: string): GeoArrowEncoding {
   }
 }
 
-function getEncodingDepth(encoding: GeoArrowEncoding): 0 | 1 | 2 | 3 {
+/** Returns the list-nesting depth above coordinate tuples for a native GeoArrow encoding. */
+export function getEncodingDepth(encoding: GeoArrowEncoding): 0 | 1 | 2 | 3 {
   switch (encoding) {
     case 'geoarrow.point':
       return 0;
