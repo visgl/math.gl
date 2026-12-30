@@ -259,3 +259,17 @@ export function getGeoArrowEncodingForGeometry(
 ): GeoArrowEncoding {
   return `geoarrow.${type.toLowerCase()}` as GeoArrowEncoding;
 }
+
+/** Returns the ordered coordinate axis names for a semantic GeoArrow dimension. */
+export function getDimensionNames(dimension: GeoArrowDimension): Array<'x' | 'y' | 'z' | 'm'> {
+  switch (dimension) {
+    case 'xy':
+      return ['x', 'y'];
+    case 'xyz':
+      return ['x', 'y', 'z'];
+    case 'xym':
+      return ['x', 'y', 'm'];
+    case 'xyzm':
+      return ['x', 'y', 'z', 'm'];
+  }
+}
