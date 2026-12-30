@@ -1,0 +1,29 @@
+{
+  "dataset": "EOT20: a global Empirical Ocean Tide model from multi-mission satellite altimetry",
+  "source": "https://doi.org/10.17882/79489 (ocean_tides.zip)",
+  "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+  "reference": "Hart-Davis, Piccioni, Dettmering, Schwatke, Passaro and Seitz (2021), Earth Syst. Sci. Data 13, 3869-3884, https://doi.org/10.5194/essd-13-3869-2021",
+  "constituents": [
+    "M2",
+    "S2",
+    "N2",
+    "K2",
+    "K1",
+    "O1",
+    "P1",
+    "Q1"
+  ],
+  "grids": "The world with 0.5 degrees between two nodes, and 7 areas with 0.125 degrees",
+  "preprocessing": "Changed from the source: 8 of 17 constituents; removed 70 nodes with wrong values and their neighbors, most of them in the mouths of the Amazon and the St. Lawrence; filled the nodes on the coast with the mean of their neighbors; for the world, each 4th node and one value at the North Pole; rounded to 5 mm",
+  "sourceSha256": {
+    "M2_ocean_eot20.nc": "58b9e8f3aa2c8401029253eece38231a1c2ec0392da80aa2d8e23cbbac4622e3",
+    "S2_ocean_eot20.nc": "92633210cfb76ad2cc46a0e18e9f659be1f07f4b7f63765c28ca83cce7ceced1",
+    "N2_ocean_eot20.nc": "91cec128cf5bd91972ec97fd9041883e38d42d43ee92d76626d351ea6c97fc0e",
+    "K2_ocean_eot20.nc": "3fdc60aa21f82b8a93415fecef678bb5ec2c9f8125512068c0423d459875ffd4",
+    "K1_ocean_eot20.nc": "70d0fad8a5681721fd63791e8e1ff3011ee626d299d74b73329d2fc8f4d51708",
+    "O1_ocean_eot20.nc": "e0af8240abd704f7300ef1d093902d5186614f71999f4c1492e6ddc2909ea45a",
+    "P1_ocean_eot20.nc": "5b5ac32a20d1718566cf6a855c50c7466e6953c8164fe23d1fb8c2daee7454b4",
+    "Q1_ocean_eot20.nc": "80fc9ae965964432bb4006d5fae05e08cfee77b6bea5ef22c38a1f0c1dccaaf8"
+  },
+  "sha256": "41cf06c4fe37d3dbe5614fb8ccbb78dee55a812e58418d5ef53f3ee08d883e0b"
+}
