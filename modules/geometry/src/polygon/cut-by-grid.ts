@@ -203,7 +203,7 @@ function bisectPolygon(
   let type: number;
   const prev = getPointAtIndex(positions, numPoints - 1, size, startIndex);
   let prevSide = Math.sign(edge & 8 ? prev[1] - bbox[3] : prev[0] - bbox[2]);
-  let prevType = edgeTypes && edgeTypes[numPoints - 1];
+  let prevType = edgeTypes && edgeTypes[startIndex / size + numPoints - 1];
   let lowPointCount = 0;
   let highPointCount = 0;
 
