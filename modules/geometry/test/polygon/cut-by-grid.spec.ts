@@ -265,6 +265,45 @@ test('subdivide polygon#edgeTypes', () => {
   }
 });
 
+test('subdivide polygon#edgeTypes - holes across several grid lines', () => {
+  // No edge of this polygon is on a grid line. The cut at y = 10 comes first, and the cut at x = 10
+  // goes through the last edge of both holes: an original edge, and an edge that the first cut made.
+  const result = cutPolygonByGrid(
+    flatten([
+      [1, 1],
+      [19, 1],
+      [19, 19],
+      [1, 19],
+      [5, 3],
+      [5, 7],
+      [15, 7],
+      [15, 3],
+      [6, 9],
+      [9, 8],
+      [14, 9],
+      [14, 16],
+      [6, 16]
+    ]),
+    [8, 16],
+    {edgeTypes: true}
+  );
+
+  expect(result).toHaveLength(4);
+  for (const {positions, edgeTypes, holeIndices = []} of result) {
+    let start = 0;
+    for (const end of [...holeIndices, positions.length]) {
+      for (let i = start; i < end; i += 2) {
+        const [x, y] = positions.slice(i, i + 2);
+        const next = i + 2 < end ? i + 2 : start;
+        const isCut =
+          (x === 10 && positions[next] === 10) || (y === 10 && positions[next + 1] === 10);
+        expect(edgeTypes[i / 2], `edge from ${[x, y]}`).toBe(isCut ? 0 : 1);
+      }
+      start = end;
+    }
+  }
+});
+
 test('subdivide polygon with custom grid', () => {
   const result = cutPolygonByGrid(
     flatten([
